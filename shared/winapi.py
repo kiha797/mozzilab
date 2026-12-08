@@ -154,7 +154,7 @@ def scroll_at(x, y, notches=-3):
     if not IS_WIN:
         return
     user32.SetCursorPos(int(x), int(y))
-    user32.mouse_event(0x0800, 0, 0, (120 * notches) & 0xFFFFFFFF, 0)
+    user32.mouse_event(0x0800, 0, 0, int(round(120 * notches)) & 0xFFFFFFFF, 0)
 
 
 def cursor_bitmaps(size=128):

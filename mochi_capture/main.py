@@ -401,7 +401,7 @@ def selftest():
     app = QApplication.instance() or QApplication(sys.argv)
     img, _ = capture.grab_virtual()
     from editor import Canvas  # noqa: F401
-    from scroll_capture import find_offset  # noqa: F401
+    from scroll_capture import ScrollCapture  # noqa: F401,F811
     Launcher  # noqa: B018
     return 0
 
