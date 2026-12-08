@@ -229,21 +229,44 @@ export function adRunning(ad: Ad): boolean {
   return !!ad.active && (!ad.start_at || ad.start_at <= t) && (!ad.end_at || ad.end_at >= t);
 }
 
-/** 홈페이지에 보이는 제품 버전을 GitHub 최신 릴리스에 맞춘다 (10분에 한 번만 확인) */
+/** 제품마다 설치파일이 들어 있는 가장 새 릴리스에 버전 · 다운로드 주소를 맞춘다 (10분에 한 번만 확인).
+ *  바뀐 프로그램만 새로 만들기 때문에, 최신 릴리스에 모든 설치파일이 있지는 않다. */
 export async function syncVersions(env: Env): Promise<void> {
   const row = await env.DB.prepare("SELECT value FROM settings WHERE key = '_ver_checked_at'").first<{ value: string }>();
   if (row && Date.now() - Number(row.value) < 10 * 60_000) return;
   await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('_ver_checked_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .bind(String(Date.now())).run();
   try {
-    const r = await fetch("https://api.github.com/repos/kiha797/mozzilab/releases/latest", {
+    const r = await fetch("https://api.github.com/repos/kiha797/mozzilab/releases?per_page=50", {
       headers: { "User-Agent": "mozzilab-site", Accept: "application/vnd.github+json" },
     });
     if (!r.ok) return;
-    const j = (await r.json()) as { tag_name?: string };
-    const v = (j.tag_name || "").replace(/^v/i, "");
-    if (/^\d+\.\d+\.\d+$/.test(v)) await env.DB.prepare("UPDATE products SET version = ? WHERE status = 'released'").bind(v).run();
+    const releases = (await r.json()) as ReleaseInfo[];
+    const rows = await env.DB.prepare("SELECT id, download_url FROM products WHERE status = 'released'")
+      .all<{ id: number; download_url: string }>();
+    for (const p of rows.results) {
+      const found = newestInstaller(releases, p.download_url);
+      if (found) await env.DB.prepare("UPDATE products SET version = ?, download_url = ? WHERE id = ?")
+        .bind(found.version, found.url, p.id).run();
+    }
   } catch (e) {
     console.error("syncVersions", e);
   }
+}
+
+type ReleaseInfo = { tag_name?: string; draft?: boolean; prerelease?: boolean; assets?: { name: string; browser_download_url: string }[] };
+
+/** 우리 GitHub 설치파일 주소일 때만 새 주소를 돌려준다 (관리자가 직접 넣은 다른 주소는 그대로 둠) */
+export function newestInstaller(releases: ReleaseInfo[], current: string): { version: string; url: string } | null {
+  const m = /^https:\/\/github\.com\/kiha797\/mozzilab\/releases\/(?:latest\/download|download\/[^/]+)\/([\w.-]+\.exe)$/.exec(current || "");
+  if (!m) return null;
+  let best: { version: string; url: string; order: number } | null = null;
+  for (const rel of releases) {
+    const v = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(rel.tag_name || "");
+    const asset = rel.assets?.find((a) => a.name === m[1]);
+    if (!v || !asset || rel.draft || rel.prerelease) continue;
+    const order = Number(v[1]) * 1e8 + Number(v[2]) * 1e4 + Number(v[3]);
+    if (!best || order > best.order) best = { version: `${v[1]}.${v[2]}.${v[3]}`, url: asset.browser_download_url, order };
+  }
+  return best && { version: best.version, url: best.url };
 }

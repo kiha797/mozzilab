@@ -6,7 +6,8 @@
 
 ## 업데이트는 무조건 자동 배포
 - 프로그램 코드(`mochi_*/`, `shared/`, `artcraft_kit/`)를 고치면 **반드시 커밋하고 main 에 푸시**한다.
-  푸시하면 `.github/workflows/release.yml` 이 버전 끝자리를 자동으로 +1 해서 설치파일 5개를 만들고 Releases 에 올린다.
+  푸시하면 `.github/workflows/release.yml` 이 버전 끝자리를 자동으로 +1 해서 **바뀐 프로그램의 설치파일만** 만들어 Releases 에 올린다
+  (고르는 규칙: `.github/plan.py`. 전부 만들려면 Actions 에서 직접 실행).
 - 설치된 프로그램은 켤 때 · 로그인할 때 · 3시간마다 새 버전을 확인해서 **묻지 않고** 받아 설치한다
   (작업 중이거나 저장 안 된 문서가 있으면 끝날 때까지 기다림). 관련 코드: `shared/updater.py`, `artcraft_kit/mozzi.rs`.
 - 배포가 끝나면 빌드 결과(성공/실패)를 확인해서 사용자에게 한국어로 알린다. 홈페이지 버전 표시는 `web/src/db.ts` 의 `syncVersions` 가 자동으로 맞춘다.
