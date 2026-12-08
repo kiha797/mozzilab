@@ -230,22 +230,20 @@ export function adRunning(ad: Ad): boolean {
 }
 
 /** 제품마다 설치파일이 들어 있는 가장 새 릴리스에 버전 · 다운로드 주소를 맞춘다 (10분에 한 번만 확인).
- *  바뀐 프로그램만 새로 만들기 때문에, 최신 릴리스에 모든 설치파일이 있지는 않다. */
+ *  바뀐 프로그램만 새로 만들기 때문에, 최신 릴리스에 모든 설치파일이 있지는 않다.
+ *  api.github.com 은 Cloudflare 에서 호출 제한에 걸릴 수 있어, 일반 다운로드 주소로 확인한다. */
 export async function syncVersions(env: Env): Promise<void> {
-  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = '_ver_checked_at'").first<{ value: string }>();
+  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = '_dl_checked_at'").first<{ value: string }>();
   if (row && Date.now() - Number(row.value) < 10 * 60_000) return;
-  await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('_ver_checked_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+  await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('_dl_checked_at', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .bind(String(Date.now())).run();
   try {
-    const r = await fetch("https://api.github.com/repos/kiha797/mozzilab/releases?per_page=50", {
-      headers: { "User-Agent": "mozzilab-site", Accept: "application/vnd.github+json" },
-    });
-    if (!r.ok) return;
-    const releases = (await r.json()) as ReleaseInfo[];
-    const rows = await env.DB.prepare("SELECT id, download_url FROM products WHERE status = 'released'")
-      .all<{ id: number; download_url: string }>();
+    const latest = await latestVersion();
+    if (!latest) return;
+    const rows = await env.DB.prepare("SELECT id, version, download_url FROM products WHERE status = 'released'")
+      .all<{ id: number; version: string; download_url: string }>();
     for (const p of rows.results) {
-      const found = newestInstaller(releases, p.download_url);
+      const found = await newestInstaller(latest, p.version, p.download_url);
       if (found) await env.DB.prepare("UPDATE products SET version = ?, download_url = ? WHERE id = ?")
         .bind(found.version, found.url, p.id).run();
     }
@@ -254,19 +252,29 @@ export async function syncVersions(env: Env): Promise<void> {
   }
 }
 
-type ReleaseInfo = { tag_name?: string; draft?: boolean; prerelease?: boolean; assets?: { name: string; browser_download_url: string }[] };
+const RELEASES = "https://github.com/kiha797/mozzilab/releases";
 
-/** 우리 GitHub 설치파일 주소일 때만 새 주소를 돌려준다 (관리자가 직접 넣은 다른 주소는 그대로 둠) */
-export function newestInstaller(releases: ReleaseInfo[], current: string): { version: string; url: string } | null {
-  const m = /^https:\/\/github\.com\/kiha797\/mozzilab\/releases\/(?:latest\/download|download\/[^/]+)\/([\w.-]+\.exe)$/.exec(current || "");
+/** 최신 릴리스 번호: /releases/latest 가 넘겨주는 주소에서 읽는다 */
+export async function latestVersion(): Promise<string | null> {
+  const r = await fetch(`${RELEASES}/latest`, { redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
+  const m = /\/releases\/tag\/v(\d+\.\d+\.\d+)$/.exec(r.headers.get("location") || "");
+  return m ? m[1] : null;
+}
+
+/** 최신 번호부터 몇 개를 거슬러 올라가며 이 제품의 설치파일이 있는 릴리스를 찾는다.
+ *  우리 GitHub 설치파일 주소일 때만 바꾼다 (관리자가 직접 넣은 다른 주소는 그대로 둠). */
+export async function newestInstaller(latest: string, version: string, current: string): Promise<{ version: string; url: string } | null> {
+  const m = /^https:\/\/github\.com\/kiha797\/mozzilab\/releases\/(latest\/download|download\/v[\d.]+)\/([\w.-]+\.exe)$/.exec(current || "");
   if (!m) return null;
-  let best: { version: string; url: string; order: number } | null = null;
-  for (const rel of releases) {
-    const v = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(rel.tag_name || "");
-    const asset = rel.assets?.find((a) => a.name === m[1]);
-    if (!v || !asset || rel.draft || rel.prerelease) continue;
-    const order = Number(v[1]) * 1e8 + Number(v[2]) * 1e4 + Number(v[3]);
-    if (!best || order > best.order) best = { version: `${v[1]}.${v[2]}.${v[3]}`, url: asset.browser_download_url, order };
+  const [major, minor, patch] = latest.split(".").map(Number);
+  const had = version.split(".").map(Number);
+  // 이미 번호가 박힌 주소라면 그보다 새것만 확인한다
+  const known = m[1] !== "latest/download" && had[0] === major && had[1] === minor ? had[2] : -1;
+  for (let n = patch; n > known && n >= 0 && n > patch - 6; n--) {
+    const v = `${major}.${minor}.${n}`;
+    const url = `${RELEASES}/download/v${v}/${m[2]}`;
+    const r = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
+    if (r.status === 302 || r.status === 200) return { version: v, url };
   }
-  return best && { version: best.version, url: best.url };
+  return null;
 }
