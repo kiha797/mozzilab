@@ -1,10 +1,12 @@
 """알캡처 '실행창'과 같은 캡처 도구 막대"""
-from PySide6.QtCore import QPoint, QSize, Qt
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QToolButton, QWidget
 
 import capture
+import winapi
 from config import APP_NAME
-from ui import app_icon, icon, px
+from ui import app_icon, icon
 
 MODES = [
     ("region", "직접지정", "region"),
@@ -23,12 +25,18 @@ class Launcher(QWidget):
         self.ctrl = controller
         self.setObjectName("launcher")
         self.setAttribute(Qt.WA_StyledBackground)
-        self.setWindowTitle(f"{APP_NAME} 실행창")
+        self.setWindowTitle(APP_NAME)
         self.setWindowIcon(app_icon())
         self.buttons = {}
+        self._factor = None                       # 지금 적용한 모니터 배율 (1.0 = 100%)
+        self._tool_buttons = []
+        self._seps = []
+        self._rescale_timer = QTimer(self)
+        self._rescale_timer.setSingleShot(True)
+        self._rescale_timer.setInterval(150)
+        self._rescale_timer.timeout.connect(self._rescale_after_move)
 
         h = QHBoxLayout(self)
-        h.setContentsMargins(px(4), px(4), px(4), px(4))
         h.setSpacing(0)
         h.addWidget(self._button("취소", "cancel", self.hide, "실행창 닫기 (ESC)"))
         h.addWidget(self._sep())
@@ -66,7 +74,7 @@ class Launcher(QWidget):
         menu_btn.setMenu(self.menu)
         menu_btn.setStyleSheet("QToolButton::menu-indicator { image: none; width: 0; }")
         h.addWidget(menu_btn)
-        self.setFixedSize(self.sizeHint())
+        self.apply_scale(QGuiApplication.primaryScreen())
         self.update_tooltips()
 
     def _button(self, text, icon_name, slot, tip=""):
@@ -74,20 +82,65 @@ class Launcher(QWidget):
         b.setProperty("role", "launch")           # 알캡처처럼 작고 촘촘한 버튼
         b.setText(text)
         b.setIcon(icon(icon_name))
-        b.setIconSize(QSize(px(28), px(28)))
         b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
         b.setCursor(Qt.PointingHandCursor)
         b.setToolTip(tip)
         if slot:
             b.clicked.connect(slot)
+        self._tool_buttons.append(b)
         return b
 
-    @staticmethod
-    def _sep():
+    def _sep(self):
         s = QFrame()
         s.setObjectName("vsep")
-        s.setFixedHeight(px(56))
+        self._seps.append(s)
         return s
+
+    # ---------- 모니터 배율에 맞춘 크기 ----------
+    def apply_scale(self, screen):
+        """실행창이 놓인 모니터의 배율에 맞춘다. (주 모니터 200% -> 100% 모니터로 옮기면 절반 크기)"""
+        factor = max(1.0, screen.logicalDotsPerInch() / 96.0) if screen else 1.0
+        if factor == self._factor:
+            return False
+        self._factor = factor
+
+        def s(v):
+            return int(round(v * factor))
+
+        # 글자도 pt 대신 px 로: pt 는 주 모니터 배율을 따라간다
+        self.setStyleSheet(
+            f'QToolButton[role="launch"] {{ font-size: {s(13)}px; min-width: {s(58)}px;'
+            f' padding: {s(8)}px {s(4)}px {s(6)}px {s(4)}px; border-radius: {s(5)}px; }}'
+            f'QMenu {{ padding: {s(4)}px; }} QMenu::item {{ font-size: {s(13)}px;'
+            f' padding: {s(6)}px {s(24)}px {s(6)}px {s(12)}px; }}')
+        self.layout().setContentsMargins(s(4), s(4), s(4), s(4))
+        for b in self._tool_buttons:
+            b.setIconSize(QSize(s(28), s(28)))
+            b.ensurePolished()
+            b.updateGeometry()
+        for sep in self._seps:
+            sep.setFixedHeight(s(56))
+        self.layout().invalidate()
+        self.layout().activate()
+        self.setFixedSize(self.layout().totalSizeHint())
+        return True
+
+    def moveEvent(self, e):
+        super().moveEvent(e)
+        self._rescale_timer.start()
+
+    def _rescale_after_move(self):
+        if winapi.key_down(0x01):                  # 끌고 있는 중에는 바꾸지 않는다 (깜박임 방지)
+            self._rescale_timer.start()
+            return
+        center = self.frameGeometry().center()
+        screen = QGuiApplication.screenAt(center)
+        if screen and self.apply_scale(screen):
+            # 가운데 위치는 그대로 두고 크기만 바꾸되, 그 모니터 밖으로 나가지 않게
+            g, area = self.frameGeometry(), screen.availableGeometry()
+            x = max(area.left(), min(center.x() - g.width() // 2, area.right() - g.width() + 1))
+            y = max(area.top(), min(center.y() - g.height() // 2, area.bottom() - g.height() + 1))
+            self.move(x, y)
 
     # ---------- 메뉴 ----------
     def sync_menu(self):
@@ -134,10 +187,13 @@ class Launcher(QWidget):
             b.setChecked(m == last)
         pos = self.ctrl.cfg.get("launcher_pos")
         if pos and capture.virtual_geometry().contains(QPoint(pos[0] + 20, pos[1] + 20)):
+            self.apply_scale(QGuiApplication.screenAt(QPoint(pos[0] + 20, pos[1] + 20)))
             self.move(pos[0], pos[1])
         else:
-            sr = capture.screen_at_cursor().availableGeometry()
-            self.move(sr.center().x() - self.width() // 2, sr.top() + px(60))
+            screen = capture.screen_at_cursor()
+            self.apply_scale(screen)
+            sr = screen.availableGeometry()
+            self.move(sr.center().x() - self.width() // 2, sr.top() + int(60 * self._factor))
         self.showNormal()
         self.raise_()
         self.activateWindow()
