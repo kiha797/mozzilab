@@ -37,7 +37,19 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      py: ${{ steps.plan.outputs.py }}
+      craft: ${{ steps.plan.outputs.craft }}
+      hwp: ${{ steps.plan.outputs.hwp }}
+      any: ${{ steps.plan.outputs.any }}
     steps:
+      - uses: actions/checkout@v4
+
+      - name: 바뀐 프로그램 고르기
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/plan.py
+
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,14 +68,12 @@ jobs:
   build:
     name: ${{ matrix.name }}
     needs: version
+    if: needs.version.outputs.py != '[]'
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { dir: mochi_capture, exe: MochiCapture, name: 모찌캡처, extra: "" }
-          - { dir: mochi_pdf, exe: MochiPDF, name: 모찌PDF, extra: "--collect-all pypdfium2 --collect-all pypdfium2_raw" }
-          - { dir: mochi_zip, exe: MochiZip, name: 모찌압축, extra: "--collect-submodules py7zr" }
+        include: ${{ fromJSON(needs.version.outputs.py) }}
     defaults:
       run:
         shell: pwsh
@@ -95,7 +105,9 @@ jobs:
 
       - name: 실행 점검 (selftest)
         run: |
-          $p = Start-Process -FilePath "dist\${{ matrix.exe }}\${{ matrix.exe }}.exe" -ArgumentList "--selftest" -Wait -PassThru
+          $p = Start-Process -FilePath "dist\${{ matrix.exe }}\${{ matrix.exe }}.exe" -ArgumentList "--selftest" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "${{ matrix.name }} 실행 점검이 3분 안에 끝나지 않았어요" }
           if ($p.ExitCode -ne 0) { throw "${{ matrix.name }} 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
           Write-Host "${{ matrix.name }} 실행 점검 통과"
 
@@ -134,14 +146,13 @@ jobs:
   craft:
     name: ${{ matrix.name }}
     needs: version
+    if: needs.version.outputs.craft != '[]'
     runs-on: windows-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { app: photo, dir: mochi_photo, exe: MochiPhoto, name: 모찌포토, pkg: photocraft }
-          - { app: vector, dir: mochi_vector, exe: MochiVector, name: 모찌벡터, pkg: vectorcraft }
+        include: ${{ fromJSON(needs.version.outputs.craft) }}
     defaults:
       run:
         shell: pwsh
@@ -228,6 +239,7 @@ jobs:
   hwp-web:
     name: 모찌한글 (편집 화면)
     needs: version
+    if: needs.version.outputs.hwp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -331,6 +343,7 @@ jobs:
   hwp:
     name: 모찌한글
     needs: [version, hwp-web]
+    if: needs.version.outputs.hwp == 'true'
     runs-on: windows-latest
     timeout-minutes: 120
     defaults:
@@ -397,6 +410,8 @@ jobs:
   release:
     name: 다운로드 페이지에 올리기
     needs: [version, build, craft, hwp, hwp-web]
+    # 안 만든 프로그램은 건너뛰고, 만든 것 중 하나라도 실패하면 올리지 않는다
+    if: ${{ !failure() && !cancelled() && needs.version.outputs.any == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -429,6 +444,8 @@ jobs:
             | ✒️ 모찌벡터 (일러스트 대체) | `MochiVector_Setup.exe` |
             | 📝 모찌한글 (한글 HWP · HWPX 편집) | `MochiHwp_Setup.exe` |
 
+            이번 배포에는 바뀐 프로그램의 설치파일만 들어 있습니다.
+
             [필수] 설치된 프로그램은 자동으로 이 버전으로 업데이트됩니다.
 
             Windows 10 / 11 · 무료 버전은 광고가 표시됩니다 · 광고 없이 쓰기: https://mozzilab.labelpos.com/pricing
@@ -442,6 +459,7 @@ jobs:
           ref: main
           path: repo
       - name: 홈페이지에 모찌한글 웹 새 버전 올리기
+        if: needs.version.outputs.hwp == 'true'
         working-directory: repo
         run: |
           git config user.name "Claude"
