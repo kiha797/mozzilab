@@ -13,7 +13,7 @@ NAMES = ("license", "licence", "copying", "notice", "unlicense", "copyright")
 def main(out_dir):
     meta = json.loads(subprocess.run(
         ["cargo", "metadata", "--format-version", "1", "--filter-platform", "x86_64-pc-windows-msvc"],
-        cwd=HERE, check=True, capture_output=True, text=True).stdout)
+        cwd=HERE, check=True, capture_output=True, text=True, encoding="utf-8").stdout)
     used = {n["id"] for n in meta["resolve"]["nodes"]}
     parts, count = [], 0
     for p in sorted(meta["packages"], key=lambda p: (p["name"], p["version"])):
@@ -37,4 +37,6 @@ def main(out_dir):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # Windows 에서도 한글 출력
     main(sys.argv[1] if len(sys.argv) > 1 else "dist/licenses")

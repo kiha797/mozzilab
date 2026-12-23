@@ -32,4 +32,6 @@ def main(version):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")   # Windows 에서도 한글 출력
     main(sys.argv[1] if len(sys.argv) > 1 else "1.0.0")
