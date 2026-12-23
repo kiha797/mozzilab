@@ -17,6 +17,9 @@
 - `mochi_capture`, `mochi_pdf`, `mochi_zip`: 파이썬(PySide6) 프로그램, 공통 코드는 `shared/`
 - `mochi_photo`, `mochi_vector`: 오픈소스 PhotoCraft · VectorCraft(MIT/Apache-2.0)를 `artcraft_kit/apply.py` 로 바꿔서 Rust 로 빌드.
   화면에는 원본 이름 · 출처를 표시하지 않는다(사용자 요청). 단, 라이선스 파일은 설치 폴더 `licenses` 에 꼭 넣는다(라이선스 의무).
+- `mochi_remote`: 모찌원격 (원격 접속). 조작할 PC 에 설치하는 Tauri 앱(화면 캡처 · 입력은 Rust, 연결은 `ui/host.js` WebRTC).
+  접속하는 쪽은 홈페이지 `web/public/remote/` (PC 브라우저 · 휴대폰), 소개(신호) 서버는 `web/src/remote.ts` (Durable Object).
+  빌드 전 `python mochi_remote/prepare.py <버전>` 이 로그인 · 광고 · 업데이트 코드(`src/mozzi.rs`)를 만든다.
 - `web/`: 홈페이지 (Cloudflare Workers + D1 `mozzilab-db`)
 - 커밋 작성자: Claude <noreply@anthropic.com>
 

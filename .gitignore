@@ -22,3 +22,8 @@ web/.dev.vars
 # 맨 위 폴더 설치 결과
 node_modules/
 .wrangler/
+
+# 모찌원격: 빌드할 때 만들어지는 파일
+mochi_remote/src/mozzi.rs
+mochi_remote/target/
+mochi_remote/gen/

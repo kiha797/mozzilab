@@ -138,6 +138,32 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     ],
     formats: ["HWP", "HWPX", "HML", "PDF 저장", "HTML", "DOC"],
   },
+  remote: {
+    headline: "휴대폰으로 내 PC를 원격 조작, 모찌원격",
+    intro: "회사 · 집 PC에 모찌원격을 켜 두면, 휴대폰이나 다른 PC 의 브라우저에서 접속 번호와 비밀번호만으로 그 PC 화면을 보고 마우스 · 키보드로 조작해요. 접속하는 쪽은 설치가 필요 없어요.",
+    similar: "팀뷰어 · 애니데스크 · 크롬 원격 데스크톱 대체",
+    shots: [
+      { src: "/img/shots/remote-host.png", title: "번호와 비밀번호만 알려 주면 끝", desc: "PC에 모찌원격을 켜면 9자리 접속 번호와 6자리 비밀번호가 보여요. 비밀번호는 연결이 끝나면 자동으로 바뀌어요." },
+      { src: "/img/shots/remote-phone.png", title: "휴대폰에서 PC 조작", desc: "탭하면 클릭, 길게 누르면 오른쪽 클릭, 두 손가락으로 확대 · 스크롤. 키보드 버튼으로 한글도 바로 입력해요." },
+      { src: "/img/shots/remote-ask.png", title: "내가 허락해야 연결", desc: "비밀번호가 맞아도 PC에서 [허락]을 눌러야 연결돼요. 연결 중에는 화면 위에 '원격 연결 중 · 끊기' 표시가 항상 보여요." },
+    ],
+    features: [
+      { icon: "📱", title: "휴대폰 · PC 어디서나", desc: "아이폰 · 안드로이드 · 맥 · 윈도우 브라우저에서 바로 접속 (설치 필요 없음)" },
+      { icon: "🔐", title: "직접 암호화 연결", desc: "화면과 입력은 기기끼리 직접 암호화(WebRTC)해서 주고받아요" },
+      { icon: "✋", title: "허락 받고 연결", desc: "PC 앞 사람이 [허락]해야 연결, 언제든 [끊기]" },
+      { icon: "🔑", title: "1회용 비밀번호", desc: "연결이 끝나면 비밀번호가 자동으로 바뀌어요" },
+      { icon: "🖱️", title: "마우스 · 키보드", desc: "클릭 · 드래그 · 휠 · 단축키, 한/영 전환까지" },
+      { icon: "👆", title: "휴대폰 터치", desc: "직접 터치 / 터치패드 두 가지 방식, 확대해서 정밀하게" },
+      { icon: "⚡", title: "선명 · 빠름 화질", desc: "글자가 잘 보이게, 또는 움직임이 부드럽게" },
+      { icon: "💻", title: "PC → PC", desc: "모찌원격 창의 [다른 PC에 접속하기]로 PC끼리도" },
+    ],
+    steps: [
+      { title: "PC에 설치하고 켜기", desc: "조작할 PC에 모찌원격을 설치해 켜면 접속 번호와 비밀번호가 보여요." },
+      { title: "휴대폰에서 접속", desc: "휴대폰 브라우저로 mozzilab.labelpos.com/remote 에 들어가 번호와 비밀번호를 넣어요." },
+      { title: "PC에서 허락", desc: "PC에 뜬 창에서 [허락]을 누르면 휴대폰에 PC 화면이 나와요." },
+    ],
+    formats: ["Windows 10 · 11 (조작할 PC)", "아이폰 · 안드로이드", "Windows · Mac 브라우저"],
+  },
   vector: {
     headline: "일러스트레이터를 그대로, 모찌벡터",
     intro: "일러스트레이터와 거의 같은 화면 · 도구 · 단축키로 로고 · 아이콘 · 포스터 · 명함을 만들어요. SVG · PDF · AI 파일을 열고 저장할 수 있어요.",

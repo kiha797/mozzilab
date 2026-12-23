@@ -1,0 +1,54 @@
+/* 모찌원격 (호스트 창) — 모찌LAB. 2026 디자인: 인디고 블루 + 남색 */
+:root { --brand: #4f5bff; --brand-soft: #eef0ff; --ink: #0f172a; --ink-2: #475569; --ink-3: #94a3b8; --line: #e2e8f0; --ok: #14b8a6; --danger: #ef4444; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--ink); background: #f6f7fb;
+       -webkit-font-smoothing: antialiased; font-size: 14px; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-size: 17px; letter-spacing: -.3px; }
+.top img { width: 30px; height: 30px; border-radius: 22%; }
+main { padding: 0 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.hero { background: radial-gradient(80% 90% at 100% 0%, rgba(79, 91, 255, .45), transparent 70%), linear-gradient(135deg, #111a33, #0b1220);
+        color: #fff; border: 0; }
+.hero h1 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.4px; }
+.hero .sub { margin: 0 0 14px; color: #cbd5e1; font-size: 13px; line-height: 1.55; }
+.hero .sub b { color: #fff; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.field > span { color: #94a3b8; font-size: 12px; font-weight: 700; }
+.value { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255, 255, 255, .08);
+         border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; padding: 8px 8px 8px 14px; }
+.value strong { font-size: 30px; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+button { font: inherit; cursor: pointer; }
+.icon { border: 0; border-radius: 9px; padding: 8px 12px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.icon:hover { background: rgba(255, 255, 255, .22); }
+.net { margin: 12px 0 0; font-size: 12px; color: #94a3b8; }
+.net.ok::before { content: "● "; color: var(--ok); }
+.net.bad::before { content: "● "; color: var(--danger); }
+h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.badge { background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 1px 9px; font-size: 12px; }
+.viewers { list-style: none; margin: 0; padding: 0; }
+.viewers li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.viewers li:first-child { border-top: 0; }
+.viewers li.empty { color: var(--ink-3); }
+.viewers .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px rgba(20, 184, 166, .18); }
+.viewers .who { flex: 1; }
+.viewers .who small { display: block; color: var(--ink-3); font-size: 12px; }
+.viewers button { border: 1px solid #fecaca; color: var(--danger); background: #fff; border-radius: 9px; padding: 6px 12px; font-weight: 700; }
+.row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); }
+.row small { display: block; color: var(--ink-2); font-size: 12px; margin-top: 2px; line-height: 1.45; }
+.ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 12px; font-weight: 700; }
+.ghost:hover { border-color: #c9cfff; color: var(--brand); }
+.note { color: var(--ink-3); font-size: 12px; line-height: 1.6; margin: 0; text-align: center; }
+.note b { color: var(--ink-2); }
+.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; z-index: 2147483100; padding: 18px; }
+.modal .box { background: #fff; border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 24px 60px rgba(15, 23, 42, .35); }
+.modal h3 { margin: 12px 0 8px; font-size: 19px; line-height: 1.4; letter-spacing: -.4px; }
+.modal p { color: var(--ink-2); font-size: 13px; line-height: 1.6; margin: 0 0 18px; }
+.modal .btns { display: flex; gap: 8px; }
+.modal .btns button { flex: 1; border-radius: 12px; padding: 13px; font-weight: 800; font-size: 15px; }
+#allow { border: 0; background: var(--brand); color: #fff; box-shadow: 0 10px 24px rgba(79, 91, 255, .3); }
+.pulse { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto; background: var(--brand); box-shadow: 0 0 0 0 rgba(79, 91, 255, .5);
+         animation: pulse 1.4s infinite; }
+@keyframes pulse { to { box-shadow: 0 0 0 18px rgba(79, 91, 255, 0); } }

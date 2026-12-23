@@ -1,0 +1,40 @@
+# 모찌원격 (Tauri 2): 이 PC 에 휴대폰 · 다른 PC 가 원격으로 접속하게 해 주는 프로그램
+# 화면(ui/)은 접속 번호 · 비밀번호 · WebRTC 연결을 맡고,
+# 이 프로그램은 화면 찍기 · 마우스/키보드 넣기 · 모찌LAB. 로그인/광고/자동 업데이트를 맡는다.
+[package]
+name = "mochi-remote"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[[bin]]
+name = "MochiRemote"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+log = "0.4"
+jpeg-encoder = "0.6"
+ureq = { version = "3.4", default-features = false, features = ["rustls", "platform-verifier"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tungstenite = { version = "0.27", default-features = false, features = ["handshake", "rustls-tls-native-roots"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

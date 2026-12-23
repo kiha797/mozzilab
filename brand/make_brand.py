@@ -4,6 +4,7 @@
 만드는 것:
   web/public/img/favicon.svg, mochi.svg, apps/<제품>.svg     (홈페이지)
   artcraft_kit/icons/<photo|vector|hwp>.svg/-1024.png/.ico (모찌포토 · 벡터 · 한글 설치파일 아이콘)
+  mochi_remote/icons/icon.png/.ico, ui/icon.svg             (모찌원격)
   mochi_<capture|pdf|zip>/assets/app.png/.ico               (모찌캡처 · PDF · 압축 아이콘)
 색을 바꾸려면 아래 COLORS / APPS 만 고치고 다시 실행하면 된다.
 """
@@ -56,6 +57,12 @@ APPS = {
                '<path d="M32 22v11" stroke="#6A35EA" stroke-width="3" stroke-linecap="round"/>'
                '<circle cx="32" cy="35" r="2.6" fill="#6A35EA"/>'
                '<rect x="27" y="47" width="10" height="5" rx="1.5" fill="#fff"/>'),
+    "remote": ("#2DD4BF", "#0B8F83",
+               # 모니터 + 휴대폰 (휴대폰 · 다른 PC 에서 이 PC 를 조작)
+               '<rect x="10" y="14" width="36" height="25" rx="4" fill="none" stroke="#fff" stroke-width="4.2"/>'
+               '<path d="M21 47h13" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/>'
+               '<rect x="37" y="26" width="17" height="26" rx="4" fill="#fff"/>'
+               '<rect x="40.5" y="30" width="10" height="15" rx="1.5" fill="#0B8F83"/>'),
     "hwp": ("#4C8DFF", "#2356D8",
             # 문서 + '한'
             '<rect x="16" y="12" width="32" height="40" rx="5" fill="#fff"/>'
@@ -145,6 +152,13 @@ def main():
         big = render(app_svg(slug), 1024)
         big.save(os.path.join(d, f"{slug}-1024.png"))
         render(app_svg(slug), 256).save(os.path.join(d, f"{slug}.ico"), sizes=ICO_SIZES)
+    d = os.path.join(ROOT, "mochi_remote", "icons")
+    os.makedirs(d, exist_ok=True)
+    render(app_svg("remote"), 512).save(os.path.join(d, "icon.png"))
+    render(app_svg("remote"), 256).save(os.path.join(d, "icon.ico"), sizes=ICO_SIZES)
+    write(os.path.join(ROOT, "mochi_remote", "ui", "icon.svg"), app_svg("remote"))
+    for n in (192, 512):   # 휴대폰 홈 화면 아이콘 (홈페이지 /remote/)
+        render(app_svg("remote"), n).save(os.path.join(web, "..", "remote", f"icon-{n}.png"))
     for slug in ("capture", "pdf", "zip"):
         d = os.path.join(ROOT, f"mochi_{slug}", "assets")
         img = render(app_svg(slug), 256)

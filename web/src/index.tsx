@@ -10,6 +10,7 @@ import siteRoutes from "./routes/site";
 import { ErrorPage } from "./views/pages";
 
 export { LiveHub } from "./live";
+export { RemoteRoom } from "./remote";
 
 const app = new Hono<AppEnv>();
 

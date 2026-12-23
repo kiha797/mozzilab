@@ -14,7 +14,7 @@ CRAFT = {
     "photo": {"app": "photo", "dir": "mochi_photo", "exe": "MochiPhoto", "name": "모찌포토", "pkg": "photocraft"},
     "vector": {"app": "vector", "dir": "mochi_vector", "exe": "MochiVector", "name": "모찌벡터", "pkg": "vectorcraft"},
 }
-ALL = set(PY) | set(CRAFT) | {"hwp"}
+ALL = set(PY) | set(CRAFT) | {"hwp", "remote"}
 
 
 def pick(files):
@@ -27,7 +27,9 @@ def pick(files):
         elif top == "shared":                       # 파이썬 프로그램 공통 코드
             apps |= set(PY)
         elif top == "artcraft_kit":
-            apps |= set(CRAFT) | {"hwp"}
+            apps |= set(CRAFT) | {"hwp", "remote"}       # mozzi.rs (로그인 · 광고 · 업데이트) 를 함께 씀
+        elif f.startswith("mochi_hwp/desk/"):           # 모찌원격도 같은 연결 코드(mozzi_api.rs · overlay.js)를 씀
+            apps |= {"hwp", "remote"}
         elif top.startswith("mochi_") and top[6:] in ALL:
             apps.add(top[6:])
     return apps
@@ -59,6 +61,7 @@ def main():
         "py": json.dumps([v for k, v in PY.items() if k in apps], ensure_ascii=False),
         "craft": json.dumps([v for k, v in CRAFT.items() if k in apps], ensure_ascii=False),
         "hwp": "true" if "hwp" in apps else "false",
+        "remote": "true" if "remote" in apps else "false",
         "any": "true" if apps else "false",
     }
     print("만들 프로그램:", ", ".join(sorted(apps)) or "없음")

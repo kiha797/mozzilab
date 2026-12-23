@@ -5,6 +5,7 @@ import { randomToken, sha256 } from "../auth";
 import { adRunning, addMinutes, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
 import { type AppEnv, type C, siteUrl } from "../ctx";
 import { connectLive } from "../live";
+import { iceServers, remoteRoom, validRemoteId } from "../remote";
 
 const api = new Hono<AppEnv>();
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // 헷갈리는 0/O, 1/I 제외
@@ -75,6 +76,20 @@ api.get("/api/live", async (c) => {
   if (!b) return c.json({ error: "unauthorized" }, 401);
   return connectLive(c.env, b.user.id, c.req.raw);
 });
+
+// ---------- 모찌원격: 원격 접속 소개 서버 ----------
+// 제어될 PC(host) · 접속하는 기기(view) 가 같은 번호의 방에 웹소켓으로 들어온다
+for (const role of ["host", "view"] as const) {
+  api.get(`/api/remote/${role}`, (c) => {
+    if (c.req.header("Upgrade") !== "websocket") return c.json({ error: "websocket only" }, 426);
+    const id = c.req.query("id");
+    if (!validRemoteId(id)) return c.json({ error: "bad id" }, 400);
+    return remoteRoom(c.env, id!).fetch(c.req.raw);
+  });
+}
+// (PC 프로그램 화면은 다른 주소에서 열리므로 누구나 읽을 수 있게 CORS 허용)
+api.get("/api/remote/ice", async (c) => c.json({ iceServers: await iceServers(c.env) }, 200,
+  { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" }));
 
 api.post("/api/logout", async (c) => {
   const b = await bearer(c);

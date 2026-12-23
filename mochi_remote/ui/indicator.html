@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>모찌원격 연결 중</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body { display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; background: #0b1220; color: #fff;
+           font: 13px "Pretendard", "Malgun Gothic", sans-serif; border: 2px solid #ef4444; box-sizing: border-box; user-select: none;
+           -webkit-app-region: drag; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: b 1.2s infinite; flex: none; }
+    @keyframes b { 50% { opacity: .3; } }
+    #t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+    button { -webkit-app-region: no-drag; border: 0; border-radius: 8px; background: #ef4444; color: #fff; font: inherit; font-weight: 800;
+             padding: 7px 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <span class="dot"></span><span id="t">원격 연결 중</span><button id="end">끊기</button>
+  <script>
+    const T = window.__TAURI__;
+    const set = (s) => { if (s) document.getElementById("t").textContent = s; };
+    set(decodeURIComponent(location.hash.slice(1)));
+    if (T && T.event) T.event.listen("indicator-text", (e) => set(e.payload));
+    document.getElementById("end").onclick = () => T && T.core.invoke("disconnect_all");
+  </script>
+</body>
+</html>

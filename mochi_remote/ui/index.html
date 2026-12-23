@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모찌원격</title>
+  <link rel="stylesheet" href="host.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icon.svg" alt=""><b>모찌원격</b>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <h1>이 PC에 원격 접속하려면</h1>
+      <p class="sub">휴대폰이나 다른 PC의 브라우저에서 <b id="site">mozzilab.labelpos.com/remote</b> 에 들어가<br>아래 번호와 비밀번호를 넣으세요.</p>
+      <div class="field">
+        <span>접속 번호</span>
+        <div class="value"><strong id="rid">··· ··· ···</strong><button id="copyId" class="icon" title="복사">복사</button></div>
+      </div>
+      <div class="field">
+        <span>비밀번호</span>
+        <div class="value"><strong id="rpw">······</strong>
+          <button id="newPw" class="icon" title="새 비밀번호">새로 만들기</button></div>
+      </div>
+      <p id="net" class="net">서버에 연결하는 중…</p>
+    </section>
+
+    <section class="card">
+      <h2>연결된 기기 <span id="count" class="badge">0</span></h2>
+      <ul id="viewers" class="viewers"><li class="empty">아직 접속한 기기가 없어요.</li></ul>
+    </section>
+
+    <section class="card">
+      <h2>설정</h2>
+      <label class="row"><input type="checkbox" id="approve" checked>
+        <span><b>접속할 때 내 허락 받기</b><small>비밀번호가 맞아도 이 PC에서 [허락]을 눌러야 연결돼요. 회사 PC는 켜 두세요.</small></span></label>
+      <label class="row"><input type="checkbox" id="newEach" checked>
+        <span><b>연결이 끝나면 비밀번호 바꾸기</b><small>한 번 쓴 비밀번호로는 다시 접속할 수 없어요.</small></span></label>
+    </section>
+
+    <button id="viewer" class="ghost">다른 PC에 접속하기 →</button>
+    <p class="note">연결 중에는 화면 위쪽에 <b>"원격 연결 중"</b> 표시가 떠요. 언제든 [끊기]로 바로 끊을 수 있어요.<br>
+      이 창을 닫으면 원격 접속도 꺼져요.</p>
+  </main>
+
+  <!-- 접속 허락 묻기 -->
+  <div id="ask" class="modal" hidden>
+    <div class="box">
+      <div class="pulse"></div>
+      <h3><span id="askWho">휴대폰</span>에서<br>이 PC에 접속하려고 해요</h3>
+      <p>허락하면 상대가 이 PC 화면을 보고 마우스와 키보드를 쓸 수 있어요.<br>모르는 요청이면 <b>거절</b>을 누르세요.</p>
+      <div class="btns"><button id="deny" class="ghost">거절</button><button id="allow">허락 (<span id="askSec">30</span>)</button></div>
+    </div>
+  </div>
+
+  <script src="host.js"></script>
+</body>
+</html>

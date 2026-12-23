@@ -45,6 +45,15 @@ class_name = "LiveHub"
 tag = "v1-live"
 new_sqlite_classes = ["LiveHub"]
 
+# 모찌원격: 원격 접속 소개 서버 (접속 번호마다 방 하나)
+[[durable_objects.bindings]]
+name = "REMOTE"
+class_name = "RemoteRoom"
+
+[[migrations]]
+tag = "v2-remote"
+new_sqlite_classes = ["RemoteRoom"]
+
 # 매일 00:00 UTC = 한국 시간 오전 9시 정기결제 실행
 [triggers]
 crons = ["0 0 * * *"]

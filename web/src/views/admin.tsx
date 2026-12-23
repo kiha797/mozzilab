@@ -180,7 +180,7 @@ export const Devices = ({ c, items, premiumIds, show, page, pages }: { c: PageCt
   </AdminLayout>
 );
 
-const APPS_LABEL: Record<string, string> = { all: "전체", capture: "모찌캡처", pdf: "모찌PDF" };
+const APPS_LABEL: Record<string, string> = { all: "전체", ...APP_NAMES };
 const ctrOf = (a: Ad) => (a.views ? ((a.clicks * 100) / a.views).toFixed(2) : "0");
 
 export const Ads = ({ c, items }: { c: PageCtx; items: Ad[] }) => (

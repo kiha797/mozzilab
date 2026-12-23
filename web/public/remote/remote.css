@@ -1,0 +1,54 @@
+/* 모찌원격 접속 화면 (PC 브라우저 · 휴대폰 공용) */
+:root {
+  --brand: #4f5bff; --brand-dark: #3d48e6; --ink: #0f172a; --ink-2: #475569; --line: #e2e8f0;
+  --bg-dark: #0b1220; --danger: #ef4444;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: var(--ink);
+       background: radial-gradient(60% 50% at 80% 0%, rgba(79, 91, 255, .18), transparent 70%), linear-gradient(#fff, #f6f7fb);
+       -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+
+/* ---------- 접속 화면 ---------- */
+.connect { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px; gap: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 20px; letter-spacing: -.4px; }
+.brand img { width: 38px; height: 38px; border-radius: 22%; box-shadow: 0 6px 14px rgba(15, 23, 42, .16); }
+.brand small { color: #94a3b8; font-size: 12px; font-weight: 600; }
+.card { width: min(420px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 28px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px rgba(15, 23, 42, .08); }
+.card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.6px; }
+.card .sub { margin: 0 0 20px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.card label { display: block; font-weight: 700; font-size: 13px; margin: 14px 0 6px; }
+.card input { width: 100%; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 12px; font: inherit; font-size: 20px;
+              letter-spacing: 2px; background: #fff; }
+.card input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px #eef0ff; }
+.btn { width: 100%; margin-top: 20px; border: 0; border-radius: 12px; padding: 15px; font: inherit; font-size: 17px; font-weight: 800;
+       color: #fff; background: var(--brand); cursor: pointer; box-shadow: 0 10px 30px rgba(79, 91, 255, .28); }
+.btn:disabled { opacity: .6; cursor: default; }
+.msg { min-height: 22px; margin: 12px 0 0; font-size: 14px; color: var(--ink-2); text-align: center; }
+.msg.err { color: var(--danger); }
+.recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.recent button { border: 1px solid var(--line); background: #f8fafc; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.foot { color: #64748b; font-size: 13px; text-align: center; line-height: 1.6; margin: 0; }
+.foot a { color: var(--brand); }
+
+/* ---------- 원격 화면 ---------- */
+.screen { position: fixed; inset: 0; background: var(--bg-dark); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform-origin: 0 0; }
+.stage video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: default; outline: none; }
+.toolbar { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px;
+           background: rgba(15, 23, 42, .82); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, .12); border-radius: 14px; padding: 6px; z-index: 5; max-width: calc(100% - 16px); overflow-x: auto; }
+.toolbar button, .showbar { min-width: 44px; height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: #e2e8f0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.toolbar button:hover { background: rgba(255, 255, 255, .1); }
+.toolbar button.on { background: var(--brand); color: #fff; }
+.toolbar .end { background: var(--danger); color: #fff; padding: 0 12px; }
+.showbar { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(15, 23, 42, .7); z-index: 5; }
+.keys { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px); transform: translateX(-50%); width: min(560px, calc(100% - 20px));
+        display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: rgba(15, 23, 42, .9); border-radius: 14px; padding: 10px; z-index: 6; }
+.keys button { border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); color: #fff; border-radius: 9px; padding: 9px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.kbd { position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+.status { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 12px; color: #94a3b8; font-size: 12px; z-index: 5; pointer-events: none;
+          text-shadow: 0 1px 2px #000; }
+.toast { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, .92); color: #fff; padding: 16px 22px;
+         border-radius: 14px; font-size: 15px; text-align: center; z-index: 9; max-width: 86%; line-height: 1.5; }

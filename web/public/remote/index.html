@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>모찌원격 - 내 PC에 원격 접속</title>
+  <meta name="description" content="휴대폰이나 다른 PC의 브라우저에서, 모찌원격이 켜진 PC에 접속해 화면을 보고 조작해요.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="모찌원격">
+  <link rel="manifest" href="/remote/manifest.webmanifest">
+  <link rel="icon" href="/img/apps/remote.svg">
+  <link rel="apple-touch-icon" href="/remote/icon-192.png">
+  <link rel="stylesheet" href="/remote/remote.css">
+</head>
+<body>
+  <!-- 1. 접속 화면 -->
+  <main id="connect" class="connect">
+    <a class="brand" href="/products/remote"><img src="/img/apps/remote.svg" alt=""><b>모찌원격</b><small>모찌LAB.</small></a>
+    <form id="form" class="card" autocomplete="off">
+      <h1>내 PC에 원격 접속</h1>
+      <p class="sub">접속할 PC의 <b>모찌원격</b> 창에 보이는 번호와 비밀번호를 넣으세요.</p>
+      <label for="rid">접속 번호</label>
+      <input id="rid" inputmode="numeric" placeholder="123 456 789" maxlength="11" required>
+      <label for="rpw">비밀번호</label>
+      <input id="rpw" inputmode="numeric" type="password" placeholder="6자리 숫자" maxlength="12" required>
+      <button id="go" class="btn" type="submit">연결하기</button>
+      <p id="msg" class="msg" role="status"></p>
+      <div id="recent" class="recent"></div>
+    </form>
+    <p class="foot">원격으로 조작할 PC에는 <a href="/products/remote">모찌원격 (Windows)</a>을 설치해야 해요.<br>화면은 기기끼리 직접 암호화해서 주고받아요.</p>
+  </main>
+
+  <!-- 2. 원격 화면 -->
+  <section id="screen" class="screen" hidden>
+    <div id="stage" class="stage">
+      <video id="video" autoplay playsinline muted></video>
+    </div>
+    <div id="toolbar" class="toolbar">
+      <button data-a="kbd" title="키보드">키보드</button>
+      <button data-a="keys" title="특수키">특수키</button>
+      <button data-a="mode" title="조작 방식" id="modeBtn">터치</button>
+      <button data-a="quality" title="화질" id="qBtn">선명</button>
+      <button data-a="full" title="전체 화면">전체</button>
+      <button data-a="hide" title="도구 숨기기">숨김</button>
+      <button data-a="end" class="end" title="연결 끊기">끊기</button>
+    </div>
+    <button id="showbar" class="showbar" hidden>도구</button>
+    <div id="keys" class="keys" hidden>
+      <button data-k="Escape">Esc</button><button data-k="Tab">Tab</button><button data-k="MetaLeft">Win</button>
+      <button data-combo="ControlLeft+KeyC">복사</button><button data-combo="ControlLeft+KeyV">붙여넣기</button>
+      <button data-combo="ControlLeft+KeyZ">되돌리기</button><button data-combo="ControlLeft+KeyA">전체 선택</button>
+      <button data-combo="AltLeft+Tab">창 전환</button><button data-combo="ControlLeft+ShiftLeft+Escape">작업 관리자</button>
+      <button data-k="Lang1">한/영</button><button data-k="Delete">Del</button><button data-k="Backspace">⌫</button>
+      <button data-k="ArrowLeft">←</button><button data-k="ArrowUp">↑</button><button data-k="ArrowDown">↓</button><button data-k="ArrowRight">→</button>
+      <button data-k="Enter">Enter</button>
+    </div>
+    <input id="kbd" class="kbd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="키보드 입력">
+    <div id="status" class="status"></div>
+    <div id="toast" class="toast" hidden></div>
+  </section>
+
+  <script src="/remote/remote.js"></script>
+</body>
+</html>

@@ -4,6 +4,9 @@ import { hashPassword } from "./auth";
 export interface Env {
   DB: D1Database;
   LIVE: DurableObjectNamespace;
+  REMOTE: DurableObjectNamespace;
+  TURN_KEY_ID?: string;
+  TURN_KEY_API_TOKEN?: string;
   ASSETS: Fetcher;
   SITE_URL: string;
   COMPANY_NAME?: string;
@@ -168,6 +171,12 @@ async function seed(env: Env) {
         "https://github.com/kiha797/mozzilab/releases/latest/download/MochiHwp_Setup.exe"),
     ]);
   }
+  // 나중에 추가된 제품: 아직 없으면 넣는다 (이미 있으면 관리자 화면에서 고친 값을 그대로 둠)
+  await env.DB.prepare(`INSERT INTO products (slug, name, sort, status, version, color, tagline, description, download_url)
+    SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)`)
+    .bind("remote", "모찌원격", 7, "released", "1.0.0", "#0b8f83", "휴대폰으로 내 PC를 원격 조작",
+      "조작할 PC에 설치하면 휴대폰 · 다른 PC 브라우저에서 접속 번호와 비밀번호로 화면을 보고 마우스 · 키보드로 조작해요. 기기끼리 직접 암호화 연결.",
+      "https://github.com/kiha797/mozzilab/releases/latest/download/MochiRemote_Setup.exe", "remote").run();
   const ac = await env.DB.prepare("SELECT COUNT(*) AS n FROM ads").first<{ n: number }>();
   if (!ac?.n) {
     const ins = "INSERT INTO ads (title, subtitle, link_url, placement, bg_color, button_text, created_at) VALUES (?,?,?,?,?,?,?)";
@@ -222,7 +231,7 @@ export const activeDevices = async (env: Env, userId: number) =>
 export const SUB_STATUS: Record<string, string> = { active: "이용 중", canceled: "해지 예약", past_due: "결제 실패", expired: "종료" };
 export const SUB_METHOD: Record<string, string> = { toss: "카드 자동결제", test: "테스트 결제", manual: "관리자 부여" };
 export const PAY_STATUS: Record<string, string> = { paid: "결제 완료", failed: "결제 실패", refunded: "환불" };
-export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", photo: "모찌포토", vector: "모찌벡터", hwp: "모찌한글" };
+export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", photo: "모찌포토", vector: "모찌벡터", hwp: "모찌한글", remote: "모찌원격" };
 
 export function adRunning(ad: Ad): boolean {
   const t = now();
