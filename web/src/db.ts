@@ -181,9 +181,9 @@ async function seed(env: Env) {
   if (!ac?.n) {
     const ins = "INSERT INTO ads (title, subtitle, link_url, placement, bg_color, button_text, created_at) VALUES (?,?,?,?,?,?,?)";
     await env.DB.batch([
-      env.DB.prepare(ins).bind("광고 없이 쾌적하게, 모찌 플러스", "월 5,500원으로 모든 모찌LAB. 광고 제거", "/pricing", "banner", "#4f5bff", "구독하기", t),
-      env.DB.prepare(ins).bind("모찌PDF 곧 출시!", "PDF 변환·합치기를 무료로", "/products/pdf", "banner", "#7ec8a9", "자세히 알아보기", t),
-      env.DB.prepare(ins).bind("광고가 신경 쓰이나요?", "모찌 플러스로 광고 없이 캡처하세요. 언제든 해지 가능!", "/pricing", "popup", "#7b6cff", "광고 없이 쓰기", t),
+      env.DB.prepare(ins).bind("택배 · 배달 · 소비기한 스티커, 라벨포스", "500매 롤 4,900원부터", "https://labelpos.com/", "banner", "#4f5bff", "라벨 보러 가기", t),
+      env.DB.prepare(ins).bind("설치 없이 라벨 만들기, 디자인 스튜디오", "라벨포스에서 무료로 디자인하고 출력하세요", "https://ds.labelpos.com/", "banner", "#0f8f82", "무료로 만들기", t),
+      env.DB.prepare(ins).bind("포장에 붙일 스티커가 필요하세요?", "택배 · 배달 · 소비기한 · 주차 스티커, 500매 롤 4,900원부터", "https://labelpos.com/", "popup", "#4f5bff", "라벨포스 둘러보기", t),
     ]);
   }
 }
@@ -194,7 +194,11 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   price: "5500",
   device_limit: "3",
   popup_every: "1",
+  paid_on: "0",          // 유료 구독(모찌 플러스) 판매: "1" 판매 중, "0" 전부 무료로 운영
 };
+
+/** 지금 유료 구독을 팔지 않고 전부 무료로 운영하는지 (관리자 → 설정에서 바꿈) */
+export const isFree = (s: Record<string, string>) => s.paid_on !== "1";
 
 export async function getSettings(env: Env): Promise<Record<string, string>> {
   const rows = await env.DB.prepare("SELECT key, value FROM settings").all<{ key: string; value: string }>();

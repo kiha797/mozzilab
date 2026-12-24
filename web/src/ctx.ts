@@ -11,6 +11,9 @@ export type AppEnv = {
 };
 export type C = Context<AppEnv>;
 
+// 광고 쿠키에 사전 동의가 필요한 나라(유럽경제지역 · 영국 · 스위스)에서는 구글 광고를 불러오지 않는다
+const CONSENT_COUNTRIES = new Set(("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH").split(" "));
+
 export function pageCtx(c: C): PageCtx {
   return {
     me: c.get("user"),
@@ -22,6 +25,7 @@ export function pageCtx(c: C): PageCtx {
     path: new URL(c.req.url).pathname,
     company: c.env.COMPANY_NAME || "모찌LAB.",
     email: c.env.SUPPORT_EMAIL || "help@labelpos.com",
+    googleAds: !c.get("premium") && !CONSENT_COUNTRIES.has(String((c.req.raw as { cf?: { country?: string } }).cf?.country || "")),
   };
 }
 

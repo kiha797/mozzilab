@@ -1,6 +1,6 @@
 // 정기결제(구독) - 토스페이먼츠 자동결제(빌링) API
 // TOSS_CLIENT_KEY / TOSS_SECRET_KEY 가 없으면 '테스트 모드'(가상 결제)
-import { addMonths, getSettings, now, type Env, type Payment, type Subscription, type User } from "./db";
+import { addMonths, getSettings, isFree, now, type Env, type Payment, type Subscription, type User } from "./db";
 import { displayName, randomToken } from "./auth";
 import { notifyUser } from "./live";
 
@@ -89,6 +89,7 @@ export async function refund(env: Env, pay: Payment): Promise<{ ok: boolean; rea
 export async function renewDue(env: Env) {
   const result = { renewed: 0, failed: 0, expired: 0 };
   const t = now();
+  const free = isFree(await getSettings(env));    // 전부 무료로 운영하는 동안에는 카드 결제를 하지 않는다
   const subs = (await env.DB.prepare("SELECT * FROM subscriptions WHERE status IN ('active','canceled','past_due')").all<Subscription>()).results;
   for (const sub of subs) {
     if (sub.current_period_end && sub.current_period_end > t && sub.status !== "past_due") continue;
@@ -96,7 +97,7 @@ export async function renewDue(env: Env) {
       await env.DB.prepare("UPDATE subscriptions SET status = 'expired' WHERE id = ?").bind(sub.id).run();
       await notifyUser(env, sub.user_id);
     };
-    if (sub.status === "canceled" || sub.method === "manual") { await expire(); result.expired++; continue; }
+    if (free || sub.status === "canceled" || sub.method === "manual") { await expire(); result.expired++; continue; }
     if (sub.status === "past_due" && sub.current_period_end &&
         Date.now() - new Date(sub.current_period_end).getTime() >= 3 * 86400_000) { await expire(); result.expired++; continue; }
     const r = await charge(env, sub);

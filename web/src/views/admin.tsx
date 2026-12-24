@@ -273,6 +273,10 @@ export const Settings = ({ c, toss }: { c: PageCtx; toss: boolean }) => (
     <div class="grid-2">
       <div class="panel"><h2>구독 상품</h2>
         <form method="post" action="/admin/settings" class="form"><Csrf c={c} />
+          <div class="field"><label>운영 방식</label><select class="input" name="paid_on">
+            <option value="0" selected={c.s.paid_on !== "1"}>전부 무료 (구독 판매 안 함)</option>
+            <option value="1" selected={c.s.paid_on === "1"}>유료 구독 판매</option></select>
+            <span class="small muted">'전부 무료'면 홈페이지와 프로그램에서 요금 안내가 사라지고 결제도 되지 않습니다.</span></div>
           <div class="field"><label>구독 상품 이름</label><input class="input" name="plan_name" value={c.s.plan_name} /></div>
           <div class="field"><label>월 요금 (원)</label><input class="input" type="number" name="price" value={c.s.price} /><span class="small muted">바꾸면 다음 결제부터 적용됩니다.</span></div>
           <div class="field"><label>계정당 PC 최대 대수</label><input class="input" type="number" min="1" name="device_limit" value={c.s.device_limit} /></div>

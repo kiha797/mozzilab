@@ -2,7 +2,7 @@
 import type { Child } from "hono/jsx";
 import type { Flash } from "../auth";
 import { displayName } from "../auth";
-import type { User } from "../db";
+import { isFree, type User } from "../db";
 
 export const BRAND = {
   name: "모찌LAB.",
@@ -20,7 +20,12 @@ export interface PageCtx {
   path: string;
   company: string;
   email: string;
+  googleAds: boolean;
 }
+
+// 구글 애드센스 (홈페이지 전용). 정책상 PC 프로그램 안에는 절대 넣지 않는다.
+// 로그인 · 마이페이지 · PC 연결 · 관리자 화면에도 넣지 않고, 읽을 내용이 있는 화면(홈 · 제품 소개)에서만 ads 를 켠다.
+const ADSENSE = "ca-pub-2520258098503069";
 
 export const Csrf = ({ c }: { c: PageCtx }) => <input type="hidden" name="_csrf" value={c.csrf} />;
 
@@ -30,7 +35,7 @@ const Flashes = ({ items, wrap = true }: { items: Flash[]; wrap?: boolean }) => 
   return wrap ? <div class="container flashes">{list}</div> : <>{list}</>;
 };
 
-const Head = ({ title }: { title: string }) => (
+const Head = ({ title, ads }: { title: string; ads?: boolean }) => (
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,22 +43,24 @@ const Head = ({ title }: { title: string }) => (
     <link rel="icon" href="/img/favicon.svg" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <meta name="google-adsense-account" content={ADSENSE} />
+    {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`} crossorigin="anonymous"></script>}
   </head>
 );
 
-export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: string; children: Child; head?: Child }) => (
+export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: string; children: Child; head?: Child; ads?: boolean }) => (
   <html lang="ko">
-    <Head title={title ? `${title} - ${BRAND.name}` : `${BRAND.name} - ${BRAND.slogan}`} />
+    <Head title={title ? `${title} - ${BRAND.name}` : `${BRAND.name} - ${BRAND.slogan}`} ads={ads && c.googleAds} />
     {head}
     <body>
-      {c.testMode && <div class="testbar">🧪 테스트 모드 — 실제 결제가 되지 않습니다 (Cloudflare 설정에 토스페이먼츠 키를 넣으면 실제 결제)</div>}
+      {c.testMode && !isFree(c.s) && <div class="testbar">🧪 테스트 모드 — 실제 결제가 되지 않습니다 (Cloudflare 설정에 토스페이먼츠 키를 넣으면 실제 결제)</div>}
       <header class="header">
         <div class="container">
           <a class="logo" href="/"><img src="/img/favicon.svg" alt="" />{BRAND.name}<small>{BRAND.en}</small></a>
           <nav class="nav">
             <a href="/#products">제품</a>
             <a href="/products/capture">모찌캡처</a>
-            <a href="/pricing">{c.s.plan_name}</a>
+            {isFree(c.s) ? <a href="/products/hwp">모찌한글</a> : <a href="/pricing">{c.s.plan_name}</a>}
             <a href="/pricing#faq">고객지원</a>
           </nav>
           {c.me ? (
@@ -61,7 +68,7 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
               <summary class="btn btn-dark btn-sm">{displayName(c.me)} 님 {c.premium ? "⭐" : ""} ▾</summary>
               <div class="dropdown-menu">
                 <a href="/mypage">마이페이지</a>
-                {!c.premium && <a href="/pricing">광고 없이 쓰기</a>}
+                {!c.premium && !isFree(c.s) && <a href="/pricing">광고 없이 쓰기</a>}
                 {c.me.role === "admin" && <a href="/admin">관리자 사이트</a>}
                 <form method="post" action="/logout"><Csrf c={c} /><button>로그아웃</button></form>
               </div>
@@ -83,7 +90,7 @@ export const Layout = ({ c, title, children, head }: { c: PageCtx; title?: strin
             <div>{BRAND.slogan}</div>
             <div class="small muted">© {c.company} · 문의 {c.email}</div>
           </div>
-          <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a><a href="/pricing">요금제</a></div>
+          <div><a href="/terms">이용약관</a><a href="/privacy"><b>개인정보처리방침</b></a>{isFree(c.s) ? <a href={`mailto:${c.email}?subject=${encodeURIComponent("모찌LAB. 광고 문의")}`}>광고 문의</a> : <a href="/pricing">요금제</a>}</div>
         </div>
       </footer>
     </body>

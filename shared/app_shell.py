@@ -178,8 +178,9 @@ class MozziWindow(QMainWindow):
 
     def login(self):
         if self.account.login(self) and self.account.logged_in:
-            msg = ("모찌 플러스 이용 중 — 광고 없이 쓸 수 있어요! ⭐" if self.account.premium
-                   else "무료 회원으로 로그인했어요. 광고를 없애려면 모찌 플러스를 구독하세요.")
+            msg = ("광고 없이 이용 중이에요." if self.account.premium
+                   else "무료 회원으로 로그인했어요. 광고를 없애려면 모찌 플러스를 구독하세요." if self.ads.paid
+                   else "모든 기능을 무료로 쓸 수 있어요.")
             show_toast("로그인 완료", f"{self.account.name} 님, {msg}", msec=5000)
 
     def logout(self):
@@ -205,9 +206,9 @@ class MozziWindow(QMainWindow):
                 m.addAction(f"광고 제거 이용 중 (~{a.expires_at:%Y-%m-%d})").setEnabled(False)
             m.addSeparator()
             m.addAction("마이페이지", a.open_mypage)
-            if not a.premium:
+            if self.ads.paid and not a.premium:
                 m.addAction("광고 없이 쓰기 (구독)", a.open_pricing)
-            m.addAction("구독 상태 새로고침", lambda: a.refresh())
+            m.addAction("계정 상태 새로고침", lambda: a.refresh())
             m.addSeparator()
             m.addAction("로그아웃", self.logout)
             self.account_btn.setMenu(m)

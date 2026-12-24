@@ -2,7 +2,7 @@
 // (예전 파이썬 서버와 주소·응답 형식이 같아서 PC 프로그램은 그대로 동작)
 import { Hono } from "hono";
 import { randomToken, sha256 } from "../auth";
-import { adRunning, addMinutes, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
+import { adRunning, addMinutes, isFree, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
 import { type AppEnv, type C, siteUrl } from "../ctx";
 import { connectLive } from "../live";
 import { iceServers, remoteRoom, validRemoteId } from "../remote";
@@ -110,11 +110,11 @@ api.get("/api/ads", async (c) => {
   const s = c.get("settings");
   const pricing = `${siteUrl(c)}/pricing`;
   const b = await bearer(c);
-  if (b && (await validSubscription(c.env, b.user.id))) return c.json({ show_ads: false, pricing_url: pricing });
+  if (b && (await validSubscription(c.env, b.user.id))) return c.json({ show_ads: false, paid: !isFree(s), pricing_url: pricing });
   const items = (await c.env.DB.prepare("SELECT * FROM ads WHERE active = 1").all<Ad>()).results
     .filter((a) => adRunning(a) && (a.apps === "all" || a.apps === app));
   return c.json({
-    show_ads: true, pricing_url: pricing, popup_every: Number(s.popup_every || 1), plan_name: s.plan_name, price: Number(s.price),
+    show_ads: true, paid: !isFree(s), pricing_url: pricing, popup_every: Number(s.popup_every || 1), plan_name: s.plan_name, price: Number(s.price),
     banner: items.filter((a) => a.placement === "banner").map((a) => adJson(c, a)),
     popup: items.filter((a) => a.placement === "popup").map((a) => adJson(c, a)),
   });
@@ -130,6 +130,15 @@ api.get("/r/ad/:id", async (c) => {
   if (!ad) return c.redirect("/");
   await c.env.DB.prepare("UPDATE ads SET clicks = clicks + 1 WHERE id = ?").bind(ad.id).run();
   return c.redirect(ad.link_url || "/pricing");
+});
+
+// PC 프로그램의 자동 업데이트 확인. GitHub 최신 릴리스와 같은 모양으로, 이 제품의 설치파일이 있는 가장 새 버전을 알려 준다
+// (바뀐 프로그램만 배포하므로 GitHub '최신' 릴리스에는 이 제품의 설치파일이 없을 수 있음)
+api.get("/api/update", async (c) => {
+  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'released'").bind(c.req.query("app") || "").first<Product>();
+  if (!p?.download_url) return c.json({ error: "not found" }, 404);
+  return c.json({ tag_name: `v${p.version}`, body: "[필수]",
+    assets: [{ name: p.download_url.split("/").pop(), browser_download_url: p.download_url }] }, 200, { "Cache-Control": "no-store" });
 });
 
 api.get("/api/products", async (c) => {

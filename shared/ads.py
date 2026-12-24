@@ -11,10 +11,12 @@ from brand import APP_SLUG, SERVER_URL
 from ui import mochi_pixmap, px
 
 HOUSE_ADS = {
-    "banner": [{"id": None, "title": "광고 없이 쾌적하게, 모찌 플러스", "subtitle": "월 5,500원 · 모든 모찌LAB. 광고 제거",
-                "bg_color": "#4f5bff", "button_text": "자세히 알아보기", "image_url": "", "weight": 1}],
-    "popup": [{"id": None, "title": "광고가 신경 쓰이나요?", "subtitle": "모찌 플러스로 모든 모찌LAB. 프로그램을 광고 없이 쓰세요. 언제든 해지 가능!",
-               "bg_color": "#6e7bff", "button_text": "광고 없이 쓰기", "image_url": "", "weight": 1}],
+    "banner": [{"id": None, "title": "택배 · 배달 · 소비기한 스티커, 라벨포스", "subtitle": "500매 롤 4,900원부터",
+                "bg_color": "#4f5bff", "button_text": "라벨 보러 가기", "image_url": "", "weight": 1,
+                "click_url": "https://labelpos.com/"}],
+    "popup": [{"id": None, "title": "포장에 붙일 스티커가 필요하세요?", "subtitle": "택배 · 배달 · 소비기한 · 주차 스티커, 500매 롤 4,900원부터",
+               "bg_color": "#4f5bff", "button_text": "라벨포스 둘러보기", "image_url": "", "weight": 1,
+               "click_url": "https://labelpos.com/"}],
 }
 
 
@@ -32,6 +34,11 @@ class AdManager(QObject):
     @property
     def show_ads(self):
         return not self.account.premium and self.data.get("show_ads", True)
+
+    @property
+    def paid(self):
+        """유료 구독을 판매 중인지 (서버 설정). 아니면 구독 안내를 보여 주지 않는다."""
+        return bool(self.data.get("paid", False))
 
     def fetch(self):
         token = self.account.data.get("token")
@@ -219,14 +226,14 @@ class PopupAd(QFrame):
         self.card = AdCard(ads, QSize(px(340), px(200)), big_text=True)
         v.addWidget(self.card)
         row = QHBoxLayout()
-        self.cta = QPushButton("광고 없이 쓰기")
+        self.cta = QPushButton("자세히 알아보기")
         self.cta.setObjectName("popupCta")
         self.cta.setStyleSheet(f"QPushButton#popupCta {{ background: #4f5bff; color: white; border: none; "
                                f"border-radius: {px(6)}px; padding: {px(6)}px {px(16)}px; font-weight: bold; }}"
                                "QPushButton#popupCta:hover { background: #3d48e6; }")
         self.cta.setCursor(Qt.PointingHandCursor)
         self.cta.clicked.connect(lambda: self.ads.click(self.card.ad))
-        no_ads = QLabel("<a href='#' style='color:#64748b; text-decoration:none'>모찌 플러스로 광고 끄기 ›</a>")
+        self.no_ads = no_ads = QLabel("<a href='#' style='color:#64748b; text-decoration:none'>모찌 플러스로 광고 끄기 ›</a>")
         no_ads.setStyleSheet("background: transparent; font-size: 9pt;")
         no_ads.linkActivated.connect(lambda _: self.ads.click(None))
         row.addWidget(no_ads)
@@ -248,6 +255,7 @@ class PopupAd(QFrame):
     def show_ad(self):
         ad = self.ads.pick("popup")
         self.card.set_ad(ad)
+        self.no_ads.setVisible(self.ads.paid)
         self.cta.setText(ad.get("button_text") or "자세히 알아보기")
         self._place()
         self.show()

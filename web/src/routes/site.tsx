@@ -1,8 +1,8 @@
 // 사용자 사이트 - 홈, 제품, 요금제, 로그인/회원가입, 마이페이지, 구독 결제, PC 로그인 승인
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { hashPassword, oauthProfile, PROVIDERS, providerEnabled, providerKeys, randomToken, safeNext, saveSession, sha256, verifyPassword } from "../auth";
 import { issueBillingKey, startSubscription, tossEnabled } from "../billing";
-import { activeDevices, getUserByEmail, now, validSubscription, fmt, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
+import { activeDevices, getUserByEmail, isFree, now, validSubscription, fmt, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
 import { type AppEnv, type C, flashRedirect, form, login, pageCtx, siteUrl } from "../ctx";
 import * as V from "../views/pages";
 import { notifyUser } from "../live";
@@ -43,7 +43,7 @@ site.get("/download/:slug", async (c) => {
   return c.redirect(p.download_url);
 });
 
-site.get("/pricing", (c) => c.html(<V.Pricing c={pageCtx(c)} />));
+site.get("/pricing", (c) => c.html(isFree(c.get("settings")) ? <V.FreeGuide c={pageCtx(c)} /> : <V.Pricing c={pageCtx(c)} />));
 site.get("/terms", (c) => c.html(<V.Policy c={pageCtx(c)} kind="terms" />));
 site.get("/privacy", (c) => c.html(<V.Policy c={pageCtx(c)} kind="privacy" />));
 
@@ -175,6 +175,15 @@ site.post("/mypage/devices/:id/revoke", async (c) => {
 });
 
 // ---------- 구독 결제 ----------
+// 전부 무료로 운영하는 동안에는 새 구독 · 카드 등록을 받지 않는다
+const noSales: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (isFree(c.get("settings"))) return c.redirect("/pricing");
+  await next();
+};
+site.use("/subscribe", noSales);
+site.use("/subscribe/*", noSales);
+site.use("/billing/*", noSales);
+
 site.get("/subscribe", async (c) => {
   const r = needLogin(c); if (r) return r;
   if (c.get("premium")) return flashRedirect(c, "info", "이미 구독 중입니다. 광고 없이 이용하세요!", "/mypage");

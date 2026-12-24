@@ -56,7 +56,7 @@
     let ads = {};
     try { ads = await (await fetch('/api/ads?app=hwp')).json(); } catch (e) { /* 광고 없이 */ }
     const list = (ads.banner && ads.banner.length) ? ads.banner
-      : [{ title: '광고 없이 쾌적하게, 모찌 플러스', bg_color: ACCENT, click_url: '/pricing' }];
+      : [{ title: '택배 · 배달 · 소비기한 스티커, 라벨포스', subtitle: '500매 롤 4,900원부터', bg_color: ACCENT, click_url: 'https://labelpos.com/' }];
     const ad = bar.querySelector('.mz-ad');
     let i = 0;
     const show = () => {

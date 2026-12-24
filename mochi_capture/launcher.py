@@ -153,7 +153,7 @@ class Launcher(QWidget):
             act.blockSignals(False)
         acc = self.ctrl.account
         self.act_account.setText(f"로그아웃 ({acc.name})" if acc.logged_in else "로그인")
-        self.act_noads.setVisible(not acc.premium)
+        self.act_noads.setVisible(self.ctrl.ads.paid and not acc.premium)
 
     def _account_action(self):
         if self.ctrl.account.logged_in:

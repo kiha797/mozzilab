@@ -177,8 +177,8 @@ def apply_photo(root, version):
     edit(root, links, 'pub const ARTCRAFT_WEBSITE: &str = "https://getartcraft.com";',
          'pub const ARTCRAFT_WEBSITE: &str = "https://mozzilab.labelpos.com";')
     edit(root, links, 'pub const GITHUB: &str = "https://github.com/storytold/photocraft";',
-         'pub const GITHUB: &str = "https://mozzilab.labelpos.com/pricing";')
-    edit(root, links, '(tl!("GitHub"), GITHUB)', '("광고 없이 쓰기", GITHUB)')
+         'pub const GITHUB: &str = "https://mozzilab.labelpos.com/pricing#faq";')
+    edit(root, links, '(tl!("GitHub"), GITHUB)', '("자주 묻는 질문", GITHUB)')
     edit(root, links, 'pub const APP_PAGE: &str = "https://getartcraft.com/apps/photocraft";',
          'pub const APP_PAGE: &str = "https://mozzilab.labelpos.com/products/photo";')
     edit(root, links, 'pub const ISSUES: &str = "https://github.com/storytold/photocraft/issues";',
@@ -190,7 +190,7 @@ def apply_photo(root, version):
     edit(root, f"{ui}/src/canvas.rs", 'tl!("open source").into()', '"무료 · 모찌LAB.".into()')
     edit(root, "crates/engine/src/shell_commands.rs", '"Join the ArtCraft Discord…"', '"모찌LAB. 홈페이지"')
     edit(root, "crates/engine/src/shell_commands.rs", '"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"')
-    edit(root, "crates/engine/src/shell_commands.rs", '"모찌포토 on GitHub"', '"광고 없이 쓰기 (모찌 플러스)"')
+    edit(root, "crates/engine/src/shell_commands.rs", '"모찌포토 on GitHub"', '"자주 묻는 질문"')
     # 정보 창: 모찌 버전 + 원본 출처
     edit(root, f"{ui}/src/dialogs.rs",
          'ui.label(crate::i18n::fmt(tl!("Version {version}"), &[("version", &photocraft_engine::build_info::long_version())]));',
@@ -264,11 +264,11 @@ def apply_vector(root, version):
          'pub const DISCORD_URL: &str = "https://mozzilab.labelpos.com";')
     edit(root, help_rs, 'pub const WEBSITE_URL: &str = "https://getartcraft.com";',
          'pub const WEBSITE_URL: &str = "https://mozzilab.labelpos.com";')
-    edit(root, help_rs, '    format!("https://github.com/storytold/{APP_ID}")', '    "https://mozzilab.labelpos.com/pricing".to_string()')
+    edit(root, help_rs, '    format!("https://github.com/storytold/{APP_ID}")', '    "https://mozzilab.labelpos.com/pricing#faq".to_string()')
     edit(root, help_rs, '"{} → {url} the ArtCraft community Discord"', '"{} → {url}"')
     edit(root, help_rs, '    format!("{WEBSITE_URL}/apps/{APP_ID}")', '    "https://mozzilab.labelpos.com/products/vector".to_string()')
-    for a, b in (('"Join Our Discord"', '"모찌LAB. 홈페이지"'), ('"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"'), ('"모찌벡터 on GitHub"', '"광고 없이 쓰기 (모찌 플러스)"'),
-                 ('tl!("Source code on GitHub")', '"광고 없이 쓰기 (모찌 플러스)"'),
+    for a, b in (('"Join Our Discord"', '"모찌LAB. 홈페이지"'), ('"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"'), ('"모찌벡터 on GitHub"', '"자주 묻는 질문"'),
+                 ('tl!("Source code on GitHub")', '"자주 묻는 질문"'),
                  ('"모찌벡터 on getartcraft.com"', '"모찌벡터 소개 페이지"'), ('tl!("ArtCraft website")', '"모찌LAB. 제품 모두 보기"'),
                  ('tl!("Join our Discord")', '"모찌LAB. 홈페이지"')):
         replace_in_tree(root, ["crates"], a, b)

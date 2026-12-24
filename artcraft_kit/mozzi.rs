@@ -22,7 +22,6 @@ pub const APP_ID: &str = "@@APP_ID@@";
 pub const APP_NAME: &str = "@@NAME@@";
 pub const VERSION: &str = "@@VERSION@@";
 pub const SERVER: &str = "https://mozzilab.labelpos.com";
-const RELEASE_API: &str = "https://api.github.com/repos/kiha797/mozzilab/releases/latest";
 const ACCENT: Color32 = Color32::from_rgb(0x4f, 0x5b, 0xff);
 const OFFLINE_GRACE_SECS: u64 = 7 * 24 * 3600;
 /// 켜져 있는 동안 새 버전을 확인하는 간격
@@ -195,8 +194,8 @@ struct State {
 fn house_ads() -> Value {
     json!({
         "show_ads": true, "popup_every": 1, "pricing_url": format!("{SERVER}/pricing"),
-        "banner": [{"title": "광고 없이 쾌적하게, 모찌 플러스", "subtitle": "월 5,500원 · 모든 모찌LAB. 광고 제거", "bg_color": "#4f5bff", "button_text": "자세히 알아보기"}],
-        "popup": [{"title": "광고가 신경 쓰이나요?", "subtitle": "모찌 플러스로 모든 모찌LAB. 프로그램을 광고 없이 쓰세요. 언제든 해지 가능!", "bg_color": "#6e7bff", "button_text": "광고 없이 쓰기"}],
+        "banner": [{"title": "택배 · 배달 · 소비기한 스티커, 라벨포스", "subtitle": "500매 롤 4,900원부터", "bg_color": "#4f5bff", "button_text": "라벨 보러 가기", "click_url": "https://labelpos.com/"}],
+        "popup": [{"title": "포장에 붙일 스티커가 필요하세요?", "subtitle": "택배 · 배달 · 소비기한 · 주차 스티커, 500매 롤 4,900원부터", "bg_color": "#4f5bff", "button_text": "라벨포스 둘러보기", "click_url": "https://labelpos.com/"}],
     })
 }
 
@@ -266,6 +265,11 @@ impl State {
         self.logged_in() && a["premium"].as_bool() == Some(true) && now().saturating_sub(a["checked_at"].as_u64().unwrap_or(0)) < OFFLINE_GRACE_SECS
     }
 
+    /// 유료 구독을 판매 중인지 (서버 설정). 아니면 구독 안내를 보여 주지 않는다
+    fn paid(&self) -> bool {
+        self.ads["paid"].as_bool() == Some(true)
+    }
+
     fn show_ads(&self) -> bool {
         !self.premium() && self.ads["show_ads"].as_bool() != Some(false)
     }
@@ -315,7 +319,7 @@ impl State {
         self.checking = true;
         self.last_update_check = Instant::now();
         spawn(&self.tx, move || {
-            let (c, v) = request("GET", RELEASE_API, None, None);
+            let (c, v) = request("GET", &format!("/api/update?app={SLUG}"), None, None);
             Msg::Release(manual, c, v)
         });
     }
@@ -619,15 +623,15 @@ pub fn title_controls(ui: &mut egui::Ui) {
                 if let Some(e) = s.cfg["account"]["email"].as_str() {
                     ui.weak(e);
                 }
-                ui.label(if s.premium() { "모찌 플러스 이용 중 · 광고 없음" } else { "무료 이용 중" });
+                ui.label(if s.premium() { "광고 없이 이용 중" } else { "무료 이용 중" });
                 ui.separator();
                 if ui.button("마이페이지").clicked() {
                     open_url(s.cfg["account"]["mypage_url"].as_str().unwrap_or("/mypage"));
                 }
-                if !s.premium() && ui.button("광고 없이 쓰기 (모찌 플러스)").clicked() {
+                if s.paid() && !s.premium() && ui.button("광고 없이 쓰기 (모찌 플러스)").clicked() {
                     open_url(s.cfg["account"]["pricing_url"].as_str().unwrap_or("/pricing"));
                 }
-                if ui.button("구독 상태 새로고침").clicked() {
+                if ui.button("계정 상태 새로고침").clicked() {
                     s.refresh();
                 }
                 if ui.button("업데이트 확인").clicked() {
@@ -639,7 +643,7 @@ pub fn title_controls(ui: &mut egui::Ui) {
                 }
             });
         } else {
-            let r = ui.add(btn).on_hover_text("모찌LAB. 계정으로 로그인 · 모찌 플러스 구독자는 광고 없이 사용");
+            let r = ui.add(btn).on_hover_text("모찌LAB. 계정으로 로그인");
             if r.clicked() {
                 s.start_login();
             }
@@ -652,7 +656,7 @@ pub fn title_controls(ui: &mut egui::Ui) {
             }
             if let Some(ad) = banners.get(s.banner % banners.len().max(1)) {
                 let bg = hex(ad["bg_color"].as_str(), ACCENT);
-                let title = ad["title"].as_str().unwrap_or("모찌 플러스").to_string();
+                let title = ad["title"].as_str().unwrap_or("모찌LAB.").to_string();
                 let w = (ui.available_width() - 20.0).clamp(120.0, 320.0);
                 let (rect, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::click());
                 let p = ui.painter();

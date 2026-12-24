@@ -285,6 +285,7 @@ admin.get("/settings", (c) => c.html(<A.Settings c={pageCtx(c)} toss={tossEnable
 admin.post("/settings", async (c) => {
   const f = await form(c);
   for (const k of ["plan_name", "price", "device_limit", "popup_every"]) await setSetting(c.env, k, (f[k] || "").trim());
+  await setSetting(c.env, "paid_on", f.paid_on === "1" ? "1" : "0");
   return flashRedirect(c, "success", "설정을 저장했습니다.", "/admin/settings");
 });
 

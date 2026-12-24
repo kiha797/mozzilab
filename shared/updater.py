@@ -1,4 +1,4 @@
-"""자동 업데이트 - GitHub 다운로드 페이지(Releases)에 새 버전이 올라오면 묻지 않고 받아서 조용히 설치한다.
+"""자동 업데이트 - 홈페이지(/api/update)에 이 프로그램의 새 버전이 올라오면 묻지 않고 받아서 조용히 설치한다.
 - 확인하는 때: 프로그램을 켤 때 · 로그인할 때 · 켜져 있는 동안 3시간마다 · 메뉴의 '업데이트 확인'
 - 작업이 진행 중이면(busy) 끝날 때까지 기다렸다가 설치하고 프로그램을 다시 켠다"""
 import os
@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QMessageBox, QProgre
 import brand
 from ui import ACCENT, app_icon, mochi_pixmap, px
 
-RELEASE_API = "https://api.github.com/repos/kiha797/mozzilab/releases/latest"
+RELEASE_API = f"{brand.SERVER_URL}/api/update?app={brand.APP_SLUG}"
 CHECK_EVERY = timedelta(hours=3)
 MANDATORY_MARK = "[필수]"
 # /VERYSILENT: 설치 화면은 숨기고, 설치파일이 작은 "업데이트하고 있어요" 창만 띄운다 (shared/installer_update.iss)

@@ -1,7 +1,7 @@
 // 사용자 사이트 화면
 import { raw } from "hono/html";
 import { displayName } from "../auth";
-import { APP_NAMES, fmt, PAY_STATUS, SUB_METHOD, SUB_STATUS, won, type Device, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
+import { APP_NAMES, fmt, isFree, PAY_STATUS, SUB_METHOD, SUB_STATUS, won, type Device, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
 import { Badge, BRAND, Csrf, Layout, PAY_BADGE, type PageCtx } from "./layout";
 import { PRODUCT_INFO } from "./product_info";
 
@@ -14,15 +14,16 @@ const ProductIcon = ({ p, size = 64 }: { p: Product; size?: number }) => (
 );
 
 export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
-  <Layout c={c}>
+  <Layout c={c} ads>
     <section class="hero">
       <div class="container">
         <div>
           <span class="badge">Windows · 무료 · 자동 업데이트</span>
           <h1>일 잘하는 PC 도구,<br /><em>무료로 한 번에.</em></h1>
-          <p>캡처 · PDF · 압축 · 사진 · 벡터 · 한글 문서까지.<br />설치 한 번이면 늘 최신 버전으로, 광고 없이 쓰려면 {c.s.plan_name}.</p>
+          <p>캡처 · PDF · 압축 · 사진 · 벡터 · 한글 문서까지.<br />설치 한 번이면 늘 최신 버전으로{isFree(c.s) ? ", 모든 기능을 무료로." : `, 광고 없이 쓰려면 ${c.s.plan_name}.`}</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
-          <a class="btn btn-lg btn-ghost" href="/pricing">광고 없이 쓰기 →</a>
+          {isFree(c.s) ? <a class="btn btn-lg btn-ghost" href="/hwp/">설치 없이 한글 문서 열기 →</a>
+            : <a class="btn btn-lg btn-ghost" href="/pricing">광고 없이 쓰기 →</a>}
         </div>
         <div class="app-bento">
           {products.filter((p) => PRODUCT_INFO[p.slug]).slice(0, 6).map((p) => (
@@ -69,10 +70,17 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
     </section>
     <section class="section">
       <div class="container">
+        {isFree(c.s) ? (
+          <div class="plus-banner">
+            <div><h2>모든 기능, 전부 무료예요</h2><p>{BRAND.name} 프로그램은 광고로 운영돼요. 결제도, 기능 제한도 없어요.</p></div>
+            <a class="btn btn-lg" href="#products">제품 둘러보기</a>
+          </div>
+        ) : (
         <div class="plus-banner">
           <div><h2>광고 없이 쾌적한 {c.s.plan_name}</h2><p>월 {won(Number(c.s.price))}으로 모든 {BRAND.name} PC 제품의 광고를 없애요. 언제든 해지할 수 있어요.</p></div>
           <a class="btn btn-lg" href="/pricing">지금 구독하기 →</a>
         </div>
+        )}
       </div>
     </section>
   </Layout>
@@ -82,7 +90,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
   const info = PRODUCT_INFO[p.slug];
   const released = p.status === "released";
   return (
-    <Layout c={c} title={p.name}>
+    <Layout c={c} title={p.name} ads={!!info}>
       <section class="hero product-hero" style="padding:56px 0 48px">
         <div class="container">
           <div>
@@ -93,7 +101,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
             {released ? (
               <><a class="btn btn-pink btn-lg" href={`/download/${p.slug}`}>무료 다운로드 (v{p.version})</a>
                 {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/hwp/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}
-                <p class="small muted" style="margin-top:12px">Windows 10 / 11 · 무료 버전은 광고가 표시됩니다 · 새 버전은 자동으로 업데이트돼요</p>
+                <p class="small muted" style="margin-top:12px">Windows 10 / 11 · {isFree(c.s) ? "모든 기능 무료 (광고 포함)" : "무료 버전은 광고가 표시됩니다"} · 새 버전은 자동으로 업데이트돼요</p>
                 {p.slug === "hwp" && <p class="small muted">설치 없이 아이폰 · 안드로이드 · 맥에서도 열 수 있어요. 문서는 서버로 올라가지 않고 내 기기 안에서만 열려요.</p>}
                 {p.slug === "remote" && <><a class="btn btn-lg btn-ghost" href="/remote/" style="margin-top:10px">📱 휴대폰 · 브라우저로 접속하기</a>
                   <p class="small muted">설치파일은 <b>조작할 PC</b>에만 설치하세요. 접속하는 휴대폰 · PC 는 브라우저만 있으면 돼요.</p></>}</>
@@ -164,15 +172,46 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
       )}
       <section class="section" style="padding-top:0">
         <div class="container">
+          {isFree(c.s) ? (
+          <div class="plus-banner">
+            <div><h2>모든 기능, 전부 무료예요</h2><p>{BRAND.name} 프로그램은 광고로 운영돼요. 결제도, 기능 제한도 없어요.</p></div>
+            {released ? <a class="btn btn-lg" href={`/download/${p.slug}`}>무료 다운로드</a> : <a class="btn btn-lg" href="/#products">다른 제품 보기</a>}
+          </div>
+          ) : (
           <div class="plus-banner">
             <div><h2>광고 없이 쓰고 싶다면 {c.s.plan_name}</h2><p>월 {won(Number(c.s.price))}으로 {p.name}을(를) 포함한 모든 {BRAND.name} PC 제품의 광고가 사라져요.</p></div>
             {released ? <a class="btn btn-lg" href={`/download/${p.slug}`}>무료로 먼저 써보기</a> : <a class="btn btn-lg" href="/pricing">자세히 보기</a>}
           </div>
+          )}
         </div>
       </section>
     </Layout>
   );
 };
+
+/** 유료 구독을 팔지 않는 동안 /pricing 에 보여 주는 안내 (예전 버전 프로그램의 '광고 없이 쓰기' 메뉴도 여기로 온다) */
+export const FreeGuide = ({ c }: { c: PageCtx }) => (
+  <Layout c={c} title="무료 안내">
+    <section class="price-hero">
+      <div class="container">
+        <span class="badge">무료 안내</span>
+        <h1>{BRAND.name}은<br /><em>모두 무료</em>예요</h1>
+        <p>모든 프로그램의 모든 기능을 결제 없이 쓸 수 있어요. 대신 프로그램과 홈페이지에 광고가 표시돼요.</p>
+        <a class="btn btn-pink btn-lg" style="margin-top:24px" href="/#products">제품 둘러보기</a>
+      </div>
+    </section>
+    <section class="section" id="faq">
+      <div class="container faq">
+        <h2>자주 묻는 질문</h2>
+        <details open><summary>정말 무료인가요?</summary><p>네. 지금은 유료 상품을 판매하지 않아요. 카드 등록이나 결제 없이 모든 기능을 쓸 수 있어요.</p></details>
+        <details><summary>광고를 끌 수 있나요?</summary><p>지금은 광고 제거 상품을 판매하지 않아요. 광고 수익으로 프로그램을 무료로 운영하고 있어요.</p></details>
+        <details><summary>회원가입을 해야 하나요?</summary><p>아니요. 로그인하지 않아도 프로그램을 쓸 수 있어요.</p></details>
+        <details><summary>회사에서 써도 되나요?</summary><p>네. 개인과 회사 모두 무료로 쓸 수 있어요.</p></details>
+        <details><summary>문의는 어디로 하나요?</summary><p>{c.email} 로 메일을 보내 주세요. 광고 게재 문의도 받고 있어요.</p></details>
+      </div>
+    </section>
+  </Layout>
+);
 
 export const Pricing = ({ c }: { c: PageCtx }) => (
   <Layout c={c} title={c.s.plan_name}>
@@ -246,7 +285,7 @@ export const Login = ({ c, enabled, next }: { c: PageCtx; enabled: Record<string
         <div class="auth-links"><a href={`mailto:${c.email}?subject=비밀번호 찾기`}>비밀번호 찾기</a><a class="pink" href={`/signup${q}`}>이메일로 회원가입 ›</a></div>
         <div class="member-box">
           <h3>{BRAND.name} 회원이 되면?</h3>
-          <p class="muted">모찌캡처, 모찌PDF 등 모든 제품을 하나의 계정으로!<br />{c.s.plan_name} 구독으로 광고 없이 쓸 수 있어요.</p>
+          <p class="muted">모찌캡처, 모찌PDF 등 모든 제품을 하나의 계정으로!{!isFree(c.s) && <><br />{c.s.plan_name} 구독으로 광고 없이 쓸 수 있어요.</>}</p>
           <div class="member-icons">
             <span style="background:#ffe3eb">📸</span><span style="background:#e3f5ec">📄</span><span style="background:#fff1e0">🗜️</span><span style="background:#ece8ff">✨</span>
           </div>
@@ -305,9 +344,9 @@ export const MyPage = ({ c, user, sub, lastSub, devices, payments }: {
           ) : (
             <>
               <div>무료 회원</div>
-              <div class="big">광고와 함께 무료 이용 중</div>
-              <div class="muted">{c.s.plan_name} 월 {won(Number(c.s.price))}으로 광고를 없애 보세요.</div>
-              <a class="btn btn-pink" style="margin-top:16px" href="/subscribe">광고 없이 쓰기</a>
+              <div class="big">{isFree(c.s) ? "모든 기능 무료 이용 중" : "광고와 함께 무료 이용 중"}</div>
+              {!isFree(c.s) && <><div class="muted">{c.s.plan_name} 월 {won(Number(c.s.price))}으로 광고를 없애 보세요.</div>
+              <a class="btn btn-pink" style="margin-top:16px" href="/subscribe">광고 없이 쓰기</a></>}
               {lastSub && lastSub.status === "expired" && <p class="small muted">이전 구독은 {fmt(lastSub.current_period_end, "date")}에 종료되었습니다.</p>}
             </>
           )}
@@ -334,7 +373,7 @@ export const MyPage = ({ c, user, sub, lastSub, devices, payments }: {
           )) : <tr><td colspan={5} class="empty">아직 연결된 PC가 없어요. 모찌캡처 결과창의 [로그인]을 눌러 연결하세요.</td></tr>}
         </table>
       </div>
-      <div class="panel">
+      {(!isFree(c.s) || payments.length > 0) && <div class="panel">
         <h2>🧾 결제 내역</h2>
         <table class="table">
           <tr><th>결제일</th><th>상품</th><th>금액</th><th>결제수단</th><th>상태</th></tr>
@@ -343,7 +382,7 @@ export const MyPage = ({ c, user, sub, lastSub, devices, payments }: {
               <td><Badge kind={PAY_BADGE[p.status]}>{PAY_STATUS[p.status]}</Badge></td></tr>
           )) : <tr><td colspan={5} class="empty">결제 내역이 없어요.</td></tr>}
         </table>
-      </div>
+      </div>}
     </div>
   </Layout>
 );
@@ -424,7 +463,7 @@ export const DeviceDone = ({ c, dc, premium }: { c: PageCtx; dc: DeviceCode; pre
       <h1>연결 완료! 🎉</h1>
       <p class="muted"><b>{dc.device_name}</b> PC에 로그인되었어요. 이 창은 닫고 PC 프로그램으로 돌아가세요.</p>
       {premium ? <p><span class="badge" style="font-size:15px;padding:8px 16px">⭐ {c.s.plan_name} — 광고 없이 이용할 수 있어요</span></p>
-        : <><p>지금은 무료 회원이라 광고가 보여요.</p><a class="btn btn-pink btn-lg" href="/subscribe">{c.s.plan_name}로 광고 없애기</a></>}
+        : isFree(c.s) ? <p>모든 기능을 무료로 쓸 수 있어요.</p> : <><p>지금은 무료 회원이라 광고가 보여요.</p><a class="btn btn-pink btn-lg" href="/subscribe">{c.s.plan_name}로 광고 없애기</a></>}
     </div>
   </Layout>
 );
@@ -438,19 +477,22 @@ export const Policy = ({ c, kind }: { c: PageCtx; kind: "terms" | "privacy" }) =
           <p class="muted">※ 아래는 기본 예시입니다. 실제 서비스 전에 꼭 법률 검토를 받아 수정하세요.</p>
           <h3>제1조 (목적)</h3><p>이 약관은 {c.company}(이하 "회사")가 제공하는 {BRAND.name} 서비스의 이용 조건과 절차를 정합니다.</p>
           <h3>제2조 (무료 서비스와 광고)</h3><p>회사는 PC 프로그램을 무료로 제공하며, 무료 이용 시 프로그램 화면에 광고가 표시될 수 있습니다.</p>
+          {isFree(c.s) ? <><h3>제3조 (유료 서비스)</h3><p>회사는 현재 유료 상품을 판매하지 않습니다. 유료 서비스를 시작하는 경우 미리 알리고, 이용자가 따로 신청하고 동의한 경우에만 요금을 청구합니다.</p>
+          <h3>제4조 (기기 이용)</h3><p>하나의 계정은 회사가 정한 대수의 PC에서 이용할 수 있습니다.</p></> : <>
           <h3>제3조 (유료 구독 · 정기결제)</h3><p>{c.s.plan_name}은 월 {won(Number(c.s.price))}이며 최초 결제일 기준 매월 자동 결제됩니다. 회원은 언제든 마이페이지에서 해지할 수 있으며, 해지 시 이미 결제한 이용기간 종료일까지 서비스를 이용할 수 있습니다.</p>
           <h3>제4조 (청약철회 및 환불)</h3><p>결제 후 7일 이내이고 유료 혜택을 사용하지 않은 경우 전액 환불됩니다. 그 밖의 환불은 관련 법령과 회사 정책에 따릅니다.</p>
-          <h3>제5조 (기기 이용)</h3><p>하나의 계정은 회사가 정한 대수의 PC에서 이용할 수 있습니다.</p>
+          <h3>제5조 (기기 이용)</h3><p>하나의 계정은 회사가 정한 대수의 PC에서 이용할 수 있습니다.</p></>}
         </>
       ) : (
         <>
           <h1>개인정보처리방침</h1>
           <p class="muted">※ 아래는 기본 예시입니다. 실제 서비스 전에 꼭 법률 검토를 받아 수정하세요.</p>
           <h3>1. 수집하는 항목</h3><p>이메일, 이름(닉네임), 소셜 로그인 식별값, 결제 기록(카드사·카드번호 일부), PC 이름, 접속 기록</p>
-          <h3>2. 이용 목적</h3><p>회원 관리, 구독 결제와 라이선스 확인, 고객 문의 응대, (동의한 경우) 새 소식 안내</p>
+          <h3>2. 이용 목적</h3><p>회원 관리{isFree(c.s) ? "" : ", 구독 결제와 라이선스 확인"}, 고객 문의 응대, (동의한 경우) 새 소식 안내</p>
           <h3>3. 보관 기간</h3><p>회원 탈퇴 시 즉시 삭제합니다. 단, 전자상거래법에 따라 결제 기록은 5년간 보관합니다.</p>
           <h3>4. 위탁</h3><p>결제 처리: 토스페이먼츠(주) · 서버 운영: Cloudflare, Inc.</p>
-          <h3>5. 문의</h3><p>{c.email}</p>
+          <h3>5. 광고와 쿠키</h3><p>홈페이지에는 구글 애드센스 광고가 표시될 수 있습니다. 구글을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다. 맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener"><u>구글 광고 설정</u></a>에서 끌 수 있으며, 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener"><u>구글이 파트너 사이트의 정보를 사용하는 방법</u></a>에서 볼 수 있습니다. PC 프로그램 안의 광고는 {BRAND.name}이 직접 싣는 광고이며, 광고별로 노출 · 클릭 횟수만 셉니다.</p>
+          <h3>6. 문의</h3><p>{c.email}</p>
         </>
       )}
     </div>

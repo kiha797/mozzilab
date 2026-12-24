@@ -81,11 +81,11 @@
 
     function renderMenu() {
       menu.innerHTML = '';
-      menu.append(el('div', { className: 'mz-sub' }, esc(st.email || '') + '<br>' + (st.premium ? '모찌 플러스 이용 중 · 광고 없음' : '무료 이용 중')));
+      menu.append(el('div', { className: 'mz-sub' }, esc(st.email || '') + '<br>' + (st.premium ? '광고 없이 이용 중' : '무료 이용 중')));
       const item = (label, fn) => { const b = el('button', {}, label); b.onclick = () => { menu.style.display = 'none'; fn(); }; menu.append(b); };
       item('마이페이지', () => act('open', st.mypage_url || '/mypage'));
-      if (!st.premium) item('광고 없이 쓰기 (모찌 플러스)', () => act('open', st.pricing_url || '/pricing'));
-      item('구독 상태 새로고침', () => act('refresh'));
+      if (st.paid && !st.premium) item('광고 없이 쓰기 (모찌 플러스)', () => act('open', st.pricing_url || '/pricing'));
+      item('계정 상태 새로고침', () => act('refresh'));
       item(`업데이트 확인 (지금 v${esc(st.version)})`, () => act('check_update'));
       item('로그아웃', () => act('logout'));
     }

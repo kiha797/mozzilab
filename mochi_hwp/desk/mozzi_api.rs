@@ -106,7 +106,7 @@ pub fn snapshot() -> Value {
         json!({
             "app": APP_NAME, "version": VERSION,
             "logged_in": s.logged_in(), "name": s.name(), "email": acc["email"], "premium": s.premium(),
-            "show_ads": s.show_ads(), "banner": banner, "pricing_url": s.ads["pricing_url"],
+            "show_ads": s.show_ads(), "paid": s.paid(), "banner": banner, "pricing_url": s.ads["pricing_url"],
             "mypage_url": acc["mypage_url"],
             "login": if s.login.open { json!({"info": s.login.info, "user_code": s.login.user_code,
                                                  "failed": s.login.failed, "verify_url": s.login.verify_url}) } else { Value::Null },
