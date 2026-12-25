@@ -13,6 +13,11 @@ const APPS = {
   docs: { full: true, mount: frame("/docs/", "MozziDocs 문서 편집기") },
   pdf: { full: false, mount: async (h) => (await import("./pdf-ui.js")).mount(h) },
   zip: { full: false, mount: async (h) => (await import("./zip-ui.js")).mount(h) },
+  cell: { full: true, mount: frame("/cell/", "MozziCell 표 계산") },
+  slide: { full: true, mount: frame("/slide/", "MozziSlide 발표 자료") },
+  photo: { full: true, mount: frame("/photo/", "MozziPhoto 이미지 편집") },
+  vector: { full: true, mount: frame("/vector/", "MozziVector 벡터 디자인") },
+  cad: { full: true, mount: frame("/cad/", "MozziCAD 도면") },
   remote: { full: true, mount: frame("/remote/", "MozziRemote 원격 접속") },
 };
 const panes = { home: document.getElementById("pane-home") }, pages = {};

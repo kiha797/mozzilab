@@ -1,0 +1,6 @@
+#sheet { flex:1; min-height:0; position:relative; background:#fff; } #sheet > div { height:100%; }
+.wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0; color:var(--ink3); }
+.cprev { border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:14px; background:#fff; } .cprev svg { display:block; width:100%; height:auto; }
+.chk { display:flex !important; align-items:center; gap:8px; } .chk input { width:18px; height:18px; accent-color:var(--brand); }
+/* 함수 도움말의 바깥 주소 자리 */
+#sheet a[href=""], #sheet a:not([href]) { display:none; }

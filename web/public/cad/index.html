@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MozziCAD — 도면</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/img/apps/cad.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="/app/app.css"><link rel="stylesheet" href="/app/office.css"><link rel="stylesheet" href="cad.css">
+</head>
+<body>
+<header class="fbar" id="bar"></header>
+<div class="rib" id="rib" role="toolbar" aria-label="그리기 도구"></div>
+<div class="rows">
+<section class="mid">
+<div id="view" tabindex="0" aria-label="도면"><canvas id="base"></canvas><canvas id="over"></canvas><div id="tip" hidden></div><div id="say" role="status" hidden></div></div>
+<div class="cmdbar"><label for="cmd" id="ask">명령</label><input id="cmd" autocomplete="off" spellcheck="false" aria-label="명령이나 숫자 입력" placeholder="명령 또는 숫자 (예: L, 100, @50,30)"><div class="keys" id="keys"></div><span class="pos" id="pos"></span><div class="tog" id="tog"></div></div>
+</section>
+<aside class="side" id="side" aria-label="레이어와 속성"></aside>
+</div>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

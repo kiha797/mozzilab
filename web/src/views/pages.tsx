@@ -14,7 +14,13 @@ const ProductIcon = ({ p, size = 64 }: { p: Product; size?: number }) => (
 );
 
 // 통합 웹(/app/)에서 바로 쓸 수 있는 제품
-const WEB_APPS = ["hwp", "pdf", "zip", "remote"];
+const WEB_APPS = ["hwp", "pdf", "zip", "photo", "vector", "remote"];
+// 설치파일 없이 웹에만 있는 프로그램 (제품 표(DB)에 넣지 않는다: 버전 · 다운로드가 없음)
+const WEB_ONLY = [
+  { slug: "cell", name: "MozziCell", text: "수식 · 차트 · 필터가 되는 표 계산. 가계부와 견적서 서식도 들어 있어요." },
+  { slug: "slide", name: "MozziSlide", text: "발표 자료를 만들고 그 자리에서 바로 발표하세요. 발표자 메모도 돼요." },
+  { slug: "cad", name: "MozziCAD", text: "평면도와 부품 도면을 밀리미터 단위로 정확하게. 축척에 맞춰 인쇄돼요." },
+];
 
 export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
   <Layout c={c} ads>
@@ -53,6 +59,17 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
                   <a class="btn btn-sm btn-ghost" href={`/products/${urlSlug(p.slug)}`}>자세히</a>
                   {WEB_APPS.includes(p.slug) && <a class="btn btn-sm btn-ghost" href={`/app/${urlSlug(p.slug)}/`}>웹에서 열기</a>}</div>
               ) : <a class="btn btn-sm" href={`/products/${urlSlug(p.slug)}`}>출시 알림 받기</a>}
+            </div>
+          ))}
+        </div>
+        <h3 style="font-size:22px;margin:44px 0 16px">설치 없이 웹에서 바로 쓰는 프로그램</h3>
+        <div class="cards">
+          {WEB_ONLY.map((w) => (
+            <div class="card">
+              <img class="app-icon" src={`/img/apps/${w.slug}.svg`} alt="" style="width:64px;height:64px" />
+              <h3>{w.name} <Badge kind="mint">웹</Badge></h3>
+              <p>{w.text}</p>
+              <div class="btns"><a class="btn btn-pink btn-sm" href={`/app/${w.slug}/`}>웹에서 열기</a></div>
             </div>
           ))}
         </div>

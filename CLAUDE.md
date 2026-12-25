@@ -25,6 +25,7 @@
 
 ## 제품 이름 (2026-12-25 대표님 결정: 해외에서도 쓰기 좋게 영문)
 - 화면에 보이는 이름: MozziCapture, MozziPDF, MozziZip, MozziPhoto, MozziVector, MozziDocs, MozziRemote. 회사 이름은 모찌LAB. 그대로.
+- 웹에만 있는 프로그램(설치파일 · DB 제품 없음): MozziCell(표 계산), MozziSlide(발표 자료), MozziCAD(도면). 홈페이지 소개는 `web/src/views/pages.tsx` 의 `WEB_ONLY`.
 - **속 이름은 바꾸지 않는다**: 폴더 `mochi_*`, 실행 파일 · APP_ID `Mochi…`, 설정 폴더, 레지스트리, 제품 코드(DB slug) `hwp`.
   바꾸면 설치된 PC 의 자동 업데이트와 설정이 끊긴다.
 - 릴리스에는 같은 설치파일을 두 이름으로 올린다: `Mozzi…_Setup.exe`(받는 사람용), `Mochi…_Setup.exe`(예전 버전의 자동 업데이트용). 둘 다 필요하다.
@@ -32,9 +33,14 @@
 - 예전 이름으로 저장된 것(`사진\모찌캡처`, 벡터의 색상 설정 · 템플릿 폴더)은 계속 읽는다. 이 처리를 지우지 않는다.
 
 ## 통합 웹 `/app/` (2026-12-25)
-- 한 화면에서 위쪽 메뉴로 MozziDocs · MozziPDF · MozziZip · MozziRemote 를 바꿔 쓰는 웹. 모두 고정 파일(`web/public/app/`)이고 파일 처리는 이용자 브라우저 안에서만 한다.
+- 한 화면에서 위쪽 메뉴로 Docs · Cell · Slide · PDF · Zip · Photo · Vector · CAD · Remote 9개를 바꿔 쓰는 웹. 모두 고정 파일(`web/public/app/`)이고 파일 처리는 이용자 브라우저 안에서만 한다.
 - **로그인하지 않은 방문자는 서버(Worker · D1)를 한 번도 부르지 않게 유지한다**(무료 한도 보호). 로그인 여부는 홈페이지가 남기는 localStorage `mz_in` 표시가 있을 때만 `/docs-me` 로 묻는다.
 - 화면 글 · 메뉴는 `web/scripts/make-app.mjs` 에서 고치고 `node web/scripts/make-app.mjs` 로 다시 만든다(`index.html` 을 직접 고치지 않는다). 동작은 `app/js/`(shell 틀, pdf-*, zip-*, ui 공통).
+- MozziCell(`web/public/cell/`) · MozziSlide(`slide/`) · MozziCAD(`cad/`)는 `/app/` 안에 iframe 으로 들어간다. 같이 쓰는 부품은 `app/office.css`, `app/js/office.js`(열기 · 저장 · 인쇄 · 임시 저장), `chart.js`, `pkg.js`.
+  - 셀의 표 엔진 `cell/engine.js` · `engine.css` 는 `web/cell-src/package.json` 대로 다른 폴더에 `npm install` 한 뒤 `node web/cell-src/build.mjs <그 폴더>` 로 만든다(직접 고치지 않는다). 쓰인 공개 소프트웨어는 `cell/LICENSES.txt`.
+  - 슬라이드 · CAD 는 직접 만든 코드다. CAD 는 도형 자료를 고치지 않고 항상 새로 만든다(되돌리기가 상태 묶음이라서). 치수는 밀리미터.
+  - CAD 는 도면 교환 파일만 열고 저장한다. 전용 형식은 못 열고 안내 글을 보여 준다.
+- MozziPhoto · MozziVector 웹은 `web/craft/`(바꾸는 규칙)를 고치면 `web-craft.yml` 이 10~20분 동안 만들어 릴리스 `web-craft-N` 에 올리고, 홈페이지를 배포할 때 받아 온다(`web/public/photo` · `vector` 는 저장소에 없음). 설치파일 빌드와는 따로 돈다.
 - 구글 광고: `app/js/shell.js` 의 `AD_SLOT` 에 애드센스 디스플레이 광고 단위 번호를 넣으면 켜진다. 비어 있으면 라벨포스 광고. 작업 버튼 가까이에 두지 않는다.
 - `app/vendor/` 는 외부 오픈소스 원본. 판을 바꾸면 `vendor/index.html`(라이선스 안내)도 고친다. 파일 하나가 25MB 를 넘으면 Cloudflare 에 올라가지 않는다.
 - MozziDocs 위쪽 막대(`mochi_hwp/web/mozzi-web.js`)만 바꾸면 홈페이지 배포만 돌고 프로그램은 새로 만들지 않는다. 통합 웹 안에서는 막대를 숨긴다.

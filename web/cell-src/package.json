@@ -1,0 +1,22 @@
+{
+  "name": "mozzicell-web",
+  "private": true,
+  "description": "MozziCell 웹의 표 엔진 묶음 (build.mjs 로 web/public/cell 에 만든다)",
+  "dependencies": {
+    "@univerjs/presets": "1.6.3",
+    "@univerjs/preset-sheets-core": "1.6.3",
+    "@univerjs/preset-sheets-filter": "1.6.3",
+    "@univerjs/preset-sheets-sort": "1.6.3",
+    "@univerjs/preset-sheets-find-replace": "1.6.3",
+    "@univerjs/preset-sheets-conditional-formatting": "1.6.3",
+    "@univerjs/preset-sheets-data-validation": "1.6.3",
+    "@univerjs/preset-sheets-drawing": "1.6.3",
+    "@univerjs/preset-sheets-note": "1.6.3",
+    "@univerjs/preset-sheets-hyper-link": "1.6.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "rxjs": "7.8.2",
+    "exceljs": "4.4.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

@@ -68,6 +68,25 @@ APPS = {
             '<path d="M21 12h15l11 11v26a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3Z" fill="#fff"/>'
             '<path d="M35.5 12v9a2.5 2.5 0 0 0 2.5 2.5h9" fill="none" stroke="#9DBBFA" stroke-width="2.4" stroke-linejoin="round"/>'
             '<path d="M24.5 31.5h15M24.5 38h15M24.5 44.5h9" fill="none" stroke="#2356D8" stroke-width="3.2" stroke-linecap="round"/>'),
+    # ---- 웹에만 있는 프로그램 (설치파일 없음, 홈페이지 아이콘만 만든다)
+    "cell": ("#3ECF7A", "#128A4B",
+             # 머리줄이 있는 표 + 고른 칸
+             '<rect x="13" y="15" width="38" height="34" rx="5" fill="#fff"/>'
+             '<path d="M13 20a5 5 0 0 1 5-5h28a5 5 0 0 1 5 5v5H13Z" fill="#BDEBD0"/>'
+             '<path d="M13 25h38M13 37h38M26 15v34M38.5 25v24" stroke="#128A4B" stroke-width="2.4"/>'
+             '<rect x="26" y="25" width="12.5" height="12" fill="#128A4B"/>'),
+    "slide": ("#FF9466", "#DB4A16",
+              # 발표 화면 + 막대그래프 + 받침대
+              '<rect x="11" y="14" width="42" height="28" rx="4.5" fill="#fff"/>'
+              '<path d="M22 35v-6M32 35V21M42 35v-9.5" stroke="#DB4A16" stroke-width="4.8" stroke-linecap="round"/>'
+              '<path d="M32 42v5M23.5 52 32 46.5l8.5 5.5" fill="none" stroke="#fff" stroke-width="4" '
+              'stroke-linecap="round" stroke-linejoin="round"/>'),
+    "cad": ("#5B6B85", "#1B2638",
+            # 삼각자 + 치수선
+            '<path d="M16 14.5v26h27Z" fill="none" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/>'
+            '<path d="M22.5 30v4.5h5Z" fill="#fff"/>'
+            '<path d="M16 50h27M16 46.5v7M43 46.5v7" stroke="#8FA0FF" stroke-width="3" stroke-linecap="round"/>'
+            '<path d="M50 14.5v26M46.5 14.5h7M46.5 40.5h7" stroke="#8FA0FF" stroke-width="3" stroke-linecap="round"/>'),
 }
 
 
