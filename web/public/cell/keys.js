@@ -1,9 +1,11 @@
 // 엑셀과 같은 단축키와 오른쪽 단추 메뉴
-import { H, el, book, sheet, run, ids, sel, sels, active, one, box, FR, select, region, extent, raw, has, formulaAt, shift, group, put, cellOf, setStyle, setFmt, svc, pop, safe, editing, isAllRows, isAllCols, styleAt } from "./hub.js";
+import { H, el, book, sheet, run, ids, sel, sels, active, one, box, FR, select, region, extent, raw, has, formulaAt, shift, group, put, cellOf, setStyle, setFmt, svc, pop, safe, editing, isAllRows, isAllCols, styleAt, repeat, clip } from "./hub.js";
 import * as Hm from "./home.js";
 import * as D from "./data-tools.js";
 import * as T from "./tabs.js";
 import { formatCells, setBorder } from "./format.js";
+import * as Pv from "./pivot.js";
+import { addChart } from "./charts.js";
 
 const now = () => { const d = new Date(); return [Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 25569, (d.getHours() * 60 + d.getMinutes()) / 1440]; };
 const stamp = (time) => { const a = active(), [d, t] = now(); return put({ [a.r]: { [a.c]: { ...cellOf(time ? t : d), s: { n: { pattern: time ? "h:mm" : "yyyy-mm-dd" } } } } }); };
@@ -12,26 +14,31 @@ const move = (d) => { const l = book().getSheets().filter((s) => !s.isSheetHidde
 const all = () => { const a = active(), s = sheet(), r = sel(), g = region(a.r, a.c), full = box(0, 0, s.getMaxRows() - 1, s.getMaxColumns() - 1); const same = r.startRow === g.startRow && r.endRow === g.endRow && r.startColumn === g.startColumn && r.endColumn === g.endColumn; select(one(g) || same ? full : g); };
 const lines = (row) => { const r = sel(), s = sheet(); select(row ? box(r.startRow, 0, r.endRow, s.getMaxColumns() - 1) : box(0, r.startColumn, s.getMaxRows() - 1, r.endColumn)); };
 export const FMT_KEYS = { Digit1: "#,##0.00", Digit2: "h:mm AM/PM", Digit3: "yyyy-mm-dd", Digit4: '"₩"#,##0;[Red]-"₩"#,##0', Digit5: "0%", Digit6: "0.00E+00", Backquote: "" };
-/* 되풀이(F4): 마지막에 한 꾸미기 · 줄 넣기를 다시 한다 */
-let last = null; const REPEAT = new Set(["set-style", "set-range-values", "numfmt.set.numfmt", "insert-row", "insert-col", "remove-row", "remove-col", "set-border-basic", "clear-selection-format", "clear-selection-all", "clear-selection-content"]);
-export const remember = (f) => { last = f; };
 
+// Alt+↓: 그 칸의 ▾ 를 연다. 피벗 단추 → 필터 → 목록 → 위아래에 있는 값
+function down() {
+  const a = active(), s = sheet(), p = document.querySelector(".pvbtn:not([hidden])"), t = Hm.tableAt(), u = ids(), f = s.getFilter()?.getRange().getRange(); if (p) return p.click();
+  if (t && a.r === t.range.startRow) return run("sheet.operation.open-table-filter-panel", { ...u, row: a.r, col: a.c, tableId: t.id }); if (f && a.r === f.startRow && a.c >= f.startColumn && a.c <= f.endColumn) return run("sheet.operation.open-filter-panel", { ...u, col: a.c });
+  if (/^list/.test(FR(box(a.r, a.c)).getDataValidation()?.getCriteriaType() || "")) return run("sheet.operation.show-data-validation-dropdown", { ...u, row: a.r, column: a.c }); return D.pickList();
+}
+
+// 표 엔진보다 먼저 받아야 같은 단축키(굵게 · 필터 …)가 두 번 눌리지 않는다 → 엔진을 켜기 전에 붙여 둔다
+let onKey = null; addEventListener("keydown", (e) => onKey?.(e), true);
 export function keys() {
   const C = {                                            // Ctrl + e.code
     KeyS: () => H.on.save(), KeyO: () => H.on.open(), KeyP: () => H.on.print(), Digit1: () => (H.on.objPane() ? null : formatCells(0)), Digit5: T.strike, Digit9: Hm.hideRows, Digit0: Hm.hideCols, KeyD: () => Hm.fill("down"), KeyR: () => Hm.fill("right"), KeyE: () => H.on.flash(), KeyG: Hm.goTo, KeyT: () => Hm.makeTable(), KeyL: () => Hm.makeTable(), KeyK: () => H.on.link(), KeyA: all, KeyF: Hm.find, KeyH: Hm.replace, KeyB: T.bold, KeyI: T.italic, KeyU: T.underline, Digit2: T.bold, Digit3: T.italic, Digit4: T.underline,
     Semicolon: () => stamp(), Quote: () => above(), Backquote: () => H.on.showFormulas?.(), F1: () => H.ribbon.toggle(), F3: () => H.on.names?.(), Space: () => lines(false), Minus: () => Hm.shiftCells(true), NumpadSubtract: () => Hm.shiftCells(true), NumpadAdd: () => Hm.shiftCells(), PageDown: () => move(1), PageUp: () => move(-1), BracketLeft: () => H.on.precedents?.(), BracketRight: () => H.on.dependents?.(), Backspace: () => { const a = active(); sheet().scrollToCell(Math.max(0, a.r - 5), Math.max(0, a.c - 3)); },
   }, CS = { ...Object.fromEntries(Object.entries(FMT_KEYS).map(([k, p]) => [k, () => setFmt(p)])), Digit7: () => setBorder("outside"), Minus: () => setBorder("none"), Digit8: () => { const a = active(); select(region(a.r, a.c)); }, Digit9: Hm.showRows, Digit0: Hm.showCols, KeyL: D.filter, KeyT: () => { const t = Hm.tableAt(); return t ? Hm.totalRow(!Hm.tableJson(t)?.options?.showFooter, t) : null; }, Equal: () => Hm.shiftCells(), Semicolon: () => stamp(true), Quote: () => above(true), KeyV: Hm.pasteSpecial, Period: () => run("sheet.command.x") };
   CS.Period = () => H.on.fontStep(1); CS.Comma = () => H.on.fontStep(-1);
-  const plain = { F4: () => last?.(), F5: Hm.goTo, F9: () => H.on.calc?.(), F12: () => H.on.saveAs?.() }, shiftK = { F11: Hm.addSheet, F3: () => H.on.fx(), F2: () => H.on.note?.(), F9: () => H.on.calc?.(), F10: () => { const a = active(), b = document.querySelector("#sheet canvas[id^=univer-sheet-main]").getBoundingClientRect(), q = FR(box(a.r, a.c)).getCellRect?.(); mainMenu({ clientX: b.left + (q?.left ?? 80), clientY: b.top + (q?.bottom ?? 60) }); }, Space: () => lines(true) }, altK = { Equal: () => Hm.autoSum(), F1: () => H.on.chart?.(), KeyV: null };
+  const plain = { F4: repeat, F5: Hm.goTo, F9: () => H.on.calc?.(), F12: () => H.on.saveAs?.() }, shiftK = { F11: Hm.addSheet, F3: () => H.on.fx(), F2: () => H.on.note?.(), F9: () => H.on.calc?.(), F10: () => { const a = active(), b = document.querySelector("#sheet canvas[id^=univer-sheet-main]").getBoundingClientRect(), q = FR(box(a.r, a.c)).getCellRect?.(); mainMenu({ clientX: b.left + (q?.left ?? 80), clientY: b.top + (q?.bottom ?? 60) }); }, Space: () => lines(true) }, altK = { Equal: () => Hm.autoSum(), F1: () => addChart(), F5: () => Pv.refreshPivot(), ArrowDown: down }, ctlAlt = { KeyV: Hm.pasteSpecial, KeyL: D.reapply, F5: Pv.refreshAll };
   const altShift = { ArrowRight: () => H.on.group?.(), ArrowLeft: () => H.on.ungroup?.(), F1: Hm.addSheet };
-  addEventListener("keydown", (e) => {
-    if (e.isComposing || e.keyCode === 229 || document.querySelector("dialog[open],.cmenu,.rbar,.back")) return; const own = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName), ctl = e.ctrlKey || e.metaKey, ed = editing(); let f = null; if (ctl && !e.altKey && !own && !ed && /^Key[CXV]$/.test(e.code) && !e.shiftKey) { if (e.code !== "KeyV") { if (H.on.objCopy(e.code === "KeyX")) { e.preventDefault(); e.stopPropagation(); } } else if (H.on.objHeld()) e.stopPropagation(); return; }
-    if (ctl && e.altKey) f = e.code === "KeyV" && !ed ? Hm.pasteSpecial : null; else if (ctl) { const M = e.shiftKey ? CS : C; f = M[e.code] || null; if (ed && !/^Key[SOP]$|^F1$/.test(e.code)) f = null; if (own && !/^Key[SOP]$/.test(e.code)) f = null; }
+  onKey = (e) => {
+    if (e.isComposing || e.keyCode === 229 || document.querySelector("dialog[open],.cmenu,.rbar,.back")) return; const own = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName), ctl = e.ctrlKey || e.metaKey, ed = editing(); let f = null; if (ctl && !e.altKey && !own && !ed && /^Key[CXV]$/.test(e.code) && !e.shiftKey) { if (e.code !== "KeyV") { if (H.on.objCopy(e.code === "KeyX")) { e.preventDefault(); e.stopImmediatePropagation(); } } else if (H.on.objHeld()) e.stopImmediatePropagation(); return; }
+    if (ctl && e.altKey) f = ed || own ? null : ctlAlt[e.code] || null; else if (ctl) { const M = e.shiftKey ? CS : C; f = M[e.code] || null; if (ed && !/^Key[SOP]$|^F1$/.test(e.code)) f = null; if (own && !/^Key[SOP]$/.test(e.code)) f = null; }
     else if (own) return; else if (e.altKey) f = ed ? null : (e.shiftKey ? altShift : altK)[e.code] || null; else if (e.shiftKey) f = ed ? null : shiftK[e.code] || (e.code === "F4" ? null : null); else f = ed ? null : plain[e.code] || null; if (!f) return;
-    e.preventDefault(); e.stopPropagation(); safe(async () => { if (e.code === "Space" || /^(Page|Arrow)/.test(e.code)) return f(); await f(); H.ribbon?.refresh(); })();
-  }, true);
-  H.api.addEvent(H.api.Event.CommandExecuted, (e) => { if (e.type !== 0 || !REPEAT.has(e.id.replace(/^sheet\.command\./, "")) || H.replay) return; });
-  H.on.fontStep = (d) => T.fontStep(d)();
+    e.preventDefault(); e.stopImmediatePropagation(); dispatchEvent(new Event("mz-key")); safe(async () => { if (e.code === "Space" || /^(Page|Arrow)/.test(e.code)) return f(); await f(); H.ribbon?.refresh(); })();
+  };
+  H.on.fontStep = (d) => T.fontStep(d)();  H.api.addEvent(H.api.Event.CommandExecuted, (e) => { if (e.id === "sheet.command.clear-selection-content") H.last = Hm.clear.content; });
 }
 
 /* ───────── 오른쪽 단추 메뉴 (엑셀 순서) ───────── */

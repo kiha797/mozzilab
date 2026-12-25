@@ -1,6 +1,6 @@
 // 셀 서식 창(Ctrl+1): 표시 형식 · 맞춤 · 글꼴 · 테두리 · 채우기 · 보호, 그리고 테두리 · 들여쓰기 · 셀 잠금 처리
 import * as F from "/app/js/fonts.js";
-import { H, el, sel, sels, active, styleAt, setStyle, setFmt, group, put, raw, sheet, FR, win, tabs, field, check, choose, text, colors, pop, closeMenus, isAllRows, isAllCols, extent, ids, run } from "./hub.js";
+import { H, el, sel, sels, active, styleAt, setStyle, setFmt, group, again, put, raw, sheet, FR, win, tabs, field, check, choose, text, colors, pop, closeMenus, isAllRows, isAllCols, extent, ids, run } from "./hub.js";
 import { FMT, W, kindOf } from "./styles.js";
 
 export const LINES = [[1, "가는 실선"], [2, "아주 가는 점선"], [3, "점선"], [4, "파선"], [5, "일점쇄선"], [6, "이점쇄선"], [8, "보통 실선"], [9, "굵은 파선"], [10, "굵은 일점쇄선"], [11, "굵은 이점쇄선"], [12, "기운 일점쇄선"], [13, "굵은 실선"], [7, "두 줄"]];
@@ -31,7 +31,7 @@ export const BORDERS = {
 };
 let lastBorder = "bottom"; export const nowBorder = () => lastBorder;
 const bIcon = (k) => { const h = BORDERS[k][1](), d = (x, p) => (x ? `<path d="${p}" stroke="currentColor" stroke-width="${x.s === 8 ? 2.6 : 1.5}"/>` : ""); return `<svg viewBox="0 0 20 20" fill="none"><path d="M3 3h14v14H3zM10 3v14M3 10h14" stroke="#b8c2cc" stroke-dasharray="1 1.500"/>${d(h.t, "M3 3h14")}${h.b?.s === 7 ? '<path d="M3 15.500h14M3 18h14" stroke="currentColor"/>' : d(h.b, "M3 17h14")}${d(h.l, "M3 3v14")}${d(h.r, "M17 3v14")}${d(h.h, "M3 10h14")}${d(h.v, "M10 3v14")}</svg>`; };
-export const setBorder = (k) => { lastBorder = k; return borders(BORDERS[k][1]()); };
+export const setBorder = again((k) => { lastBorder = k; return borders(BORDERS[k][1]()); });
 export const borderMenu = () => {
   const it = (k) => ({ t: BORDERS[k][0], html: bIcon(k), on: () => setBorder(k) });
   return [...["bottom", "top", "left", "right"].map(it), null, ...["none", "all", "outside", "thick", "inside"].map(it), null, ...["dbl", "bthick", "tb", "tbthick", "tbdbl"].map(it), null,
@@ -99,12 +99,12 @@ function borderTab(st, cur, r) {
   return el("div", { class: "g2x" }, el("div", {}, el("h3", {}, "선"), styles, field("색", cbox(pen.c, (c) => { pen.c = c || "#000000"; }))), el("div", {}, el("h3", {}, "미리 설정"), el("div", { class: "row" }, el("button", { type: "button", class: "tb ln", onclick: () => all({ t: null, b: null, l: null, r: null, h: null, v: null, dd: null, du: null }) }, "없음"), el("button", { type: "button", class: "tb ln", onclick: () => all({ t: P(), b: P(), l: P(), r: P() }) }, "윤곽선"), el("button", { type: "button", class: "tb ln", disabled: !multi, onclick: () => all({ h: P(), v: P() }) }, "안쪽")), el("h3", {}, "테두리"), box, el("div", { class: "row bbt" }, btns)));
 }
 function fillTab(st, cur) { let c = cur.bg?.rgb; const v = el("div", { class: "fillp" }), show = () => { v.style.background = c || "#fff"; }, g = el("div", { class: "cmenu cols flat" }, colors((x) => { c = x; st.bg = x ? { rgb: x } : null; show(); }, { none: "채우기 없음", now: c }).map((x) => (typeof x === "string" ? el("small", { class: "mh" }, x) : x))); show(); return el("div", { class: "g2x" }, el("div", {}, el("h3", {}, "배경색"), g), el("div", {}, el("h3", {}, "보기"), v)); }
-function lockTab(st, a) { const lk = !mark(a.r, a.c, "u"), hd = !!mark(a.r, a.c, "h"); return el("div", {}, check("잠금", lk, (x) => { st.$lock = x; }), check("숨김 (수식 가리기)", hd, (x) => { st.$hide = x; }), el("p", {}, "검토 탭에서 「시트 보호」를 켜야 셀 잠금과 수식 숨기기가 적용돼요. 잠금을 풀어 둔 셀은 보호 중에도 고칠 수 있어요.")); }
+function lockTab(st, a) { const lk = !mark(a.r, a.c, "u"), hd = !!mark(a.r, a.c, "h"); return el("div", {}, check("잠금", lk, (x) => { st.$lock = x; }), check("숨김 (수식 가리기)", hd, (x) => { st.$hide = x; }), el("p", {}, "시트 보호가 켜진 파일에서만 쓰이는 설정이에요. 모찌셀 화면에서는 막지 않고, 파일에는 그대로 저장돼요.")); }
 export async function formatCells(tab = 0) {
-  const r = sel(), rs = sels(), a = active(), cur = styleAt(a.r, a.c), st = {}, s = sheet(), T = tabs([["표시 형식", () => numTab(st, a)], ["맞춤", () => alignTab(st, cur)], ["글꼴", () => fontTab(st, cur)], ["테두리", () => borderTab(st, cur, r)], ["채우기", () => fillTab(st, cur)], ["보호", () => lockTab(st, a)]]); if (tab) T.go(tab);
+  const r = sel(), a = active(), cur = styleAt(a.r, a.c), st = {}, T = tabs([["표시 형식", () => numTab(st, a)], ["맞춤", () => alignTab(st, cur)], ["글꼴", () => fontTab(st, cur)], ["테두리", () => borderTab(st, cur, r)], ["채우기", () => fillTab(st, cur)], ["보호", () => lockTab(st, a)]]); if (tab) T.go(tab);
   if (!(await win("셀 서식", T, undefined, { wide: 620 }))) return;
-  await group(async () => {
-    const { n, $bd, $merge, $lock, $hide, $fit, ...style } = st; if (Object.keys(style).length) await setStyle(style, rs, s); if (n !== undefined) await setFmt(n === "General" ? "" : n, rs, s); if ($bd && Object.keys($bd).length) await borders($bd, rs, s);
+  await again(() => group(async () => {
+    const r = sel(), rs = sels(), s = sheet(), { n, $bd, $merge, $lock, $hide, $fit, ...style } = st; if (Object.keys(style).length) await setStyle(style, rs, s); if (n !== undefined) await setFmt(n === "General" ? "" : n, rs, s); if ($bd && Object.keys($bd).length) await borders($bd, rs, s);
     if ($merge === true) FR(r, s).merge(); else if ($merge === false) FR(r, s).breakApart(); if ($lock !== undefined) await setMark("u", $lock ? null : 1, rs, s); if ($hide !== undefined) await setMark("h", $hide ? 1 : null, rs, s); if ($fit !== undefined) await run("sheet.command.set-shrink-to-fit", { ...ids(), value: $fit ? 1 : 0 });
-  });
+  }))();
 }

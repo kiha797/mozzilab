@@ -91,7 +91,7 @@ export function ribbon({ TABS, NAMES, KEYS, BASE, ORDER, state, backstage }) {
     for (const t of tips) t.hidden = !t.b.dataset.k.startsWith(typed); if (tips.every((t) => t.hidden)) { endTips(); focusGrid(); }
   }, true);
   addEventListener("keyup", (e) => { if (e.key !== "Alt" || e.code !== "AltLeft" || !alone) return; e.preventDefault(); alone = false; if (tips) { endTips(); focusGrid(); } else { closeMenus(); tabsEl.querySelector("[aria-selected=true]").focus(); showTips(tabsEl); } }, true);
-  addEventListener("pointerdown", () => { alone = false; if (tips) endTips(); }, true); addEventListener("blur", () => { alone = false; });
+  addEventListener("pointerdown", () => { alone = false; if (tips) endTips(); }, true); addEventListener("blur", () => { alone = false; }); addEventListener("mz-key", () => { alone = false; });
 
   let rw = 0; new ResizeObserver(() => { if (root.clientWidth !== rw) { rw = root.clientWidth; closeMenus(); fit(); } }).observe(root); document.fonts?.ready.then(fit);
   const setCtx = (l, open) => { if (l.join() === ctx.join()) return; if (!ctx.includes(cur)) prev = cur; ctx = l; if (open && l.length) cur = l[0]; draw(); };          // 차트 · 피벗 · 표를 고를 때만 나오는 탭

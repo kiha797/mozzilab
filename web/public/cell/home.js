@@ -1,5 +1,5 @@
 // 홈 탭의 기능: 붙여넣기, 병합, 표 서식, 셀 스타일, 자동 합계, 채우기, 지우기, 셀 넣기 · 빼기 · 크기, 찾아 고르기
-import { H, Oops, el, book, sheet, run, runS, ids, sels, sel, active, one, box, FR, select, extent, clip, raw, has, region, target, cellNum, styleAt, hasHead, group, put, cellOf, setStyle, setFmt, shift, formulaAt, win, field, check, radio, choose, text, colors, rangeIn, readRef, absRef, refOf, colName, isAllRows, isAllCols, uid, svc, inside, cross, ext, setExt, shown, fmtOf, closeMenus, focusGrid, safe } from "./hub.js";
+import { H, Oops, el, book, sheet, run, runS, ids, sels, sel, active, one, box, FR, select, extent, clip, raw, has, region, target, cellNum, styleAt, hasHead, group, again, put, cellOf, setStyle, setFmt, shift, formulaAt, win, field, check, radio, choose, text, colors, rangeIn, readRef, absRef, refOf, colName, isAllRows, isAllCols, uid, svc, inside, cross, ext, setExt, shown, fmtOf, closeMenus, focusGrid, safe } from "./hub.js";
 import { TABLES, CELLS, joinTheme, splitTheme } from "./styles.js";
 import { setMark, mark } from "./format.js";
 import { clearRules } from "./condfmt.js";
@@ -54,7 +54,7 @@ const mergeAs = (across, center) => async () => {
   if (n > 1 && !(await win("셀 병합", el("p", {}, "셀을 병합하면 왼쪽 위에 있는 값만 남고 나머지 값은 사라져요."), [["병합", true, "main"], ["취소", null]]))) return;
   await group(async () => { const f = FR(r); across ? f.mergeAcross({ isForceMerge: true }) : f.merge({ isForceMerge: true }); if (center) await setStyle({ ht: 2 }, [r]); });
 };
-export const unmerge = () => run("sheet.command.remove-worksheet-merge"), merge = () => (merged() ? unmerge() : mergeAs(false, true)());
+export const unmerge = () => run("sheet.command.remove-worksheet-merge"), merge = again(() => (merged() ? unmerge() : mergeAs(false, true)()));
 export const mergeMenu = [{ t: "병합하고 가운데 맞춤", on: merge }, { t: "전체 병합", on: mergeAs(true) }, { t: "셀 병합", on: mergeAs(false) }, { t: "셀 분할", on: unmerge }];
 
 /* ───────── 표 ───────── */
@@ -149,7 +149,7 @@ export const fillMenu = () => [{ t: "아래쪽", key: "Ctrl+D", on: () => fill("
 /* ───────── 지우기 ───────── */
 export const noteList = (s = sheet()) => { const o = svc("SheetsNoteModel").getSheetNotes(book().getId(), s.getSheetId()), out = []; o?.forEach?.((n) => out.push(n)); return out.filter((n) => n?.note != null).sort((a, b) => a.row - b.row || a.col - b.col); };
 export const clear = {
-  format: () => run("sheet.command.clear-selection-format"), content: () => run("sheet.command.clear-selection-content"),
+  format: again(() => run("sheet.command.clear-selection-format")), content: again(() => run("sheet.command.clear-selection-content")),
   notes: () => { const s = sheet(), g = sels(); for (const n of noteList(s)) if (g.some((r) => inside(n.row, n.col, r))) s.getRange(n.row, n.col).deleteNote(); },
   all: () => group(async () => { await run("sheet.command.clear-selection-all"); clear.notes(); if (sheet().getConditionalFormattingRules().length) await clearRules(); if (sels().some((g) => { const k = clip(g); for (let r = k.startRow; r <= k.endRow; r++) for (let c = k.startColumn; c <= k.endColumn; c++) if (mark(r, c, "sp")) return true; })) await setMark("sp", null); }),
   links: async () => { const s = sheet(), m = {}; for (const g of sels().map((r) => clip(r))) for (let r = g.startRow; r <= g.endRow; r++) for (let c = g.startColumn; c <= g.endColumn; c++) { const p = raw(r, c, s)?.p; if (p?.body?.customRanges?.length) (m[r] ||= {})[c] = { ...cellOf(p.body.dataStream.replace(/\r\n$/, "").replace(/\r/g, "\n")), s: { ul: null, cl: null } }; } await put(m, s); },
@@ -158,8 +158,8 @@ export const clearMenu = () => [{ t: "모두 지우기", on: clear.all }, { t: "
 
 /* ───────── 셀 넣기 · 빼기 · 크기 ───────── */
 const rowsOf = () => { const r = sel(); return [r.startRow, r.endRow - r.startRow + 1]; }, colsOf = () => { const r = sel(); return [r.startColumn, r.endColumn - r.startColumn + 1]; };
-export const insRows = () => group(() => sheet().insertRowsBefore(...rowsOf())), insCols = () => group(() => sheet().insertColumnsBefore(...colsOf()));
-export const delRows = () => { const [a, n] = rowsOf(); if (n >= sheet().getMaxRows()) throw new Oops("모든 행을 지울 수는 없어요."); return group(() => sheet().deleteRows(a, n)); }, delCols = () => { const [a, n] = colsOf(); if (n >= sheet().getMaxColumns()) throw new Oops("모든 열을 지울 수는 없어요."); return group(() => sheet().deleteColumns(a, n)); };
+export const insRows = again(() => group(() => sheet().insertRowsBefore(...rowsOf()))), insCols = again(() => group(() => sheet().insertColumnsBefore(...colsOf())));
+export const delRows = again(() => { const [a, n] = rowsOf(); if (n >= sheet().getMaxRows()) throw new Oops("모든 행을 지울 수는 없어요."); return group(() => sheet().deleteRows(a, n)); }), delCols = again(() => { const [a, n] = colsOf(); if (n >= sheet().getMaxColumns()) throw new Oops("모든 열을 지울 수는 없어요."); return group(() => sheet().deleteColumns(a, n)); });
 export async function shiftCells(del) {
   const range = sel(); if (isAllCols(range)) return del ? delRows() : insRows(); if (isAllRows(range)) return del ? delCols() : insCols(); let k = "down";
   if (!(await win(del ? "삭제" : "삽입", el("div", {}, [["right", del ? "셀을 왼쪽으로 밀기" : "셀을 오른쪽으로 밀기"], ["down", del ? "셀을 위로 밀기" : "셀을 아래로 밀기"], ["row", "행 전체"], ["col", "열 전체"]].map(([x, t]) => radio("sh", t, x === k, () => { k = x; })))))) return;
@@ -172,8 +172,8 @@ export const insMenu = () => [{ t: "셀 삽입…", key: "Ctrl++", on: () => shi
 export const delMenu = () => [{ t: "셀 삭제…", key: "Ctrl+-", on: () => shiftCells(true) }, { t: "시트 행 삭제", on: delRows }, { t: "시트 열 삭제", on: delCols }, { t: "시트 삭제…", on: delSheet }];
 const toCh = (p) => Math.round(((p - 5) / H.mdw) * 100) / 100, toPx = (n) => Math.round(n * H.mdw + 5), numOf = (v, lo, hi) => { const n = +v; if (v === "" || !(n >= lo && n <= hi)) throw new Oops(`${lo}에서 ${hi} 사이의 숫자를 넣어 주세요.`); return n; };
 const askNum = (title, label, v, fn) => win(title, field(label, text(v, (x) => { v = x; }, { autofocus: true })), [["확인", () => fn(v), "main"], ["취소", null]]);
-export const rowHeight = () => { const s = sheet(), [a, k] = rowsOf(); return askNum("행 높이", "행 높이 (pt)", s.getRowHeight(a) * .75, (v) => { const n = numOf(v, 0, 409); return group(() => { n ? s.setRowHeightsForced(a, k, n * 4 / 3) : s.hideRows(a, k); }); }); };
-export const colWidth = () => { const s = sheet(), [a, k] = colsOf(); return askNum("열 너비", "열 너비 (글자 수)", toCh(s.getColumnWidth(a)), (v) => { const n = numOf(v, 0, 255); return group(() => { n ? s.setColumnWidths(a, k, toPx(n)) : s.hideColumns(a, k); }); }); };
+export const rowHeight = () => { const s = sheet(), [a, k] = rowsOf(); return askNum("행 높이", "행 높이 (pt)", s.getRowHeight(a) * .75, (v) => { const n = numOf(v, 0, 409); return again(() => group(() => { const s = sheet(), [a, k] = rowsOf(); n ? s.setRowHeightsForced(a, k, n * 4 / 3) : s.hideRows(a, k); }))(); }); };
+export const colWidth = () => { const s = sheet(), [a, k] = colsOf(); return askNum("열 너비", "열 너비 (글자 수)", toCh(s.getColumnWidth(a)), (v) => { const n = numOf(v, 0, 255); return again(() => group(() => { const s = sheet(), [a, k] = colsOf(); n ? s.setColumnWidths(a, k, toPx(n)) : s.hideColumns(a, k); }))(); }); };
 export const defWidth = () => { const s = sheet(); return askNum("표준 너비", "표준 열 너비 (글자 수)", toCh(s.getSheet().getConfig().defaultColumnWidth || 72), (v) => { const n = numOf(v, 1, 255), own = s.getSheet().getConfig().columnData || {}; return group(() => { let a = -1; for (let c = 0; c <= s.getMaxColumns(); c++) { const f = c < s.getMaxColumns() && own[c]?.w == null; if (f && a < 0) a = c; if (!f && a >= 0) { s.setColumnWidths(a, c - a, toPx(n)); a = -1; } } }); }); };
 export const autoRow = () => { const r = clip(sel()); return sheet().setRowAutoHeight(r.startRow, r.endRow - r.startRow + 1); }, autoCol = () => sheet().autoResizeColumns(...colsOf());
 const around = ([a, n]) => (n === 1 && a > 0 ? [a - 1, 3] : [a, n]);

@@ -64,7 +64,7 @@ export async function addChart(p = { k: "column", g: "cluster" }) {
 // 차트 정의 고치기 (되돌리기 한 번). f(def) 는 복사본을 고친다
 export function edit(f, d = current()) { if (!d) return; const def = structuredClone(d.data.mz); const r = f(def); if (r === false) return; delete def.raw; return write(d, def); }
 export function write(d, def, size) { const t = size ? { ...d.transform, ...size } : d.transform, w = { ...def, w: Math.round(t.width), h: Math.round(t.height) }; return run("sheet.command.set-sheet-image", { unitId: d.unitId, drawings: [{ unitId: d.unitId, subUnitId: d.subUnitId, drawingId: d.drawingId, drawingType: 0, data: { ...d.data, mz: def }, source: uri(def.k ? svgOf(w) : H.on.shapeSvg(w)), ...(size ? placed(t) : {}) }] }); }
-let chosen = null; export const current = () => (chosen ? drawing(chosen.id, chosen.sid) : null), choose = (d) => { chosen = d ? { id: d.drawingId, sid: d.subUnitId } : null; };
+let chosen = null; export const current = () => !book() ? null : (chosen ? drawing(chosen.id, chosen.sid) : null), choose = (d) => { chosen = d ? { id: d.drawingId, sid: d.subUnitId } : null; };
 
 /* ───────── 숫자가 바뀌면 다시 그리기 (되돌리기 목록에는 남기지 않는다) ───────── */
 const apply = (d, key, v) => { const had = key.reduce((o, k) => o?.[k], d) !== undefined; return runS("sheet.mutation.set-drawing-apply", { unitId: d.unitId, subUnitId: d.subUnitId, type: 2, op: [d.unitId, d.subUnitId, "data", d.drawingId, ...key, had ? { r: true, i: v } : { i: v }], objects: [{ unitId: d.unitId, subUnitId: d.subUnitId, drawingId: d.drawingId }] }); };      // had: 없던 자리를 바꾸려 하면 엔진이 거절한다 (예전 판의 차트)
