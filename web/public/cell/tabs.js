@@ -69,7 +69,7 @@ export const gallery = (list, on, now) => DOM(() => el("div", { class: "gal" }, 
 TABS.tdesign = [
   G("tp", "속성", "32/table", [C(DOM(nameBox, (n) => { const i = n.querySelector("input"); if (document.activeElement !== i) i.value = H.tab?.name || ""; }), S("rowcol", "표 크기 조정", () => Hm.resizeTable(H.tab), null, { kt: "R" }))]),
   G("tt", "도구", "32/dedupe", [C(S("remove-arrows", "중복된 항목 제거", D.dedupe, null, { kt: "D" }), S("headings", "범위로 변환", Hm.toRange, null, { kt: "G" }))]),
-  G("to", "표 스타일 옵션", "total", [C(CK("머리글 행", (v) => setT({ showHeader: v }), () => TO().showHeader !== false, { kt: "O" }), CK("요약 행", (v) => setT({ showFooter: v }), () => !!TO().showFooter, { kt: "T" })), C(CK("줄무늬 행", (v) => Hm.setTheme({ bands: v }, H.tab), () => !!H.tab && Hm.themeOf(H.tab).bands, { kt: "B" }), CK("필터 단추", (v) => setT({ showAutoFilter: v }), () => TO().showAutoFilter !== false, { kt: "F" }))]),
+  G("to", "표 스타일 옵션", "total", [C(CK("머리글 행", (v) => Hm.headRow(v, H.tab), () => TO().showHeader !== false, { kt: "O" }), CK("요약 행", (v) => Hm.totalRow(v, H.tab), () => !!TO().showFooter, { kt: "T" })), C(CK("줄무늬 행", (v) => Hm.setTheme({ bands: v }, H.tab), () => !!H.tab && Hm.themeOf(H.tab).bands, { kt: "B" }), CK("필터 단추", (v) => setT({ filterButtons: { showAutoFilter: v } }), () => TO().showAutoFilter !== false, { kt: "F" }))]),
   G("ts", "표 스타일", "32/table-style", [L("32/table-style", "표\n스타일", null, Hm.tableMenu, { kt: "S", mcls: "tstm" })]),
 ];
 

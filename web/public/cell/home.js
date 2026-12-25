@@ -1,5 +1,5 @@
 // 홈 탭의 기능: 붙여넣기, 병합, 표 서식, 셀 스타일, 자동 합계, 채우기, 지우기, 셀 넣기 · 빼기 · 크기, 찾아 고르기
-import { H, Oops, el, book, sheet, run, runS, ids, sels, sel, active, one, box, FR, select, extent, clip, raw, has, region, target, cellNum, styleAt, hasHead, group, put, cellOf, setStyle, setFmt, shift, formulaAt, win, field, check, radio, choose, text, colors, rangeIn, readRef, absRef, refOf, colName, isAllRows, isAllCols, uid, svc, inside, cross, ext, closeMenus, focusGrid, safe } from "./hub.js";
+import { H, Oops, el, book, sheet, run, runS, ids, sels, sel, active, one, box, FR, select, extent, clip, raw, has, region, target, cellNum, styleAt, hasHead, group, put, cellOf, setStyle, setFmt, shift, formulaAt, win, field, check, radio, choose, text, colors, rangeIn, readRef, absRef, refOf, colName, isAllRows, isAllCols, uid, svc, inside, cross, ext, setExt, shown, fmtOf, closeMenus, focusGrid, safe } from "./hub.js";
 import { TABLES, CELLS, joinTheme, splitTheme } from "./styles.js";
 import { setMark, mark } from "./format.js";
 import { clearRules } from "./condfmt.js";
@@ -74,6 +74,28 @@ export async function makeTable(style = "TableStyleMedium2") {
     if (Object.keys(m).length) await put({ [g.startRow]: m }, s); if (g.endRow === g.startRow) g = { ...g, endRow: g.startRow + 1 }; if (s.getFilter?.()) await run("sheet.command.remove-sheet-filter", ids());
     if (!(await s.addTable(nextTable(), g, uid("t"), { tableStyleId: style, showHeader: true, showAutoFilter: true, showFooter: false }))) throw new Oops("표를 만들지 못했어요. 범위를 확인해 주세요.");
   }); select(g, s);
+}
+// 머리글 행 · 요약 행 켜고 끄기: 엔진에 없는 기능이라 표를 같은 이름으로 다시 만든다 (되돌리기 한 번)
+async function remake(t, range, o, s = sheet()) { const j = tableJson(t).options, id = t.id, name = t.name; if (!(await s.removeTable(id)) || !(await s.addTable(name, range, id, { tableStyleId: j.tableStyleId, showHeader: j.showHeader !== false, showAutoFilter: j.showAutoFilter !== false, showFooter: !!j.showFooter, ...o }))) throw new Oops("표를 바꾸지 못했어요."); }
+const freeRow = (r, g, s) => { for (let c = g.startColumn; c <= g.endColumn; c++) if (has(raw(r, c, s))) return false; return true; }, down = async (r, g, s) => { const at = sel(); await run("sheet.command.insert-range-move-down", { ...ids(s.getSheetId()), range: box(r, g.startColumn, r, g.endColumn) }); select(at, s); };      // 밀어 내린 뒤에도 고른 칸은 그대로
+const blankRow = (r, g) => ({ [r]: Object.fromEntries(Array.from({ length: g.endColumn - g.startColumn + 1 }, (_, i) => [g.startColumn + i, { ...cellOf(null), s: null }])) });
+export async function totalRow(v, t = tableAt()) {
+  const s = sheet(), g = t.range, j = tableJson(t).options, e = g.endRow; if (!!j.showFooter === !!v) return;
+  await group(async () => {
+    if (!v) { await put(blankRow(e, g), s); return remake(t, { ...g, endRow: e - 1 }, { showFooter: false }, s); }
+    if (e + 1 >= s.getMaxRows()) s.setRowCount(e + 50); if (!freeRow(e + 1, g, s)) await down(e + 1, g, s); const m = {}, r0 = g.startRow + (j.showHeader === false ? 0 : 1); let any = false;
+    for (let c = g.startColumn; c <= g.endColumn; c++) m[c] = { s: { bl: 1, bd: { t: { s: 7, cl: { rgb: "#7F7F7F" } } }, ...(fmtOf(e, c, s) ? { n: { pattern: fmtOf(e, c, s) } } : {}) } };
+    for (let c = g.endColumn; c > g.startColumn && !any; c--) { any = Number.isFinite(cellNum(raw(e, c, s))) || !!formulaAt(e, c, s); if (any || c === g.endColumn) Object.assign(m[c], any ? cellOf(`=SUBTOTAL(109,${refOf(box(r0, c, e, c))})`) : {}); } if (!any && g.endColumn > g.startColumn) Object.assign(m[g.endColumn], cellOf(`=SUBTOTAL(103,${refOf(box(r0, g.endColumn, e, g.endColumn))})`)); Object.assign(m[g.startColumn], cellOf("요약"));
+    await put({ [e + 1]: m }, s); await remake(t, { ...g, endRow: e + 1 }, { showFooter: true }, s);
+  });
+}
+export async function headRow(v, t = tableAt()) {
+  const s = sheet(), g = t.range, j = tableJson(t).options, keep = ext().thead || {}; if ((j.showHeader !== false) === !!v) return;
+  await group(async () => {
+    if (!v) { const names = shown({ ...g, endRow: g.startRow }, s)[0]; setExt("thead", { ...keep, [t.id]: names }); await put(blankRow(g.startRow, g), s); return remake(t, { ...g, startRow: g.startRow + 1 }, { showHeader: false }, s); }
+    let r = g.startRow - 1, d = 0; if (r < 0 || !freeRow(r, g, s)) { await down(g.startRow, g, s); r = g.startRow; d = 1; } const names = keep[t.id] || []; await put({ [r]: Object.fromEntries(Array.from({ length: g.endColumn - g.startColumn + 1 }, (_, i) => [g.startColumn + i, cellOf(names[i] || `열${i + 1}`)])) }, s);
+    await remake(tableAt(g.startRow + d, g.startColumn, s) || t, { ...g, startRow: r, endRow: g.endRow + d }, { showHeader: true }, s);
+  });
 }
 export async function renameTable(name, t) { if (!t || name === t.name) return; if (!/^[\p{L}_\\][\p{L}\p{N}_.]*$/u.test(name) || /^[A-Z]{1,3}\d+$/i.test(name)) throw new Oops("표 이름은 글자로 시작하고 띄어쓰기 없이 적어 주세요."); if (book().getSheets().some((s) => s.getSubTableInfos().some((x) => x.id !== t.id && x.name.toLowerCase() === name.toLowerCase())) || book().getDefinedName(name)) throw new Oops("같은 이름이 있어요."); await setTable({ name }, t); }
 export async function resizeTable(t) { let v = absRef(t.range); await win("표 크기 조정", field("표의 새 데이터 범위", rangeIn(v, { fn: (x) => { v = x; } })), [["확인", async () => { const q = readRef(v); if (!q || q.r.startRow !== t.range.startRow || q.r.endRow <= q.r.startRow || !cross(q.r, t.range)) throw new Oops("머리글 행은 그대로 두고, 원래 표와 겹치는 범위를 골라 주세요."); await setTable({ updateRange: { newRange: q.r } }, t); }, "main"], ["취소", null]]); }

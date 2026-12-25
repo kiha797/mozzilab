@@ -26,7 +26,7 @@ const app = el("span", { class: "app", "aria-hidden": "true" }), st = el("span",
 const undo = Q("undo", "실행 취소 (Ctrl+Z)", () => run("univer.command.undo")), redo = Q("redo", "다시 실행 (Ctrl+Y)", () => run("univer.command.redo"));
 bar.append(app, Q("save", "저장 (Ctrl+S)", () => Fl.saveXlsx()), undo, redo, el("div", { class: "fname" }, nm, el("b", {}, ".xlsx"), st), el("span", { class: "prog-name" }, "MozziCell")); Fl.onTitle((n) => { nm.value = n; }, (t) => { st.textContent = t; });
 const backstage = () => [{ t: "새 문서", ic: "new-doc", kt: "N", on: () => Fl.fresh() }, { t: "열기…", ic: "open", kt: "O", key: "Ctrl+O", on: Fl.choose }, null, { t: "저장", ic: "save", kt: "S", key: "Ctrl+S", on: Fl.saveXlsx }, { t: "다른 이름으로 저장…", ic: "save", kt: "A", on: Fl.saveAs }, null, { t: "인쇄…", ic: "print", kt: "P", key: "Ctrl+P", on: H.on.print }, { t: "PDF로 저장…", ic: "pdf", kt: "E", on: H.on.pdf }, null, "서식 파일로 시작", ...TEMPLATES.map((t) => ({ t: t.name, ic: "new-doc", on: () => Fl.fresh(t) }))];
-Object.assign(H, { fail, safe }); Object.assign(H.on, { print: () => print().catch(fail), pdf: () => print().catch(fail), format: formatCells, flash: flashFill, refresh, touch: Fl.draft.touch, fx: () => run("formula-ui.operation.more-functions"), protect: () => {}, save: Fl.saveXlsx, open: Fl.choose });
+Object.assign(H, { fail, safe }); Object.assign(H.on, { print: () => print().catch(fail), pdf: () => print().catch(fail), format: formatCells, flash: flashFill, refresh, touch: Fl.draft.touch, fx: () => run("formula-ui.operation.more-functions"), save: Fl.saveXlsx, open: Fl.choose });
 onDrop(document.body, (l) => l[0] && Fl.openFile(l[0]));
 
 /* ───────── 시작 ───────── */

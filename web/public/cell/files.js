@@ -5,6 +5,7 @@ import * as pkg from "/app/js/pkg.js";
 import { H, Oops, el, toast, fail, book, sheet, endEdit, field, text, choose as pick, win } from "./hub.js";
 import { toSheetData, fromSheetData, unsupported, normalize } from "./xlsx.js";
 import { addParts, readParts } from "./xlsx-parts.js";
+import { prepare } from "./xlsx-more.js";
 import { adopt, refresh } from "./charts.js";
 
 const KEY = "cell", lib = { x: async () => { await script("/cell/exceljs.min.js"); return window.ExcelJS; }, old: async () => { await script("/cell/sheetjs.min.js"); return window.XLSX; } };
@@ -20,7 +21,7 @@ export function load(data, n, ch = {}, first) {
   data.id = "wb" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);               // 같은 번호의 문서를 다시 열 때 섞이지 않게
   for (const r of data.resources || []) if (r.name === "SHEET_DRAWING_PLUGIN" && r.data) try { const d = JSON.parse(r.data); for (const s of Object.values(d)) for (const x of Object.values(s.data || {})) x.unitId = data.id; r.data = JSON.stringify(d); } catch { /* 그림 없음 */ }
   for (const s of Object.values(data.sheets)) { s.defaultStyle ??= data.defaultStyle; s.rowHeader ||= { width: 46, hidden: 0 }; s.columnHeader ||= { height: 20, hidden: 0 }; }      // 새로 쓰는 칸의 글꼴 · 머리글 크기
-  H.mdw = data.custom?.mdw || 8; data.name = n; api.createWorkbook(data); adopt(ch); refresh().catch(() => {}); setName(n); status("새 문서"); if (!first) draft.clean(); H.on.loaded?.();
+  H.mdw = data.custom?.mdw || 8; data.name = n; api.createWorkbook(data); const tab = data.custom?.tab && book().getSheetBySheetId(data.custom.tab); if (tab) book().setActiveSheet(tab); adopt(ch); refresh().catch(() => {}); setName(n); status("새 문서"); if (!first) draft.clean(); H.on.loaded?.();
   setTimeout(() => { quiet = false; }, 1200);
 }
 const okToLeave = async () => !draft.dirty || !!(await ask("저장하지 않은 내용이 있어요", "지금 문서를 닫으면 저장하지 않은 내용이 사라져요.", "닫고 계속"));
@@ -35,12 +36,12 @@ export async function openFile(f) {
       if (text) data = csvBook(decode(u8), stem(f.name));
       else {
         const X = await lib.x(); let wb = new X.Workbook(), first = null; const names = zip ? await pkg.unpack(u8).then((z) => [...z.keys()], () => []) : [];
-        if (names.some((n) => /^xl\/workbook\.xml$/.test(n))) { try { await wb.xlsx.load(await normalize(u8, pkg)); lost = unsupported(names); if (wb.definedNames?.model?.some((d) => !/^_xl/i.test(d.name))) lost.push("이름 정의"); } catch (e) { first = e; console.warn("다른 방법으로 다시 엽니다", e); } } else first = 1;
+        if (names.some((n) => /^xl\/workbook\.xml$/.test(n))) { try { await wb.xlsx.load(await normalize(u8, pkg)); lost = unsupported(names); } catch (e) { first = e; console.warn("다른 방법으로 다시 엽니다", e); } } else first = 1;
         if (first) {
           const O = await lib.old(); let b; try { b = O.read(u8, { type: "array", cellStyles: true, cellNF: true, cellDates: false }); } catch (e) { throw new Oops(/password|encrypt/i.test(e.message) ? "암호가 걸린 파일이에요. 암호를 푼 뒤 다시 열어 주세요." : "표 파일로 읽을 수 없어요. 파일이 손상됐거나 지원하지 않는 형식이에요."); }
           wb = new X.Workbook(); await wb.xlsx.load(O.write(b, { type: "array", bookType: "xlsx", cellStyles: true })); note = "내용과 수식을 불러왔어요. 이 형식은 글꼴 · 색 같은 꾸밈이 일부 빠질 수 있어요.";
         }
-        if (!wb.worksheets.length) throw new Oops("표가 들어 있지 않은 파일이에요."); data = toSheetData(wb, stem(f.name)); if (first === null && zip) lost.push(...(await readParts(u8, data)));
+        if (!wb.worksheets.length) throw new Oops("표가 들어 있지 않은 파일이에요."); data = toSheetData(wb, stem(f.name), await baseFont(first === null ? u8 : null)); if (first === null && zip) lost.push(...(await readParts(u8, data)));
       }
       load(data, stem(f.name));
       document.querySelector(".note")?.remove();
@@ -48,6 +49,14 @@ export async function openFile(f) {
       if (lost.length) { const n = el("div", { class: "note", role: "status" }, el("span", {}, [gone.length && `새로 저장한 파일에 들어가지 않는 것이 있어요: ${gone.join(", ")}. 원본 파일은 지우지 말고 그대로 두세요.`, kept.length && `화면에서 조금 다르게 보일 수 있어요: ${kept.join(", ")}. 저장하면 원래대로 남아요.`].filter(Boolean).join(" ")), btn("확인", () => n.remove(), "ln")); document.getElementById("rib").after(n); } else if (note) toast(note);
     });
   } catch (e) { fail(e, "파일을 열지 못했어요."); }
+}
+// 파일의 기본 글꼴. 글꼴을 따로 정하지 않은 칸과 열 너비의 기준이다
+async function baseFont(u8) {
+  const o = { ff: "맑은 고딕", fs: 11 }; if (!u8) return o;
+  try {
+    const x = await (await pkg.unpack(u8)).get("xl/styles.xml").text(), id = +(/<(?:\w+:)?cellStyleXfs[\s\S]*?<(?:\w+:)?xf\s[^>]*fontId="(\d+)"/.exec(x)?.[1] || 0), l = [.../<(?:\w+:)?fonts\b[\s\S]*?<\/(?:\w+:)?fonts>/.exec(x)[0].matchAll(/<(?:\w+:)?font>([\s\S]*?)<\/(?:\w+:)?font>/g)];
+    const g = (k) => new RegExp(`<(?:\\w+:)?${k}\\b[^>]*\\bval="([^"]+)"`).exec(l[id]?.[1] || "")?.[1]; return { ff: g("name") || o.ff, fs: +g("sz") || o.fs };
+  } catch { return o; }
 }
 const decode = (u8) => { if (u8[0] === 0xff && u8[1] === 0xfe) return new TextDecoder("utf-16le").decode(u8); try { return new TextDecoder("utf-8", { fatal: true }).decode(u8); } catch { return new TextDecoder("euc-kr").decode(u8); } };
 function csvBook(t, n) {
@@ -69,7 +78,7 @@ export async function saveXlsx() {
   try {
     await endEdit(); await refresh();
     await busy("저장하는 중이에요…", async () => {
-      const X = await lib.x(), wb = new X.Workbook(), w = book(), data = w.save(), cache = {}; wb.creator = "MozziCell"; wb.created = new Date();
+      const X = await lib.x(), wb = new X.Workbook(), w = book(), data = prepare(w.save()), cache = {}; data.custom = { ...data.custom, tab: w.getActiveSheet().getSheetId() }; wb.creator = "MozziCell"; wb.created = new Date();
       const lost = fromSheetData(data, wb, (sid, r, c) => { cache[sid] ??= (() => { const s = w.getSheetBySheetId(sid), g = s?.getDataRange(); return g ? { r: g.getRow(), c: g.getColumn(), f: g.getFormulas() } : { r: 0, c: 0, f: [] }; })(); const q = cache[sid]; return q.f[r - q.r]?.[c - q.c] || null; });
       const done = await addParts(new Uint8Array(await wb.xlsx.writeBuffer()), data); lost.push(...done.lost);
       save(new Blob([done.u8], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), H.name + ".xlsx");

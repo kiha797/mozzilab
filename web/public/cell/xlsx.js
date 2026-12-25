@@ -79,7 +79,7 @@ function readStyle(st, theme) {
     if (a.textRotation === "vertical") s.tr = { a: 0, v: 1 }; else if (a.textRotation) s.tr = { a: -a.textRotation };
     if (a.indent) s.pd = { [a.horizontal === "right" ? "r" : "l"]: 2 + a.indent * 10 };
   }
-  if (st.numFmt && st.numFmt !== "General") s.n = { pattern: typeof st.numFmt === "string" ? st.numFmt : st.numFmt.formatCode };
+  if (st.numFmt && st.numFmt !== "General") { const p = typeof st.numFmt === "string" ? st.numFmt : st.numFmt.formatCode; s.n = { pattern: p === "mm-dd-yy" ? "yyyy-mm-dd" : p }; }      // mm-dd-yy 는 「간단한 날짜」의 파일 속 이름. 한국어 화면에서는 2026-01-05 로 보인다
   return s;
 }
 function writeStyle(cell, s, base) {
@@ -97,7 +97,7 @@ function writeStyle(cell, s, base) {
 }
 
 /* ───────── 여러 서식이 섞인 글 · 링크 ───────── */
-function richDoc(runs, link, id) {
+export function richDoc(runs, link, id) {
   let text = ""; const textRuns = [];
   for (const r of runs) { const t = r.text.replace(/\r\n?|\n/g, "\r"); if (r.ts && Object.keys(r.ts).length) textRuns.push({ st: text.length, ed: text.length + t.length, ts: r.ts }); text += t; }
   const paragraphs = []; for (let i = 0; i < text.length; i++) if (text[i] === "\r") paragraphs.push({ startIndex: i });
@@ -209,8 +209,8 @@ export function fromSheetData(book, wb, formulaAt = () => null) {
     const sh = book.sheets[sid], fz = sh.freeze || {}, view = { showGridLines: sh.showGridlines !== 0, zoomScale: Math.round((sh.zoomRatio || 1) * 100), rightToLeft: sh.rightToLeft === 1, ...(sh.custom?.mz?.nohead ? { showRowColHeaders: false } : {}) };
     if (fz.xSplit > 0 || fz.ySplit > 0) Object.assign(view, { state: "frozen", xSplit: fz.xSplit || 0, ySplit: fz.ySplit || 0 });
     const ws = wb.addWorksheet(sh.name, { views: [view], state: sh.hidden ? "hidden" : "visible", properties: { defaultRowHeight: (sh.defaultRowHeight || 22) * 3 / 4, ...(argb(sh.tabColor) ? { tabColor: { argb: argb(sh.tabColor) } } : {}) } });
-    ws.properties.defaultColWidth = (sh.defaultColumnWidth || 72) / mdw; const whole = (q) => { const o = {}; writeStyle(o, q, base); return o; };
-    for (const [c, d] of Object.entries(sh.columnData || {})) { if (!d) continue; const col = ws.getColumn(+c + 1); if (d.w != null) col.width = d.w / mdw; if (d.hd) col.hidden = true; const q = st(d.s); if (q && Object.keys(q).length) { if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; col.style = whole(q); } }
+    ws.properties.outlineLevelRow = ws.properties.outlineLevelCol = 8; ws.properties.defaultColWidth = (sh.defaultColumnWidth || 72) / mdw; const whole = (q) => { const o = {}; writeStyle(o, q, base); return o; };
+    for (const [c, d] of Object.entries(sh.columnData || {})) { if (!d) continue; const col = ws.getColumn(+c + 1); if (d.w != null) col.width = d.w / mdw; if (d.hd) col.hidden = true; if (d.custom?.ol) { col.outlineLevel = d.custom.ol; if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; } const q = st(d.s); if (q && Object.keys(q).length) { if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; col.style = whole(q); } }
     for (const [r, d] of Object.entries(sh.rowData || {})) { if (!d) continue; const row = ws.getRow(+r + 1); if (d.h != null && d.ia !== 1) row.height = d.h * 3 / 4; else if (d.ah > (sh.defaultRowHeight || 22)) row.height = d.ah * 3 / 4; if (d.hd) row.hidden = true; const q = st(d.s); if (q && Object.keys(q).length) row.style = whole(q); }
     for (const r of res.SHEET_FILTER_PLUGIN?.[sid]?.cachedFilteredOut || []) ws.getRow(+r + 1).hidden = true; for (const t of res.SHEET_TABLE_PLUGIN?.[sid]?.tableFilteredOutRows || []) ws.getRow(+t + 1).hidden = true;
     const inside = new Set(); for (const m of sh.mergeData || []) for (let r = m.startRow; r <= Math.min(m.endRow, m.startRow + 5000); r++) for (let c = m.startColumn; c <= Math.min(m.endColumn, m.startColumn + 500); c++) if (r !== m.startRow || c !== m.startColumn) inside.add(r + "," + c);
@@ -222,7 +222,7 @@ export function fromSheetData(book, wb, formulaAt = () => null) {
       if (f && f !== "=") { const x = { formula: prefix(f.replace(/^=/, "")), result: err ? { error: v } : v ?? undefined }; if (o.ft === 2 && o.ref) Object.assign(x, { shareType: "array", ref: o.ref }); cell.value = x; }
       else if (o.p?.body) {
         const link = o.p.body.customRanges?.find((x) => x.rangeType === 0 && x.properties?.url), t = plain(o);
-        if (link && link.properties.url[0] === "#") { cell.value = t; lost.add("문서 안 링크"); } else if (link) cell.value = { text: t, hyperlink: link.properties.url }; else if ((o.p.body.textRuns || []).some((x) => x.ts && Object.keys(x.ts).length)) cell.value = { richText: docRuns(o.p, { ...base, ...s }) }; else cell.value = t;
+        if (link && link.properties.url[0] === "#") cell.value = t; else if (link) cell.value = { text: t, hyperlink: link.properties.url }; else if ((o.p.body.textRuns || []).some((x) => x.ts && Object.keys(x.ts).length)) cell.value = { richText: docRuns(o.p, { ...base, ...s }) }; else cell.value = t;
       } else if (err) cell.value = { error: v }; else if (v !== undefined && v !== null && v !== "") cell.value = o.t === 4 ? String(v) : v;
     }
     for (const m of sh.mergeData || []) try { ws.mergeCellsWithoutStyle(m.startRow + 1, m.startColumn + 1, m.endRow + 1, m.endColumn + 1); } catch { /* 겹친 병합은 건너뜀 */ }
@@ -237,8 +237,7 @@ export function fromSheetData(book, wb, formulaAt = () => null) {
     }
     let pr = 1; for (const x of res.SHEET_CONDITIONAL_FORMATTING_PLUGIN?.[sid] || []) { const rule = writeCF(x, x.ranges?.[0]); if (rule) ws.addConditionalFormatting({ ref: x.ranges.map(refOf).join(" "), rules: [{ ...rule, priority: pr++, ...(x.stopIfTrue ? { stopIfTrue: true } : {}) }] }); else lost.add("일부 조건부 서식"); }
   }
-  if (Object.values(res.SHEET_TABLE_PLUGIN || {}).some((x) => x?.tables?.length)) lost.add("표 서식(내용은 남아요)"); if (Object.keys(res.SHEET_DEFINED_NAME_PLUGIN || {}).length) lost.add("이름 정의"); if (Object.values(res.SHEET_FILTER_PLUGIN || {}).some((x) => x?.filterColumns?.length)) lost.add("필터 조건(걸러진 행은 숨긴 채 저장돼요)");
-  return [...lost];
+   return [...lost];
 }
 function writeCF(x, at) {
   const r = x.rule, s = r.style || {}, style = {};
@@ -268,7 +267,7 @@ function writeCF(x, at) {
 // 저장하면 사라지는 것이 들어 있는지 (원본을 지키기 위한 안내용). names = 압축 안 파일 이름들
 export function unsupported(names) {
   const has = (re) => names.some((n) => re.test(n)), out = [];
-  if (has(/^xl\/pivotTables\//)) out.push("피벗 표"); if (has(/^xl\/tables\//)) out.push("표 서식(내용은 남아요)"); if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
+  if (has(/^xl\/pivotTables\//)) out.push("피벗 표"); if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(ctrlProps|activeX)\//)) out.push("양식 단추 · 확인란"); if (has(/^xl\/threadedComments\//)) out.push("댓글 대화(메모 글만 남아요)"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
   return out;
 }
 

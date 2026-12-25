@@ -26,7 +26,7 @@ export async function sortDialog() {
 /* ───────── 필터 ───────── */
 export const filterOn = () => { const t = tableAt(); return t ? tableJson(t)?.options?.showAutoFilter !== false : !!filterRange(); };
 export async function filter() {
-  const t = tableAt(); if (t) return run("sheet.command.set-table-config", { unitId: book().getId(), tableId: t.id, showAutoFilter: tableJson(t)?.options?.showAutoFilter === false }); if (filterRange()) return S("remove-sheet-filter"); const g = target(); if (one(g) && !has(raw(g.startRow, g.startColumn))) throw new Oops("필터를 걸 데이터가 있는 칸을 골라 주세요."); return S("set-filter-range", { range: g });
+  const t = tableAt(); if (t) return run("sheet.command.set-table-config", { unitId: book().getId(), tableId: t.id, filterButtons: { showAutoFilter: tableJson(t)?.options?.showAutoFilter === false } }); if (filterRange()) return S("remove-sheet-filter"); const g = target(); if (one(g) && !has(raw(g.startRow, g.startColumn))) throw new Oops("필터를 걸 데이터가 있는 칸을 골라 주세요."); return S("set-filter-range", { range: g });
 }
 const tableFilters = (t) => (tableJson(t)?.filters?.tableColumnFilterList || []).map((f, i) => [f, i]).filter(([f]) => f);
 export const filtered = () => { const t = tableAt(); return !!ext().adv || (t ? tableFilters(t).length > 0 : !!sheet().getFilter?.()?.getFilteredOutRows?.()?.length); };
