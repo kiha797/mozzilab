@@ -341,3 +341,8 @@ img { max-width: 100%; }
                      60% { transform: scale(1.07, .93) skewX(-3deg); } 80% { transform: scale(.98, 1.03) skewX(1deg); } 100% { transform: scale(1); } }
 @keyframes m-peek { 0%, 100% { transform: rotate(0); } 25%, 40% { transform: translateX(-3px) rotate(-8deg); } 65%, 80% { transform: translateX(3px) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { .mochi * { animation: none !important; } .m-fall { display: none; } }
+
+/* 구글 광고 자리 (홈 · 제품 소개). 채울 광고가 없으면 자리째 사라진다 */
+.gad { padding: 28px 0 36px; text-align: center; }
+.gad small { display: block; color: var(--ink-3); font-size: 11px; margin-bottom: 6px; }
+.gad:has(ins[data-ad-status="unfilled"]) { display: none; }

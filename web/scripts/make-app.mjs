@@ -67,7 +67,18 @@ ${card("remote", "remote", "MozziRemote", "휴대폰 · 브라우저로 내 PC �
 ${card("", "capture", "MozziCapture", "화면 캡처 · 스크롤 캡처 · 편집", "PC에 무료 설치", "/products/capture")}</div>
 <p class="lead" style="margin:18px 0 0">큰 파일을 자주 다룬다면 <a href="/#products" style="color:var(--brand-dark);font-weight:700">PC에 설치하는 무료 프로그램</a>도 있어요.</p>`;
 
+// 옆 광고 크기 (구글 안내대로 화면 파일 안에 둔다). page: 첫 화면 · PDF · Zip 옆, app: 편집기 옆. 폭 기준은 app.css 의 .stage 와 같아야 한다
+const AD_CSS = `.ad-page,.ad-app{display:inline-block;width:300px;height:250px}
+@media(min-width:760px){.ad-page,.ad-app{width:728px;height:90px}}
+@media(min-width:1180px){.ad-page{width:300px;height:250px}}
+@media(min-width:1180px) and (min-height:720px){.ad-page{width:300px;height:600px}}
+@media(min-width:1440px){.ad-app{width:160px;height:600px}}
+@media(min-width:1640px){.ad-app{width:300px;height:600px}}`;
+// 사용법 글을 둘로 나눠 두 번째 소제목 앞에 광고 자리를 둔다
+const split = (g) => { const a = g.indexOf("<h3>"), b = g.indexOf("<h3>", a + 1); return [g.slice(0, b), g.slice(b)]; };
+
 for (const [k, p] of Object.entries(PAGES)) {
+  const [g1, g2] = split(p.guide);
   const html = `<!doctype html>
 <html lang="ko">
 <head>
@@ -79,14 +90,15 @@ for (const [k, p] of Object.entries(PAGES)) {
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css">
+<style>${AD_CSS}</style>
 </head>
 <body>
 <header class="bar"><a class="brand" href="/app/" data-app="home"><img src="/img/mochi.svg" alt="모찌LAB."><span>모찌LAB.</span></a>
 <nav class="tabs" aria-label="프로그램">${TABS.map(([t, n, i]) => `<a href="/app/${t}/" data-app="${t}"${t === k ? ' aria-current="page"' : ""}><img src="/img/apps/${i}.svg" alt=""><span><i>Mozzi</i>${n}</span></a>`).join("")}</nav>
 <a class="acc" id="acc" href="/login">로그인</a></header>
 <div class="stage"><main class="work" id="work"><section id="pane-home"${k ? " hidden" : ""}>${HUB}</section><noscript>이 화면을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</noscript></main>
-<aside class="rail" aria-label="광고"><div class="ad" id="ad"></div></aside></div>
-<section class="guide"><div id="guide">${p.guide}</div></section>
+<aside class="rail" aria-label="광고"><div class="ad" id="ad-page"></div><div class="ad" id="ad-app"></div></aside></div>
+<section class="guide"><div id="guide">${g1}</div><div class="ad" id="ad-text"></div><div id="guide2">${g2}</div></section>
 <footer class="foot"><a href="/">모찌LAB. 홈</a><a href="/#products">PC 프로그램</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="/app/vendor/">오픈소스 라이선스</a></footer>
 <script type="module" src="/app/js/shell.js"></script>
 </body>

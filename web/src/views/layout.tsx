@@ -29,6 +29,18 @@ export interface PageCtx {
 // 로그인 · 마이페이지 · PC 연결 · 관리자 화면에도 넣지 않고, 읽을 내용이 있는 화면(홈 · 제품 소개)에서만 ads 를 켠다.
 const ADSENSE = "ca-pub-2520258098503069";
 
+// 광고 단위: 홈 = MOZZI_홈페이지, 제품 소개 = MOZZI_제품소개. 다운로드 단추 가까이에 두지 않는다(실수로 누르는 광고 금지 규정)
+export const AD_SLOTS = { home: "2313990805", product: "2936807330" };
+export const GoogleAd = ({ c, slot }: { c: PageCtx; slot: string }) => c.googleAds ? (
+  <aside class="gad" aria-label="광고">
+    <div class="container">
+      <small>광고</small>
+      <ins class="adsbygoogle" style="display:block" data-ad-client={ADSENSE} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script dangerouslySetInnerHTML={{ __html: "if(/^(127\\.|localhost)/.test(location.hostname))document.currentScript.previousElementSibling.dataset.adtest='on';(adsbygoogle=window.adsbygoogle||[]).push({})" }}></script>
+    </div>
+  </aside>
+) : null;
+
 export const Csrf = ({ c }: { c: PageCtx }) => <input type="hidden" name="_csrf" value={c.csrf} />;
 
 const Flashes = ({ items, wrap = true }: { items: Flash[]; wrap?: boolean }) => {

@@ -9,6 +9,12 @@
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css">
+<style>.ad-page,.ad-app{display:inline-block;width:300px;height:250px}
+@media(min-width:760px){.ad-page,.ad-app{width:728px;height:90px}}
+@media(min-width:1180px){.ad-page{width:300px;height:250px}}
+@media(min-width:1180px) and (min-height:720px){.ad-page{width:300px;height:600px}}
+@media(min-width:1440px){.ad-app{width:160px;height:600px}}
+@media(min-width:1640px){.ad-app{width:300px;height:600px}}</style>
 </head>
 <body>
 <header class="bar"><a class="brand" href="/app/" data-app="home"><img src="/img/mochi.svg" alt="모찌LAB."><span>모찌LAB.</span></a>
@@ -26,11 +32,11 @@
 <a href="/app/remote/" data-app="remote"><img src="/img/apps/remote.svg" alt=""><b>MozziRemote</b><p>휴대폰 · 브라우저로 내 PC 접속</p><em>웹에서 접속</em></a>
 <a href="/products/capture"><img src="/img/apps/capture.svg" alt=""><b>MozziCapture</b><p>화면 캡처 · 스크롤 캡처 · 편집</p><em class="pc">PC에 무료 설치</em></a></div>
 <p class="lead" style="margin:18px 0 0">큰 파일을 자주 다룬다면 <a href="/#products" style="color:var(--brand-dark);font-weight:700">PC에 설치하는 무료 프로그램</a>도 있어요.</p></section><noscript>이 화면을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</noscript></main>
-<aside class="rail" aria-label="광고"><div class="ad" id="ad"></div></aside></div>
+<aside class="rail" aria-label="광고"><div class="ad" id="ad-page"></div><div class="ad" id="ad-app"></div></aside></div>
 <section class="guide"><div id="guide"><h2>MozziCell 웹 사용법</h2>
 <ol><li>[새 문서]에서 빈 표나 서식을 고르거나, [열기]로 가지고 있는 표 파일을 엽니다.</li><li>칸을 눌러 숫자와 글자를 적습니다. 수식은 <b>=</b> 로 시작합니다.</li><li>[저장]을 누르면 표 파일로 내 기기에 저장됩니다.</li></ol>
 <h3>자주 쓰는 수식</h3><ul><li><b>=SUM(B2:B10)</b> — B2부터 B10까지 더하기</li><li><b>=AVERAGE(B2:B10)</b> — 평균 구하기</li><li><b>=IF(C2>=60,"합격","불합격")</b> — 조건에 따라 다른 글자 보여 주기</li><li><b>=SUMIF(A2:A50,"식비",B2:B50)</b> — 「식비」인 줄만 골라 더하기</li></ul>
-<h3>다른 프로그램에서 만든 표도 열리나요?</h3><p>널리 쓰이는 표 파일은 대부분 열립니다. 여기서 보이지 않는 내용이 있으면 위쪽에 무엇이 빠지는지 알려 드리니, 중요한 파일은 새 이름으로 저장하고 원본은 그대로 두세요.</p><h3>파일은 어디로 가나요?</h3><p>어디로도 보내지 않습니다. 모든 작업이 지금 쓰는 브라우저 안에서 이루어지고, 창을 닫으면 남지 않습니다. 결과는 [저장]한 파일로만 남으니 창을 닫기 전에 꼭 받아 두세요.</p></div></section>
+</div><div class="ad" id="ad-text"></div><div id="guide2"><h3>다른 프로그램에서 만든 표도 열리나요?</h3><p>널리 쓰이는 표 파일은 대부분 열립니다. 여기서 보이지 않는 내용이 있으면 위쪽에 무엇이 빠지는지 알려 드리니, 중요한 파일은 새 이름으로 저장하고 원본은 그대로 두세요.</p><h3>파일은 어디로 가나요?</h3><p>어디로도 보내지 않습니다. 모든 작업이 지금 쓰는 브라우저 안에서 이루어지고, 창을 닫으면 남지 않습니다. 결과는 [저장]한 파일로만 남으니 창을 닫기 전에 꼭 받아 두세요.</p></div></section>
 <footer class="foot"><a href="/">모찌LAB. 홈</a><a href="/#products">PC 프로그램</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="/app/vendor/">오픈소스 라이선스</a></footer>
 <script type="module" src="/app/js/shell.js"></script>
 </body>

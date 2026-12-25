@@ -2,7 +2,7 @@
 import { raw } from "hono/html";
 import { displayName } from "../auth";
 import { APP_NAMES, fmt, isFree, PAY_STATUS, SUB_METHOD, SUB_STATUS, urlSlug, won, type Device, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
-import { Badge, BRAND, Csrf, Layout, PAY_BADGE, type PageCtx } from "./layout";
+import { AD_SLOTS, Badge, BRAND, Csrf, GoogleAd, Layout, PAY_BADGE, type PageCtx } from "./layout";
 import { PRODUCT_INFO } from "./product_info";
 
 const ProductIcon = ({ p, size = 64 }: { p: Product; size?: number }) => (
@@ -75,6 +75,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         </div>
       </div>
     </section>
+    <GoogleAd c={c} slot={AD_SLOTS.home} />
     <section class="section" style="background:var(--cream)">
       <div class="container">
         <h2>MozziCapture, 이런 게 좋아요</h2>
@@ -172,6 +173,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
               </div>
             </div>
           </section>
+          <GoogleAd c={c} slot={AD_SLOTS.product} />
           <section class="section">
             <div class="container">
               <h2>이렇게 써요</h2>

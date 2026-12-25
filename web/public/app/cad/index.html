@@ -9,6 +9,12 @@
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css">
+<style>.ad-page,.ad-app{display:inline-block;width:300px;height:250px}
+@media(min-width:760px){.ad-page,.ad-app{width:728px;height:90px}}
+@media(min-width:1180px){.ad-page{width:300px;height:250px}}
+@media(min-width:1180px) and (min-height:720px){.ad-page{width:300px;height:600px}}
+@media(min-width:1440px){.ad-app{width:160px;height:600px}}
+@media(min-width:1640px){.ad-app{width:300px;height:600px}}</style>
 </head>
 <body>
 <header class="bar"><a class="brand" href="/app/" data-app="home"><img src="/img/mochi.svg" alt="모찌LAB."><span>모찌LAB.</span></a>
@@ -26,11 +32,11 @@
 <a href="/app/remote/" data-app="remote"><img src="/img/apps/remote.svg" alt=""><b>MozziRemote</b><p>휴대폰 · 브라우저로 내 PC 접속</p><em>웹에서 접속</em></a>
 <a href="/products/capture"><img src="/img/apps/capture.svg" alt=""><b>MozziCapture</b><p>화면 캡처 · 스크롤 캡처 · 편집</p><em class="pc">PC에 무료 설치</em></a></div>
 <p class="lead" style="margin:18px 0 0">큰 파일을 자주 다룬다면 <a href="/#products" style="color:var(--brand-dark);font-weight:700">PC에 설치하는 무료 프로그램</a>도 있어요.</p></section><noscript>이 화면을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</noscript></main>
-<aside class="rail" aria-label="광고"><div class="ad" id="ad"></div></aside></div>
+<aside class="rail" aria-label="광고"><div class="ad" id="ad-page"></div><div class="ad" id="ad-app"></div></aside></div>
 <section class="guide"><div id="guide"><h2>MozziCAD 웹 사용법</h2>
 <ol><li>[새 도면]에서 빈 도면을 고릅니다. 처음이라면 예제 도면을 열어 보면 이해가 빠릅니다.</li><li>[선]을 누르고 시작할 곳을 누른 다음, 마우스로 방향을 잡고 <b>3000</b> 처럼 길이를 적고 Enter를 누릅니다. 단위는 밀리미터입니다.</li><li>[치수]로 길이를 적어 넣고, [인쇄 · PDF]에서 종이와 축척(1:50 등)을 고릅니다.</li></ol>
 <h3>자주 쓰는 명령</h3><p>아래 칸에 글자를 적고 Enter를 눌러도 됩니다. 한글 자판 상태여도 알아듣습니다.</p><ul><li><b>L</b> 선 · <b>C</b> 원 · <b>REC</b> 사각형 · <b>PL</b> 이어진 선</li><li><b>M</b> 이동 · <b>CO</b> 복사 · <b>RO</b> 회전 · <b>O</b> 간격 띄우기</li><li><b>TR</b> 자르기 · <b>EX</b> 연장 · <b>F</b> 모깎기 · <b>H</b> 해칭</li></ul>
-<h3>다른 프로그램의 도면도 열리나요?</h3><p>도면 교환용 파일은 열고 저장할 수 있습니다. 특정 프로그램 전용 도면 파일은 바로 열지 못하니, 그 프로그램에서 도면 교환용 파일로 저장한 뒤 열어 주세요. 제출하거나 제작에 쓸 도면은 받는 쪽 프로그램에서 치수를 한 번 더 확인해 주세요.</p><h3>파일은 어디로 가나요?</h3><p>어디로도 보내지 않습니다. 모든 작업이 지금 쓰는 브라우저 안에서 이루어지고, 창을 닫으면 남지 않습니다. 결과는 [저장]한 파일로만 남으니 창을 닫기 전에 꼭 받아 두세요.</p></div></section>
+</div><div class="ad" id="ad-text"></div><div id="guide2"><h3>다른 프로그램의 도면도 열리나요?</h3><p>도면 교환용 파일은 열고 저장할 수 있습니다. 특정 프로그램 전용 도면 파일은 바로 열지 못하니, 그 프로그램에서 도면 교환용 파일로 저장한 뒤 열어 주세요. 제출하거나 제작에 쓸 도면은 받는 쪽 프로그램에서 치수를 한 번 더 확인해 주세요.</p><h3>파일은 어디로 가나요?</h3><p>어디로도 보내지 않습니다. 모든 작업이 지금 쓰는 브라우저 안에서 이루어지고, 창을 닫으면 남지 않습니다. 결과는 [저장]한 파일로만 남으니 창을 닫기 전에 꼭 받아 두세요.</p></div></section>
 <footer class="foot"><a href="/">모찌LAB. 홈</a><a href="/#products">PC 프로그램</a><a href="/terms">이용약관</a><a href="/privacy">개인정보처리방침</a><a href="/app/vendor/">오픈소스 라이선스</a></footer>
 <script type="module" src="/app/js/shell.js"></script>
 </body>
