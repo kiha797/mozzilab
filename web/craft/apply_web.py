@@ -4,7 +4,7 @@
   python web/craft/apply_web.py pack   photo|vector <만든 폴더> <글꼴 폴더> <결과.zip>  글꼴 · 라이선스를 넣고 ZIP 으로 묶기
 
 이름 · 아이콘 · 링크는 PC 프로그램과 같은 artcraft_kit/apply.py 를 그대로 쓰고, 웹에만 필요한 것을 더한다:
-로그인 · 광고 · 업데이트 코드 빼기, 한글 글꼴, 브라우저 언어, 한국어 여는 화면."""
+로그인 · 광고 · 업데이트 코드 빼기, 한글 글꼴, 이용자 PC 글꼴(mozzi_fonts.rs), 브라우저 언어, 한국어 여는 화면."""
 import gzip
 import os
 import re
@@ -36,6 +36,237 @@ def page(root, rel, up, name):
         s = s.replace(a, b)
     s = re.sub(r'(<p id="photocraft_stalled">).*?</p>', r'\1평소보다 오래 걸리고 있어요. 열리지 않으면 <a href="">새로고침</a>해 주세요.</p>', s, flags=re.S)
     write(p, s.replace(up, name))
+
+
+def pc_fonts(root, which):
+    """이용자 PC 에 설치된 글꼴을 글꼴 메뉴에 넣고, 쓰일 때 읽는다 (홈페이지 app/js/fonts.js 의 bridge 와 짝)"""
+    app = f"apps/{which}craft-web/src"
+    write(os.path.join(root, app, "mozzi_fonts.rs"), read(os.path.join(HERE, "mozzi_fonts.rs")))
+    edit(root, f"{app}/main.rs", '#[cfg(target_arch = "wasm32")]\nmod web;\n', '#[cfg(target_arch = "wasm32")]\nmod mozzi_fonts;\n\n#[cfg(target_arch = "wasm32")]\nmod web;\n')
+    {"photo": pc_fonts_photo, "vector": pc_fonts_vector}[which](root, app)
+
+
+def pc_fonts_photo(root, app):
+    web = f"{app}/web.rs"
+    edit(root, web, "                    load_font_manifest(served.clone(), cc.egui_ctx.clone());\n",
+         "                    load_font_manifest(served.clone(), cc.egui_ctx.clone());\n"
+         "                    listen_pc_fonts(served.clone(), cc.egui_ctx.clone());\n")
+    edit(root, web, "/// Reads the served font manifest, if the host has one,", '''/// 이용자 PC 글꼴: 목록을 받아 글꼴 메뉴에 넣는다. 파일은 고르거나 문서에 쓰일 때 읽는다.
+const PC_FONT: &str = "local";
+
+fn listen_pc_fonts(served: Served, ctx: egui::Context) {
+    crate::mozzi_fonts::listen(move |fonts| {
+        photocraft_ui_egui::mozzi::set_font_labels(fonts.iter().map(|f| (f.family.clone(), f.label.clone())).collect());
+        {
+            let mut s = served.lock().unwrap_or_else(|e| e.into_inner());
+            for f in &fonts {
+                s.files.entry(f.family.clone()).or_insert_with(|| vec![(PC_FONT.to_owned(), None)]);
+            }
+        }
+        served_fonts::add_families(fonts.into_iter().map(|f| f.family));
+        ctx.request_repaint();
+    });
+}
+
+/// Reads the served font manifest, if the host has one,''')
+    edit(root, web, ".unwrap_or_else(|e| e.into_inner()).files = files;", ".unwrap_or_else(|e| e.into_inner()).files.extend(files);")
+    edit(root, web, "                match fetch_bytes(&file, integrity.as_deref()).await {\n                    Ok(bytes) => {\n                        served.lock()",
+         "                if file == PC_FONT {\n"
+         "                    let files = crate::mozzi_fonts::bytes(&family).await;\n"
+         "                    served.lock().unwrap_or_else(|e| e.into_inner()).arrived.extend(files.into_iter().map(|(_, bytes)| (family.clone(), bytes)));\n"
+         "                    ctx.request_repaint();\n"
+         "                    return;\n"
+         "                }\n"
+         "                match fetch_bytes(&file, integrity.as_deref()).await {\n                    Ok(bytes) => {\n                        served.lock()")
+    # 파일 속 이름과 브라우저가 부르는 이름이 달라도, 메뉴에 보인 이름으로 찾을 수 있게 등록한다
+    edit(root, f"{UI}/src/served_fonts.rs", "eng.fonts.register_font_data(bytes);", "eng.fonts.register_named(bytes, &family);")
+    edit(root, "crates/text/src/fonts.rs", "    /// Registers embedded font data without copying it.\n", '''    /// [`Self::register_font_data`], and under `family` too when the font's own names don't have it.
+    pub fn register_named(&mut self, bytes: Vec<u8>, family: &str) -> Vec<String> {
+        let blob = Blob::new(Arc::new(bytes));
+        let mut names = self.register_blob(blob.clone(), None);
+        if !names.iter().any(|n| n == family) {
+            names.extend(self.register_blob(blob, Some(family)));
+        }
+        names
+    }
+
+    /// Registers embedded font data without copying it.
+''')
+    # 글꼴 메뉴는 한글 이름으로
+    edit(root, "crates/engine/src/prefs.rs", "            show_font_names_in_english: true,\n", "            show_font_names_in_english: false,\n")
+    tool = f"{UI}/src/type_tool.rs"
+    edit(root, tool, "    type Cached = Option<(u64, Arc<HashMap<String, String>>)>;\n", "    type Cached = Option<((u64, u64), Arc<HashMap<String, String>>)>;\n")
+    edit(root, tool, "    let key = photocraft_text::fonts::shared_generation();\n    let mut cached = LOCALIZED",
+         "    let key = (photocraft_text::fonts::shared_generation(), photocraft_text::served::generation());\n    let mut cached = LOCALIZED")
+    edit(root, tool, "    let v = Arc::new(photocraft_text::shared().lock().map(|mut e| e.fonts.localized_family_names()).unwrap_or_default());\n",
+         "    let mut v = photocraft_text::shared().lock().map(|mut e| e.fonts.localized_family_names()).unwrap_or_default();\n"
+         "    v.extend(crate::mozzi::font_labels());\n"
+         "    let v = Arc::new(v);\n")
+
+
+def pc_fonts_vector(root, app):
+    edit(root, f"{app}/web.rs", "                crate::fonts::spawn_background_fonts(ctx.clone());\n",
+         "                crate::fonts::spawn_background_fonts(ctx.clone());\n                crate::fonts::listen_pc_fonts(ctx.clone());\n")
+    f = os.path.join(root, app, "fonts.rs")
+    write(f, read(f) + '''
+thread_local! {
+    static PC_CTX: std::cell::RefCell<Option<egui::Context>> = const { std::cell::RefCell::new(None) };
+    static PC_ASKED: std::cell::RefCell<std::collections::HashSet<String>> = std::cell::RefCell::new(std::collections::HashSet::new());
+}
+
+fn pc_repaint() {
+    PC_CTX.with(|c| {
+        if let Some(ctx) = c.borrow().as_ref() {
+            ctx.request_repaint();
+        }
+    });
+}
+
+/// 이용자 PC 글꼴: 목록을 받아 글꼴 메뉴에 넣는다. 파일은 쓰일 때 [`want_pc_font`] 가 읽는다.
+pub fn listen_pc_fonts(ctx: egui::Context) {
+    PC_CTX.with(|c| *c.borrow_mut() = Some(ctx));
+    crate::mozzi_fonts::listen(|fonts| {
+        FontDb::global().set_installed(fonts.into_iter().map(|f| (f.family, f.label, f.styles)).collect(), want_pc_font);
+        pc_repaint();
+    });
+}
+
+fn want_pc_font(family: &str) {
+    if !PC_ASKED.with(|a| a.borrow_mut().insert(family.to_owned())) {
+        return;
+    }
+    let family = family.to_owned();
+    wasm_bindgen_futures::spawn_local(async move {
+        let files = crate::mozzi_fonts::bytes(&family).await;
+        if FontDb::global().add_installed(&family, files) > 0 {
+            pc_repaint();
+        }
+    });
+}
+''')
+    db = "crates/text/src/fontdb.rs"
+    edit(root, db, "    pub(crate) fn is_loaded(&self, family: &str) -> bool {", "    pub fn is_loaded(&self, family: &str) -> bool {")
+    # 아직 읽지 않은 글꼴이 필요하면 읽어 달라고 한다 (읽을 때까지는 기본 글꼴로 보인다)
+    edit(root, db, "        found\n            .or_else(|| self.find(FALLBACK_FAMILY, style))\n",
+         "        #[cfg(target_arch = \"wasm32\")]\n        if found.is_none() {\n            self.want_installed(family);\n        }\n"
+         "        found\n            .or_else(|| self.find(FALLBACK_FAMILY, style))\n")
+    s = read(os.path.join(root, db))
+    write(os.path.join(root, db), s + '''
+/// 이용자 PC 글꼴 (웹): 목록만 먼저 받아 두고, 글꼴이 쓰일 때 이 함수로 읽어 달라고 한다.
+#[cfg(target_arch = "wasm32")]
+static WANT_INSTALLED: std::sync::OnceLock<fn(&str)> = std::sync::OnceLock::new();
+
+#[cfg(target_arch = "wasm32")]
+impl FontDb {
+    /// 설치된 글꼴 목록: (영문 이름, 보일 이름, [(모양, 고유 이름, 윈도우 프로그램이 쓰는 이름)])
+    #[allow(clippy::type_complexity)]
+    pub fn set_installed(&self, fonts: Vec<(String, String, Vec<(String, String, String)>)>, want: fn(&str)) {
+        let _ = WANT_INSTALLED.set(want);
+        let mut catalog = Catalog::new();
+        let mut postscript = PostScriptNames::new();
+        let mut aliases: HashMap<String, Vec<Alias>> = HashMap::new();
+        for (name, label, styles) in fonts {
+            if self.is_loaded(&name) {
+                continue;
+            }
+            if norm(&label) != norm(&name) {
+                aliases.entry(norm(&label)).or_default().push(Alias { family: name.clone(), style: None, paired: None });
+            }
+            let mut faces = Vec::new();
+            for (style, ps, own) in styles {
+                for other in [&ps, &own] {
+                    if !other.is_empty() && norm(other) != norm(&name) && norm(other) != norm(&label) {
+                        aliases.entry(norm(other)).or_default().push(Alias { family: name.clone(), style: Some(style.clone()), paired: None });
+                    }
+                }
+                if !ps.is_empty() {
+                    postscript.insert(norm(&ps), (name.clone(), style.clone()));
+                }
+                faces.push(CatalogFace { weight: style_weight(&style), italic: style_italic(&style), style, path: PathBuf::new() });
+            }
+            let native = (label != name).then_some(label);
+            catalog.insert(name.to_ascii_lowercase(), CatalogFamily { name, native, faces, traits: None });
+        }
+        *self.catalog.write().unwrap_or_else(|e| e.into_inner()) = catalog;
+        *self.postscript.write().unwrap_or_else(|e| e.into_inner()) = postscript;
+        *self.aliases.write().unwrap_or_else(|e| e.into_inner()) = aliases;
+        self.changed();
+    }
+
+    fn want_installed(&self, family: &str) {
+        let listed = self.read_catalog().get(&family.to_ascii_lowercase()).map(|c| c.name.clone());
+        if let (Some(name), Some(want)) = (listed, WANT_INSTALLED.get()) {
+            want(&name);
+        }
+    }
+
+    /// 읽어 온 `family` 의 파일들 (모양, 내용) 을 넣는다. 파일 속 이름이 목록의 이름과 다르면 목록의 이름으로 부른다.
+    pub fn add_installed(&self, family: &str, files: Vec<(String, Vec<u8>)>) -> usize {
+        let key = family.to_ascii_lowercase();
+        let native = self.read_catalog().get(&key).and_then(|c| c.native.clone());
+        let mut made: Vec<Arc<FontFace>> = Vec::new();
+        for (style, bytes) in files {
+            let data = Arc::new(bytes);
+            let mut specs = enumerate_faces(&data);
+            if !specs.iter().any(|(_, s)| s.family.eq_ignore_ascii_case(family)) {
+                let one = specs.len() == 1;
+                for (_, s) in &mut specs {
+                    s.family = family.to_owned();
+                    s.native_family.clone_from(&native);
+                    if one && !style.is_empty() {
+                        s.style.clone_from(&style);
+                    }
+                }
+            }
+            made.extend(specs.into_iter().filter_map(|(i, s)| make_face(FontBytes::Owned(data.clone()), i, s, None)).map(Arc::new));
+        }
+        let mut faces = self.faces.write().unwrap_or_else(|e| e.into_inner());
+        let before = faces.len();
+        for f in made {
+            if !faces.iter().any(|g| g.family.eq_ignore_ascii_case(&f.family) && g.style.eq_ignore_ascii_case(&f.style) && g.version == f.version) {
+                faces.push(f);
+            }
+        }
+        let added = faces.len() - before;
+        drop(faces);
+        if self.is_loaded(family) {
+            self.catalog.write().unwrap_or_else(|e| e.into_inner()).remove(&key);
+        }
+        self.changed();
+        added
+    }
+}
+''')
+    menu = f"{UI}/src/font_menu.rs"
+    # 글꼴 메뉴를 열거나 훑고 지나갈 때 설치된 글꼴을 모두 읽지 않게: 견본은 읽은 글꼴만, 미리 보기는 잠깐 머문 줄만
+    edit(root, menu, "        #[cfg(target_arch = \"wasm32\")]\n        {\n            if !s.take_budget(ctx) {\n",
+         "        #[cfg(target_arch = \"wasm32\")]\n        {\n            if !vectorcraft_text::FontDb::global().is_loaded(&key.0) || !s.take_budget(ctx) {\n")
+    edit(root, menu, "        Some(pick) if st.previewed.as_ref() != Some(&pick) => {\n", "        Some(pick) if st.previewed.as_ref() != Some(&pick) && rested(ui.ctx(), &pick.0) => {\n")
+    edit(root, menu, "// ---------- samples ----------\n", '''/// 읽은 글꼴이거나, 포인터가 이 글꼴에 잠깐 머물렀나
+fn rested(ctx: &egui::Context, family: &str) -> bool {
+    const REST: f64 = 0.25;
+    if vectorcraft_text::FontDb::global().is_loaded(family) {
+        return true;
+    }
+    let id = egui::Id::new("mozzi-font-rest");
+    let now = ctx.input(|i| i.time);
+    let since = ctx.data_mut(|d| match d.get_temp::<(String, f64)>(id) {
+        Some((f, t)) if f == family => t,
+        _ => {
+            d.insert_temp(id, (family.to_owned(), now));
+            now
+        }
+    });
+    if now - since >= REST {
+        return true;
+    }
+    ctx.request_repaint_after(std::time::Duration::from_secs_f64(REST - (now - since)));
+    false
+}
+
+// ---------- samples ----------
+''')
+    edit(root, "crates/engine/src/lib.rs", "            font_names_in_english: true,\n", "            font_names_in_english: false,\n")
 
 
 def apply(which, root, version):
@@ -83,6 +314,7 @@ def apply(which, root, version):
               "    }\n"
               "    vectorcraft_ui_egui::mozzi::set_korean(regular, bold);\n}\n")
         page(root, "apps/vectorcraft-web/index.html", "VectorCraft", "MozziVector")
+    pc_fonts(root, which)
 
 
 def family_name(path):
@@ -138,6 +370,19 @@ def split_wasm(files, tmp):
     files["index.html"] = p
 
 
+# 홈페이지의 글꼴 부품과 이어 준다 (목록을 넘기고, 고른 글꼴만 읽어 준다)
+BRIDGE = '<script type="module">import { bridge } from "/app/js/fonts.js"; bridge();</script>\n'
+
+
+def add_bridge(files, tmp):
+    html = read(files["index.html"])
+    if html.count("</body>") != 1:
+        raise kit.ApplyError("index.html 에 </body> 가 없어요")
+    p = os.path.join(tmp, "bridge.html")
+    write(p, html.replace("</body>", BRIDGE + "</body>"))
+    files["index.html"] = p
+
+
 def pack(which, site, fonts, out):
     """site: 만든 웹 폴더, fonts: 받은 글꼴 폴더(*.ttf, *-OFL.txt, licenses/)"""
     root = os.path.abspath(site)
@@ -148,7 +393,9 @@ def pack(which, site, fonts, out):
             if rel in ("_headers", ".htaccess", "HOSTING.md", "README.md") or rel.startswith("LICENSE"):
                 continue
             files[rel] = os.path.join(d, n)
-    split_wasm(files, tempfile.mkdtemp())
+    tmp = tempfile.mkdtemp()
+    split_wasm(files, tmp)
+    add_bridge(files, tmp)
     lines = []
     for n in sorted(os.listdir(fonts), key=lambda n: (not n.startswith("Pretendard"), n)):
         p = os.path.join(fonts, n)

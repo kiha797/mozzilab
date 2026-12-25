@@ -59,8 +59,9 @@ function labelOf(family, t) {
 const pen = document.createElement("canvas").getContext("2d"), q = (n) => `"${n.replace(/["\\]/g, "")}"`, wide = (n, d) => { pen.font = `72px ${q(n)}, ${d}`; return pen.measureText("Agw15 가나다라").width; };
 const same = (a, b) => ["monospace", "serif"].every((d) => Math.abs(wide(a, d) - wide(b, d)) < 0.01);
 const src = (x) => `local(${q(x[2])}), local(${q(x[1])})`, look = (x) => ({ weight: x[3] & 1 ? "700" : "400", style: x[3] & 2 ? "italic" : "normal" });
-const linked = new Set();
-function links() { for (const f of list()) if (f.link && !linked.has(f.name)) { linked.add(f.name); for (const x of f.faces) document.fonts.add(new FontFace(f.name, src(x), look(x))); } }
+const linked = new Map();
+function links() { for (const f of list()) if (f.link && !linked.has(f.name)) { const l = f.faces.map((x) => new FontFace(f.name, src(x), look(x))); linked.set(f.name, l); for (const x of l) document.fonts.add(x); } }
+function unlink() { for (const l of linked.values()) for (const x of l) document.fonts.delete(x); linked.clear(); }      // 다시 잴 때: 이어 준 이름을 브라우저가 원래 아는 것으로 착각하지 않게
 
 /** 내 PC 글꼴 목록 읽기 (처음에는 단추를 눌렀을 때만 부를 수 있다). 글꼴 종류 수를 돌려준다 */
 export async function load() {
@@ -68,6 +69,7 @@ export async function load() {
   const jobs = all.map((f, i) => [f, i]), tabs = [];
   await Promise.all(Array.from({ length: 12 }, async () => { for (let j; (j = jobs.shift()); ) try { tabs[j[1]] = await namesOf(await j[0].blob(), j[0].postscriptName); } catch { /* 이름표를 못 읽으면 브라우저가 아는 이름 그대로 */ } }));
   all.forEach((f, i) => { const t = tabs[i] || {}, n = t[1]?.ko || t[1]?.en || f.family, st = (t[2]?.en || f.style).toLowerCase(), g = (/bold/.test(st) ? 1 : 0) + (/italic|oblique/.test(st) ? 2 : 0), r = rows.get(f.family) || rows.set(f.family, new Map()).get(f.family); if (!r.has(n)) r.set(n, []); r.get(n).push({ f, t, g }); });
+  unlink(); await 0;
   for (const [family, groups] of rows) {
     const l = [...groups], plain = (x) => x[1].some((y) => /^(regular|normal|roman|book)$/i.test(y.f.style)), main = l.find(plain) || l[0];     // main: 브라우저가 이 이름으로 바로 그려 주는 묶음
     for (const g of l) {
@@ -86,12 +88,12 @@ export async function load() {
 export async function refresh() { const c = saved(); if (c && Date.now() - c.t > 864e5 && (await permission()) === "granted") try { await load(); } catch { /* 다음에 다시 */ } }
 export function forget() { localStorage.removeItem(KEY); localStorage.removeItem(DOCS); tell(); }
 
-/** 글꼴 파일 내용 (포토 · 벡터 · 그림으로 저장할 때). 같은 파일은 한 번만 준다 */
-export async function bytes(name) {
-  const f = find(name); if (!f) return [];
+/** 한 묶음(family)의 글꼴 파일 내용 (포토 · 벡터). 같은 파일은 한 번만 준다 */
+export async function bytes(family) {
+  const all = list(), own = all.filter((f) => f.family === family), l = own.length ? own : all.filter((f) => f.name === family), f = l[0]; if (!f) return [];
   if (f.file != null) { const r = await db("readonly", (s) => s.get(f.file)); return r ? [{ style: "Regular", bytes: new Uint8Array(await r.blob.arrayBuffer()) }] : []; }
-  if (!supported()) return []; const got = await window.queryLocalFonts({ postscriptNames: f.faces.map((x) => x[1]) }), out = [], seen = new Set();
-  for (const x of got.filter((x) => f.faces.some((y) => y[1] === x.postscriptName))) { const b = await x.blob(), key = b.size + ":" + new Uint32Array(await b.slice(0, 256).arrayBuffer(), 0, Math.min(64, b.size >> 2)).join(); if (!seen.has(key)) { seen.add(key); out.push({ style: x.style, bytes: new Uint8Array(await b.arrayBuffer()) }); } }
+  if (!supported()) return []; const ps = l.flatMap((f) => f.faces.map((x) => x[1])), got = await window.queryLocalFonts({ postscriptNames: ps }), out = [], seen = new Set();
+  for (const x of got.filter((x) => ps.includes(x.postscriptName))) { const b = await x.blob(), key = b.size + ":" + new Uint32Array(await b.slice(0, 256).arrayBuffer(), 0, Math.min(64, b.size >> 2)).join(); if (!seen.has(key)) { seen.add(key); out.push({ style: x.style, bytes: new Uint8Array(await b.arrayBuffer()) }); } }
   return out;
 }
 
@@ -173,8 +175,14 @@ export function picker({ value = "맑은 고딕", base = BASE, on, cls = "", kee
 /* ───────── MozziPhoto · MozziVector 연결 (web/craft/mozzi_fonts.rs 와 짝) ─────────
    프로그램이 켜지면 window.mozziSetFonts 를 만들어 둔다 → 목록을 넘기고, 고른 글꼴만 window.mozziFontBytes 로 읽어 간다. */
 export function bridge() {
-  window.mozziFontBytes = bytes; const send = () => window.mozziSetFonts?.(list().map((f) => ({ family: f.css, label: f.label, styles: f.faces.map((x) => x[0]) })));
-  onChange(send); let n = 0; const t = setInterval(() => { if (window.mozziSetFonts || ++n > 600) { clearInterval(t); send(); } }, 200);
+  window.mozziFontBytes = (family) => bytes(family).catch(() => []);
+  // 두 프로그램은 굵기를 따로 고르므로, 이름을 나눈 글꼴도 한 가족으로 묶어 넘긴다
+  const head = (l) => { let s = l[0]; for (const x of l) while (!x.startsWith(s)) s = s.slice(0, -1); return s.trim(); };
+  const groups = () => { const m = new Map(); for (const f of list()) { const g = m.get(f.family) || m.set(f.family, []).get(f.family); g.push(f); }
+    const kin = [...m].flatMap(([k, l]) => { const st = l.flatMap((f) => f.faces.map((x) => x[0])); return l.length > 1 && new Set(st).size < st.length ? l.map((f) => [f.link ? f.name : k, [f]]) : [[k, l]]; });      // 모양 이름까지 같으면(HY엽서L · M) 구별할 수 없으니 나눠서
+    return kin.map(([family, l]) => { const own = l.find((f) => !f.link) || (l.length === 1 && l[0]), h = head(l.map((f) => f.label)); return { family, label: own ? own.label : h.length > 1 ? h : family, styles: l.flatMap((f) => f.faces.map((x) => [x[0], x[1], f.name])) }; }); };
+  const send = () => window.mozziSetFonts?.(groups());
+  onChange(send); let n = 0; const t = setInterval(() => { if (window.mozziSetFonts || ++n > 3000) { clearInterval(t); send(); } }, 200);
 }
 
 /** 「내 PC 글꼴 쓰기」 창 */

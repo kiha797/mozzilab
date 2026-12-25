@@ -44,10 +44,12 @@ def changed_files():
         return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
 
     last = gh(f"repos/{repo}/releases/latest", "--jq", ".tag_name").strip()
-    files = gh(f"repos/{repo}/compare/{last}...{sha}", "--jq", ".files[].filename").split()
-    if len(files) >= 300:                           # GitHub 가 목록을 다 주지 않는 경우
-        raise RuntimeError("바뀐 파일이 너무 많음")
-    return files
+    # GitHub 의 비교 목록은 300개까지만 나와서(통합 웹은 파일이 많음) 두 시점을 직접 받아 비교한다
+    def git(*args):
+        return subprocess.run(["git", "-c", "core.quotepath=false", *args], check=True, capture_output=True, text=True).stdout
+
+    git("fetch", "-q", "--depth", "1", "origin", f"refs/tags/{last}")
+    return git("diff", "--name-only", "--no-renames", "FETCH_HEAD", sha).splitlines()
 
 
 def main():

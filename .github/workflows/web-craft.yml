@@ -63,6 +63,12 @@ jobs:
         run: |
           bash web/craft/fonts.sh fonts
           for f in LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md; do if [ -f "src/$f" ]; then cp "src/$f" "fonts/licenses/${f%.md}.txt"; fi; done
+          # 프로그램 안에 들어간 글꼴 · 아이콘 등의 라이선스 원문 (화면 글꼴은 egui 가 함께 넣는 것)
+          (cd src && find . \( -path ./target -o -path ./docs -o -path ./book -o -path ./.git -o -path ./vendor \) -prune -o -type f \( -iname 'LICENSE*' -o -iname 'OFL*' -o -iname 'NOTICE*' \) ! -name '*.rs' -print) | while read -r f; do
+            n="${f#./}"; n="${n//\//-}"; cp "src/$f" "fonts/licenses/${n%.txt}.txt"
+          done
+          cp "$HOME"/.cargo/registry/src/*/epaint_default_fonts-*/fonts/*.txt fonts/licenses/ || echo "::warning::화면 글꼴 라이선스를 찾지 못했어요"
+          ls fonts/licenses
           python web/craft/apply_web.py pack ${{ matrix.app }} src/target/web-package/*/ fonts ${{ matrix.name }}_Web.zip
       - uses: actions/upload-artifact@v4
         with:

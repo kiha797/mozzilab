@@ -40,3 +40,14 @@ pub fn add_korean(fonts: &mut egui::FontDefinitions) {
         stack.extend(missing);
     }
 }
+
+static FONT_LABELS: std::sync::Mutex<Vec<(String, String)>> = std::sync::Mutex::new(Vec::new());
+
+/// 이용자 PC 글꼴의 메뉴 이름 (영문 이름, 보일 이름)
+pub fn set_font_labels(labels: Vec<(String, String)>) {
+    *FONT_LABELS.lock().unwrap_or_else(|e| e.into_inner()) = labels;
+}
+
+pub fn font_labels() -> Vec<(String, String)> {
+    FONT_LABELS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}

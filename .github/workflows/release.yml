@@ -209,6 +209,21 @@ jobs:
           foreach ($f in @("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")) {
             if (Test-Path "src/$f") { Copy-Item "src/$f" "$dist/licenses/$f" }
           }
+          # 프로그램 안에 들어간 글꼴 · 아이콘 등의 라이선스 원문 (이름: 폴더-파일)
+          Copy-Item "${{ matrix.dir }}/licenses/*" "$dist/licenses/"
+          $root = (Resolve-Path src).Path
+          foreach ($d in @("assets", "crates", "licenses")) {
+            if (-not (Test-Path "src/$d")) { continue }
+            Get-ChildItem "src/$d" -Recurse -File |
+              Where-Object { $_.Name -match '^(LICENSE|OFL|NOTICE)' -and $_.Extension -ne '.rs' } |
+              ForEach-Object {
+                $n = $_.FullName.Substring($root.Length + 1) -replace '[\\/]', '-' -replace '\.txt$', ''
+                Copy-Item $_.FullName "$dist/licenses/$n.txt"
+              }
+          }
+          # 메뉴 · 단추 글자에 쓰는 화면 글꼴(egui 가 함께 넣는 것)
+          $ui = @(Get-ChildItem "$HOME/.cargo/registry/src/*/epaint_default_fonts-*/fonts/*.txt" -ErrorAction SilentlyContinue)
+          if ($ui.Count) { $ui | Copy-Item -Destination "$dist/licenses/" } else { Write-Host "::warning::화면 글꼴 라이선스를 찾지 못했어요" }
           Get-ChildItem $dist -Recurse | Select-Object FullName, Length
 
       - name: 실행 점검 (--version)
