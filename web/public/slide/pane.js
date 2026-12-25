@@ -72,11 +72,12 @@ const P = {
     return ["애니메이션 창", el("div", { class: "row" }, B("모두 재생", A.preview, !s.an?.length), B("▲", () => A.move(-1), !E.an.size), B("▼", () => A.move(1), !E.an.size)), s.an?.length ? l : el("p", {}, "개체를 고르고 애니메이션 탭에서 효과를 넣으면 여기에 차례대로 나와요.")];
   },
 };
+export const addPane = (k, f) => (P[k] = f);                          // 다른 부품이 더하는 창 (메모)
 const none = (t) => [t, el("p", {}, "슬라이드에서 개체를 고르면 여기에서 모양을 바꿀 수 있어요.")];
 const refit = () => { for (const i of picked()) if (i.tx) T.fitText(i); draw(); commit("fit"); ui(); };
 const tabsFor = () => { const p = picked(), o = []; if (p.some(stroked) && !p.every(isPic)) o.push(["shape", "채우기·선"]); if (p.some(isPic)) o.push(["pic", "그림"], ...(p.every(isPic) ? [["shape", "선"]] : [])); if (p.some(stroked)) o.push(["fx", "효과"]); o.push(["size", "크기"]); if (T.now()) o.push(["text", "텍스트"]); return o; };
 export function render() {
-  const k = E.pane; box.hidden = !k; if (!k) return; const act = box.contains(document.activeElement) ? [...box.querySelectorAll("input,select,textarea,button,summary")].indexOf(document.activeElement) : -1, top = box.scrollTop; let now = k; const T1 = /^(bg|sel|anim)$/.test(k) || !picked().length ? null : tabsFor(); if (T1 && !T1.some(([q]) => q === now)) now = T1[0][0];
+  const k = E.pane; box.hidden = !k; if (!k) return; const act = box.contains(document.activeElement) ? [...box.querySelectorAll("input,select,textarea,button,summary")].indexOf(document.activeElement) : -1, top = box.scrollTop; let now = k; const T1 = /^(bg|sel|anim|cm)$/.test(k) || !picked().length ? null : tabsFor(); if (T1 && !T1.some(([q]) => q === now)) now = T1[0][0];
   const [title, ...body] = P[now](), x = el("button", { type: "button", class: "px", title: "닫기", "aria-label": "닫기", onclick: () => pane(null) }); x.innerHTML = ico("close");
   box.replaceChildren(el("h3", {}, title, x), ...(T1 ? [el("div", { class: "ptabs", role: "tablist" }, T1.map(([q, t]) => el("button", { type: "button", role: "tab", "aria-selected": String(q === now), onclick: () => pane(q) }, t)))] : []), ...body.flat().filter(Boolean)); box.scrollTop = top; if (act >= 0) [...box.querySelectorAll("input,select,textarea,button,summary")][act]?.focus({ preventScroll: true });
 }

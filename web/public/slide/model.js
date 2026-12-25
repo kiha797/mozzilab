@@ -89,7 +89,7 @@ export function follow(c, a, b) {
   } return n;
 }
 // 마스터의 본문 자리는 문단마다 한 수준씩 보여 준다 → 문단에 준 모양을 수준 모양으로 옮긴다
-export const RKEYS = ["sz", "c", "b", "i", "u", "s", "ff", "gf", "ol", "tsh", "tgl", "sp"], PKEYS = ["bu", "bc", "ml", "nd", "lh", "lp", "sb", "sa", "al", "nt"];
+export const RKEYS = ["sz", "c", "b", "i", "u", "s", "cap", "ff", "gf", "ol", "tsh", "tgl", "sp"], PKEYS = ["bu", "bc", "bk", "bz", "ml", "nd", "lh", "lp", "sb", "sa", "al", "nt"];
 export function liftLevels(tx) {
   if (!tx.ls || tx.p.length < 2) { const p = tx.p[0]; if (p && p.r.length === 1) { for (const k of RKEYS) if (p.r[0][k] !== undefined) { tx.d[k] = p.r[0][k]; delete p.r[0][k]; if (tx.ls?.[0]) delete tx.ls[0][k]; } } if (p) for (const k of PKEYS) if (p[k] !== undefined) { if (k === "al") tx.d.al = p.al; else { tx.ls ||= [{}]; tx.ls[0][k] = p[k]; } delete p[k]; } return; }
   for (const p of tx.p) { const i = p.lv || 0, L = (tx.ls[i] ||= {}); for (const k of PKEYS) if (p[k] !== undefined) { L[k] = p[k]; delete p[k]; } const r = p.r.find((x) => x.t) || p.r[0]; for (const k of RKEYS) if (r[k] !== undefined) { L[k] = r[k]; for (const x of p.r) delete x[k]; if (!i && k in tx.d) tx.d[k] = L[k]; } }
