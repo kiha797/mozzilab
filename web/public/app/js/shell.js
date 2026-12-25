@@ -3,6 +3,7 @@
 import { el } from "./ui.js";
 import { inApp } from "./extras.js";
 import { panel } from "./fonts.js";
+import { mochiSvg, occasionLabel, todayOccasion } from "/js/mochi-art.js";
 
 // 구글 애드센스 광고 단위 번호 (웹에만! PC 프로그램에는 넣지 않는다)
 //   page: MOZZI_웹옆_일반(첫 화면 · PDF · Zip), app: MOZZI_웹옆_편집기, text: MOZZI_웹_설명글(사용법 글 중간)
@@ -48,7 +49,7 @@ async function show(k) {
     APPS[k].mount(h).catch((e) => { console.error(e); delete panes[k]; h.replaceChildren(el("div", { class: "msg bad" }, "프로그램을 불러오지 못했어요. 새로고침해 주세요.")); });
   }
   for (const [x, p] of Object.entries(panes)) if (p) p.hidden = x !== k;
-  stage.classList.toggle("full", APPS[k].full); stage.classList.toggle("bare", !!APPS[k].bare);   // bare: 원격 조작 화면 옆에는 광고를 두지 않는다 (잘못 누르기 쉬움)
+  stage.classList.toggle("full", APPS[k].full); stage.classList.toggle("bare", !!APPS[k].bare); document.documentElement.classList.toggle("calm", APPS[k].full);   // bare: 원격 조작 화면 옆에는 광고를 두지 않는다 (잘못 누르기 쉬움)
   for (const t of tabs) t.dataset.app === k ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current");
   tabs.find((t) => t.dataset.app === k)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (!pages[k]) {                                  // 설명 글은 그 프로그램의 화면 파일에서 가져온다 (고정 파일이라 한도와 무관)
@@ -105,5 +106,11 @@ async function account() {
   a.onclick = () => { if (!me.logged_in) a.href = "/login?next=" + encodeURIComponent(location.pathname); };
   if (me.logged_in) { a.textContent = `${me.name} 님`; a.href = "/mypage"; }
   if (me.premium) { document.querySelectorAll(".rail,#ad-text").forEach((x) => x.remove()); stage.classList.add("noad"); } else ads();
+}
+// 왼쪽 위 모찌: 홈페이지와 같은 그림 · 움직임. 기념일에는 의상을 입는다
+{
+  const occ = todayOccasion(new URLSearchParams(location.search).get("mochi") || ""), b = document.querySelector(".brand");
+  if (occ) { b.querySelector(".mochi").outerHTML = mochiSvg(occ, "mh"); b.title = occasionLabel(occ); }
+  document.body.append(el("script", { src: "/js/mochi.js" }));
 }
 show(now); account();

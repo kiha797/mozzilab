@@ -57,6 +57,7 @@ const Head = ({ title, occ, ads }: { title: string; occ: string; ads?: boolean }
     <link rel="icon" type="image/svg+xml" href={faviconHref(occ)} />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/mochi.css" />
     <script defer src="/js/mochi.js"></script>
     <meta name="google-adsense-account" content={ADSENSE} />
     {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`} crossorigin="anonymous"></script>}

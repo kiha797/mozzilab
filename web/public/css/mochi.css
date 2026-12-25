@@ -1,0 +1,32 @@
+/* 움직이는 모찌 (로고) — 홈페이지와 통합 웹이 같이 쓴다. 그림은 /js/mochi-art.js, 장난은 /js/mochi.js */
+.mochi { flex: none; overflow: visible; }
+.m-act, .m-body { transform-origin: 32px 51px; }
+.m-body { animation: m-breathe 2.8s ease-in-out infinite; }
+.m-look { transform: translate(var(--ex, 0), var(--ey, 0)); transition: transform .18s ease-out; }
+.m-eye { transform-origin: 32px 36.5px; animation: m-blink 4.6s infinite; }
+.m-dot { transform-origin: 52px 13px; animation: m-float 3.2s ease-in-out infinite; }
+.m-hat { transform-origin: 32px 20px; animation: m-sway 2.8s ease-in-out infinite; }
+.m-fall { animation: m-fall 7.8s linear infinite; }
+.hop .m-act { animation: m-hop .8s ease-out; }
+.jelly .m-act { animation: m-jelly .9s ease-out; }
+.peek .m-act { animation: m-peek 1.6s ease-in-out; }
+@keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .94); } }
+@keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(.12); } }
+@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes m-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg) translateY(1.2px); } }
+@keyframes m-fall { 0% { transform: translateY(0); opacity: 0; } 12%, 80% { opacity: 1; } 100% { transform: translateY(56px); opacity: 0; } }
+@keyframes m-hop { 0% { transform: scale(1); } 18% { transform: scale(1.14, .8); } 45% { transform: translateY(var(--up, -11px)) scale(.92, 1.12); }
+                   68% { transform: scale(1.12, .84); } 84% { transform: translateY(-2px) scale(.97, 1.04); } 100% { transform: scale(1); } }
+@keyframes m-jelly { 0% { transform: scale(1); } 20% { transform: scale(1.16, .8) skewX(-4deg); } 40% { transform: scale(.9, 1.12) skewX(5deg); }
+                     60% { transform: scale(1.07, .93) skewX(-3deg); } 80% { transform: scale(.98, 1.03) skewX(1deg); } 100% { transform: scale(1); } }
+@keyframes m-peek { 0%, 100% { transform: rotate(0); } 25%, 40% { transform: translateX(-3px) rotate(-8deg); } 65%, 80% { transform: translateX(3px) rotate(8deg); } }
+.m-shadow { transform-origin: 32px 53.6px; }
+.hop .m-shadow { animation: m-shadow .8s ease-out; }
+@keyframes m-shadow { 0%, 100% { transform: scale(1); } 18%, 68% { transform: scale(1.12); } 45% { transform: scale(.6); } }
+.blink .m-look { animation: m-wink .32s ease-in-out; transform-origin: 32px 36.5px; }
+@keyframes m-wink { 50% { transform: scaleY(.1); } }
+/* 편집기를 쓰는 동안(calm)에는 가만히 있다가 가끔 눈만 깜박인다. 마우스를 올리면 통통 튄다 */
+.calm .m-body, .calm .m-eye, .calm .m-dot, .calm .m-hat { animation: none; }
+.calm .m-fall { display: none; }
+.mochi.tall { --up: -6px; } .calm .mochi { --up: -3.5px; }
+@media (prefers-reduced-motion: reduce) { .mochi * { animation: none !important; } .m-fall { display: none; } }

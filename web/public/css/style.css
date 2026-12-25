@@ -63,6 +63,8 @@ img { max-width: 100%; }
 .header .container { display: flex; align-items: center; height: 68px; gap: 28px; }
 .logo { white-space: nowrap; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 21px; letter-spacing: -.6px; }
 .logo img { width: 34px; }
+.logo .mochi { width: 52px; height: 50px; } .logo .mochi.tall { width: 50px; height: 56px; }
+.footer .logo .mochi { width: 38px; height: 37px; } .footer .logo .mochi.tall { width: 37px; height: 42px; }
 .logo small { font-weight: 600; color: var(--pink); font-size: 12px; margin-left: 2px; }
 .nav { display: flex; gap: 26px; font-weight: 600; color: var(--ink-2); flex: 1; justify-content: center; }
 .nav a:hover { color: var(--pink); }
@@ -322,31 +324,6 @@ img { max-width: 100%; }
 .bento span { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
 .bento:nth-child(1), .bento:nth-child(4), .bento:nth-child(5) { grid-column: span 2; }
 @media (max-width: 860px) { .app-bento { grid-template-columns: 1fr 1fr; } .bento:nth-child(n) { grid-column: auto; } }
-
-/* ---------- 움직이는 모찌 (로고) — 그림은 web/src/mochi.tsx ---------- */
-.mochi { width: 40px; height: 40px; flex: none; overflow: visible; }
-.footer .mochi { width: 32px; height: 32px; }
-.m-act, .m-body { transform-origin: 32px 51px; }
-.m-body { animation: m-breathe 2.8s ease-in-out infinite; }
-.m-look { transform: translate(var(--ex, 0), var(--ey, 0)); transition: transform .18s ease-out; }
-.m-eye { transform-origin: 32px 36.5px; animation: m-blink 4.6s infinite; }
-.m-dot { transform-origin: 52px 13px; animation: m-float 3.2s ease-in-out infinite; }
-.m-hat { transform-origin: 32px 20px; animation: m-sway 2.8s ease-in-out infinite; }
-.m-fall { animation: m-fall 7.8s linear infinite; }
-.hop .m-act { animation: m-hop .8s ease-out; }
-.jelly .m-act { animation: m-jelly .9s ease-out; }
-.peek .m-act { animation: m-peek 1.6s ease-in-out; }
-@keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .94); } }
-@keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95%, 97% { transform: scaleY(.12); } }
-@keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-@keyframes m-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg) translateY(1.2px); } }
-@keyframes m-fall { from { transform: translateY(-3px); } to { transform: translateY(68px); } }
-@keyframes m-hop { 0% { transform: scale(1); } 18% { transform: scale(1.14, .8); } 45% { transform: translateY(-11px) scale(.92, 1.12); }
-                   68% { transform: scale(1.12, .84); } 84% { transform: translateY(-2px) scale(.97, 1.04); } 100% { transform: scale(1); } }
-@keyframes m-jelly { 0% { transform: scale(1); } 20% { transform: scale(1.16, .8) skewX(-4deg); } 40% { transform: scale(.9, 1.12) skewX(5deg); }
-                     60% { transform: scale(1.07, .93) skewX(-3deg); } 80% { transform: scale(.98, 1.03) skewX(1deg); } 100% { transform: scale(1); } }
-@keyframes m-peek { 0%, 100% { transform: rotate(0); } 25%, 40% { transform: translateX(-3px) rotate(-8deg); } 65%, 80% { transform: translateX(3px) rotate(8deg); } }
-@media (prefers-reduced-motion: reduce) { .mochi * { animation: none !important; } .m-fall { display: none; } }
 
 /* 구글 광고 자리 (홈 · 제품 소개). 채울 광고가 없으면 자리째 사라진다 */
 .gad { padding: 28px 0 36px; text-align: center; }

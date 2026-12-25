@@ -1,4 +1,5 @@
 // 움직이는 모찌: 눈이 마우스를 따라오고, 가끔 혼자 통통 튀거나 두리번거린다
+// <html class="calm"> 이면(통합 웹에서 편집기를 쓰는 동안) 드물게 눈만 깜박인다
 (function () {
   var all = [].slice.call(document.querySelectorAll("svg.mochi"));
   if (!all.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -20,14 +21,15 @@
     if (!waiting) { waiting = true; requestAnimationFrame(look); }
   }, { passive: true });
 
+  function calm() { return document.documentElement.classList.contains("calm"); }
   function act(m, name) {
-    m.classList.remove("hop", "jelly", "peek");
+    m.classList.remove("hop", "jelly", "peek", "blink");
     void m.getBoundingClientRect();      // 같은 동작도 처음부터 다시
     m.classList.add(name);
   }
   all.forEach(function (m) {
     m.addEventListener("animationend", function (e) {
-      if (e.target.classList.contains("m-act")) m.classList.remove("hop", "jelly", "peek");
+      if (e.target.classList.contains("m-act") || e.animationName === "m-wink") m.classList.remove("hop", "jelly", "peek", "blink");
     });
     var box = m.closest("a") || m;
     box.addEventListener("pointerenter", function () { act(m, "hop"); });
@@ -35,8 +37,8 @@
   });
   (function play() {
     setTimeout(function () {
-      if (!document.hidden) act(all[Math.floor(Math.random() * all.length)], ["hop", "jelly", "peek"][Math.floor(Math.random() * 3)]);
+      if (!document.hidden) act(all[Math.floor(Math.random() * all.length)], calm() ? "blink" : ["hop", "jelly", "peek"][Math.floor(Math.random() * 3)]);
       play();
-    }, 3500 + Math.random() * 3500);
+    }, (calm() ? 6000 : 3500) + Math.random() * 3500);
   })();
 })();

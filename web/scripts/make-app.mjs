@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mochiSvg } from "../public/js/mochi-art.js";
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "../public/app"), SITE = "https://mozzilab.labelpos.com";
 
 // [주소, 이름(앞의 Mozzi 는 좁은 화면에서 숨김), 아이콘]
@@ -108,10 +109,11 @@ for (const [k, p] of Object.entries(PAGES)) {
 <meta name="apple-mobile-web-app-title" content="모찌LAB.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/css/mochi.css">
 <style>${AD_CSS}</style>
 </head>
 <body>
-<header class="bar"><a class="brand" href="/app/" data-app="home"><img src="/img/mochi.svg" alt="모찌LAB."><span>모찌LAB.</span></a>
+<header class="bar"><a class="brand" href="/app/" data-app="home" aria-label="모찌LAB. 첫 화면">${mochiSvg("", "mh")}<span>모찌LAB.</span></a>
 <nav class="tabs" aria-label="프로그램">${TABS.map(([t, n, i]) => `<a href="/app/${t}/" data-app="${t}"${t === k ? ' aria-current="page"' : ""}><img src="/img/apps/${i}.svg" alt=""><span><i>Mozzi</i>${n}</span></a>`).join("")}</nav>
 <button class="mini" type="button" data-fonts title="내 PC 글꼴 쓰기" aria-label="내 PC 글꼴 쓰기">${I_FONT}<span>내 글꼴</span></button><button class="mini main" type="button" data-install title="바탕화면에 앱으로 설치" aria-label="바탕화면에 앱으로 설치">${I_INST}<span>앱 설치</span></button>
 <a class="acc" id="acc" href="/login">로그인</a></header>
