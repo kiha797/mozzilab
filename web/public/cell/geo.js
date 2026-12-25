@@ -2,7 +2,7 @@
 import { H, book, sheet, svc } from "./hub.js";
 export const rend = () => svc("IRenderManagerService").getRenderUnitById(book().getId());
 export const skel = () => { const m = rend()?.with(H.IN.SheetSkeletonManagerService); return m?.getCurrentSkeleton?.() || m?.getCurrentParam?.()?.skeleton || null; };
-export const canvasBox = () => document.querySelector("#sheet canvas").getBoundingClientRect();
+export const canvasBox = () => document.querySelector("#sheet canvas[id^=univer-sheet-main]").getBoundingClientRect();
 export const colX = (c, k = skel()) => k.rowHeaderWidthAndMarginLeft + (c > 0 ? k.columnWidthAccumulation[Math.min(c, k.columnWidthAccumulation.length) - 1] || 0 : 0);
 export const rowY = (r, k = skel()) => k.columnHeaderHeightAndMarginTop + (r > 0 ? k.rowHeightAccumulation[Math.min(r, k.rowHeightAccumulation.length) - 1] || 0 : 0);
 const find = (acc, v) => { let a = 0, b = acc.length - 1; while (a < b) { const m = (a + b) >> 1; if (acc[m] > v) b = m; else a = m + 1; } return a; };

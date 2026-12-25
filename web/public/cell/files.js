@@ -46,7 +46,8 @@ export async function openFile(f) {
       load(data, stem(f.name));
       document.querySelector(".note")?.remove();
       const kept = lost.filter((t) => /\(저장은 그대로\)$/.test(t)).map((t) => t.replace(/\(.*\)$/, "")), gone = [...new Set(lost.filter((t) => !/\(저장은 그대로\)$/.test(t)))];      // kept: 화면 모양만 조금 다르고 저장하면 그대로 남는 것
-      if (lost.length) { const n = el("div", { class: "note", role: "status" }, el("span", {}, [gone.length && `새로 저장한 파일에 들어가지 않는 것이 있어요: ${gone.join(", ")}. 원본 파일은 지우지 말고 그대로 두세요.`, kept.length && `화면에서 조금 다르게 보일 수 있어요: ${kept.join(", ")}. 저장하면 원래대로 남아요.`].filter(Boolean).join(" ")), btn("확인", () => n.remove(), "ln")); document.getElementById("rib").after(n); } else if (note) toast(note);
+      const locked = Object.values(data.sheets).filter((s) => s.custom?.mz?.protect).map((s) => s.name);
+      if (lost.length || locked.length) { const n = el("div", { class: "note", role: "status" }, el("span", {}, [locked.length && `보호된 시트예요(${locked.slice(0, 3).join(", ")}${locked.length > 3 ? ` 외 ${locked.length - 3}개` : ""}). 모찌셀에서는 고칠 수 있고, 보호 설정은 저장하면 그대로 남아요.`, gone.length && `새로 저장한 파일에 들어가지 않는 것이 있어요: ${gone.join(", ")}. 원본 파일은 지우지 말고 그대로 두세요.`, kept.length && `화면에서 조금 다르게 보일 수 있어요: ${kept.join(", ")}. 저장하면 원래대로 남아요.`].filter(Boolean).join(" ")), btn("확인", () => n.remove(), "ln")); document.getElementById("rib").after(n); } else if (note) toast(note);
     });
   } catch (e) { fail(e, "파일을 열지 못했어요."); }
 }

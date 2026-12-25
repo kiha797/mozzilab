@@ -15,6 +15,9 @@ import { objects, ctx, objForget } from "./insert.js";
 import { print } from "./page.js";
 import { formatCells } from "./format.js";
 import { flashFill } from "./data-tools.js";
+import { insertFn, watchFormulas, toggleFormulas, calcNow } from "./formulas.js";
+import { watchPivots } from "./pivot.js";
+import "./pivot-xml.js";
 import { keys, contextMenus } from "./keys.js";
 
 const host = document.getElementById("sheet"), bar = document.getElementById("title"), GREEN = { 50: "#F1F6F3", 100: "#E3EEE7", 200: "#CCDED3", 300: "#A9C6B6", 400: "#85AC96", 500: "#61907A", 600: "#457E5F", 700: "#356449", 800: "#294E39", 900: "#1E3A2A" };
@@ -26,7 +29,7 @@ const app = el("span", { class: "app", "aria-hidden": "true" }), st = el("span",
 const undo = Q("undo", "실행 취소 (Ctrl+Z)", () => run("univer.command.undo")), redo = Q("redo", "다시 실행 (Ctrl+Y)", () => run("univer.command.redo"));
 bar.append(app, Q("save", "저장 (Ctrl+S)", () => Fl.saveXlsx()), undo, redo, el("div", { class: "fname" }, nm, el("b", {}, ".xlsx"), st), el("span", { class: "prog-name" }, "MozziCell")); Fl.onTitle((n) => { nm.value = n; }, (t) => { st.textContent = t; });
 const backstage = () => [{ t: "새 문서", ic: "new-doc", kt: "N", on: () => Fl.fresh() }, { t: "열기…", ic: "open", kt: "O", key: "Ctrl+O", on: Fl.choose }, null, { t: "저장", ic: "save", kt: "S", key: "Ctrl+S", on: Fl.saveXlsx }, { t: "다른 이름으로 저장…", ic: "save", kt: "A", on: Fl.saveAs }, null, { t: "인쇄…", ic: "print", kt: "P", key: "Ctrl+P", on: H.on.print }, { t: "PDF로 저장…", ic: "pdf", kt: "E", on: H.on.pdf }, null, "서식 파일로 시작", ...TEMPLATES.map((t) => ({ t: t.name, ic: "new-doc", on: () => Fl.fresh(t) }))];
-Object.assign(H, { fail, safe }); Object.assign(H.on, { print: () => print().catch(fail), pdf: () => print().catch(fail), format: formatCells, flash: flashFill, refresh, touch: Fl.draft.touch, fx: () => run("formula-ui.operation.more-functions"), save: Fl.saveXlsx, open: Fl.choose });
+Object.assign(H, { fail, safe }); Object.assign(H.on, { print: () => print().catch(fail), pdf: () => print().catch(fail), format: formatCells, flash: flashFill, refresh, touch: Fl.draft.touch, fx: insertFn, showFormulas: toggleFormulas, calc: calcNow, saveAs: Fl.saveAs, save: Fl.saveXlsx, open: Fl.choose });
 onDrop(document.body, (l) => l[0] && Fl.openFile(l[0]));
 
 /* ───────── 시작 ───────── */
@@ -43,7 +46,7 @@ try {
     if (e.type !== 2) return; moved(e); if (!/drawing|selection|scroll|zoom/.test(e.id) || /set-drawing-apply/.test(e.id)) later();
     if (Fl.quiet || (!e.id.startsWith("sheet") && !e.id.startsWith("data-validation")) || skip.test(e.id) || (e.options?.onlyLocal && !e.id.includes("range-values"))) return; Fl.draft.touch();
   });
-  H.on.show = show; objects(); const U = api._injector.get(E.IN.IUndoRedoService); U.undoRedoStatus$.subscribe((s) => { undo.disabled = !s.undos; redo.disabled = !s.redos; });
+  H.on.show = show; objects(); watchFormulas(); watchPivots(); const U = api._injector.get(E.IN.IUndoRedoService); U.undoRedoStatus$.subscribe((s) => { undo.disabled = !s.undos; redo.disabled = !s.redos; });
   const have = new Set(F.names()); F.onChange(() => { const l = fontList().filter((f) => !have.has(f.value)); for (const f of l) have.add(f.value); if (l.length) api.addFonts(l); });
   document.fonts.addEventListener("loadingdone", () => { try { sheet().refreshCanvas(); } catch { /* 아직 표가 없음 */ } });
   keys(); contextMenus(); window.mozzi = { api, load: Fl.load, H };

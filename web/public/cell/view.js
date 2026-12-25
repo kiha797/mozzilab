@@ -7,7 +7,7 @@ export const heads = () => !ext().nohead;
 export function applyHeads(s = sheet()) {
   const g = s.getSheet().getConfig(), off = ext(s.getSheetId()).nohead ? 1 : 0; if ((g.rowHeader.hidden || 0) === off && (g.columnHeader.hidden || 0) === off) return; g.rowHeader.hidden = off; g.columnHeader.hidden = off; redraw();
 }
-export function redraw() { try { const r = svc("IRenderManagerService").getRenderById(H.api.getActiveWorkbook().getId()); r.with(H.IN.SheetSkeletonManagerService).reCalculate(); r.mainComponent?.makeForceDirty?.(true); r.mainComponent?.makeDirty?.(true); r.scene.makeDirty(true); } catch (e) { console.warn("다시 그리기", e); } }
+export function redraw() { try { const r = svc("IRenderManagerService").getRenderUnitById(H.api.getActiveWorkbook().getId()); r.with(H.IN.SheetSkeletonManagerService).reCalculate(); r.mainComponent?.makeForceDirty?.(true); r.mainComponent?.makeDirty?.(true); r.scene.makeDirty(true); } catch (e) { console.warn("다시 그리기", e); } }
 export const setHeads = (v) => setExt("nohead", v ? null : 1);
 onExt((p) => { if (p.key === "nohead") applyHeads(H.api.getActiveWorkbook().getSheetBySheetId(p.subUnitId)); });
 let fx = true; export const formulaBar = () => fx, setFormulaBar = (v) => { fx = v; document.getElementById("sheet").classList.toggle("nofx", !v); dispatchEvent(new Event("resize")); };
@@ -18,7 +18,7 @@ export async function zoomDialog() {
   let v = zoom(); const l = [200, 100, 75, 50, 25], t = text(l.includes(v) ? "" : v, (x) => { v = parseInt(x) || v; r.box.checked = true; }, { type: "number", min: 10, max: 400 }), r = radio("zz", "사용자 지정", !l.includes(v), () => { v = parseInt(t.value) || v; });
   if (await win("확대/축소", el("div", {}, l.map((p) => radio("zz", p + "%", v === p, () => { v = p; })), radio("zz", "선택 영역에 맞춤", false, () => { v = 0; }), el("div", { class: "row" }, r, t)))) v ? setZoom(v) : zoomSel();
 }
-export function zoomSel() { const s = sheet(), r = sel(), w = s.getSheet(), c = document.querySelector("#sheet canvas").getBoundingClientRect(), sum = (a, b, f) => { let n = 0; for (let i = a; i <= b && n < 1e5; i++) n += f(i); return n; }, W = sum(r.startColumn, r.endColumn, (i) => w.getColumnWidth(i)), Hh = sum(r.startRow, r.endRow, (i) => w.getRowHeight(i)); setZoom(Math.min((c.width - 80) / W, (c.height - 50) / Hh) * 100); s.scrollToCell(r.startRow, r.startColumn); }
+export function zoomSel() { const s = sheet(), r = sel(), w = s.getSheet(), c = document.querySelector("#sheet canvas[id^=univer-sheet-main]").getBoundingClientRect(), sum = (a, b, f) => { let n = 0; for (let i = a; i <= b && n < 1e5; i++) n += f(i); return n; }, W = sum(r.startColumn, r.endColumn, (i) => w.getColumnWidth(i)), Hh = sum(r.startRow, r.endRow, (i) => w.getRowHeight(i)); setZoom(Math.min((c.width - 80) / W, (c.height - 50) / Hh) * 100); s.scrollToCell(r.startRow, r.startColumn); }
 
 /* 틀 고정 */
 export const frozen = () => { const f = sheet().getFreeze(); return f.xSplit > 0 || f.ySplit > 0; };

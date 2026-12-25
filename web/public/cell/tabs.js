@@ -7,6 +7,9 @@ import * as V1 from "./view.js";
 import * as D from "./data-tools.js";
 import { cfMenu } from "./condfmt.js";
 import { insertTab } from "./insert.js";
+import * as Fx from "./formulas.js";
+import * as Pg from "./page.js";
+import * as Pv from "./pivot.js";
 import { chartTabs } from "./chart-ui.js";
 import { formatCells, borderMenu, setBorder, nowBorder, indent, setAngle, angleOf } from "./format.js";
 import { FMT, W as WON, kindOf } from "./styles.js";
@@ -47,7 +50,23 @@ TABS.home = [
 export const sortMenu = () => [{ t: "오름차순 정렬", ic: "sort-asc", on: () => D.sortBy() }, { t: "내림차순 정렬", ic: "sort-desc", on: () => D.sortBy(true) }, { t: "사용자 지정 정렬…", on: D.sortDialog }, null, { t: "필터", key: "Ctrl+Shift+L", check: D.filterOn(), on: D.filter }, { t: "지우기", ic: "filter-clear", off: !D.filtered(), on: D.clearFilter }, { t: "다시 적용", ic: "filter-reapply", off: !D.filterOn(), on: D.reapply }];
 
 /* ───────── 삽입 · 차트 ───────── */
-TABS.insert = insertTab({}); Object.assign(TABS, chartTabs);
+TABS.insert = insertTab({ pivot: [L("32/pivot", "피벗\n테이블", () => Pv.insertPivot(), null, { kt: "V" })] }); Object.assign(TABS, chartTabs);
+
+/* ───────── 페이지 레이아웃 ───────── */
+TABS.layout = [
+  G("lset", "페이지 설정", "32/margins", [L("32/margins", "여백", null, Pg.marginMenu, { kt: "M" }), L("32/page-orient", "용지\n방향", null, Pg.orientMenu, { kt: "O" }), L("32/paper-size", "크기", null, Pg.paperMenu, { kt: "SZ" }), L("32/print-area", "인쇄\n영역", null, Pg.areaMenu, { kt: "R" }), L("32/breaks", "나누기", null, Pg.breakMenu, { kt: "B" }), L("32/print-titles", "인쇄\n제목", () => Pg.pageSetup(3), null, { kt: "I" })], () => Pg.pageSetup(0)),
+  G("lfit", "크기에 맞게 조정", "32/zoom", [C(FD("너비", Pg.fitList, Pg.setFit("fitW"), () => Pg.nowFit("fitW"), { kt: "W", show: (v) => v + "쪽" }), FD("높이", Pg.fitList, Pg.setFit("fitH"), () => Pg.nowFit("fitH"), { kt: "H", show: (v) => v + "쪽" }), FD("배율", [200, 150, 125, 100, 90, 80, 75, 70, 60, 50, 40, 30], (v) => Pg.setPage({ fit: null, scale: +v }), () => Pg.page().scale, { kt: "SP", show: (v) => v + "%" }))], () => Pg.pageSetup(0)),
+  G("lopt", "시트 옵션", "gridlines", [C(HD("눈금선"), CK("보기", V1.setGridlines, V1.gridlines, { kt: "VG" }), CK("인쇄", (v) => Pg.setPage({ gl: v ? 1 : 0 }), () => !!Pg.page().gl, { kt: "PG" })), C(HD("머리글"), CK("보기", V1.setHeads, V1.heads, { kt: "VH" }), CK("인쇄", (v) => Pg.setPage({ hd: v ? 1 : 0 }), () => !!Pg.page().hd, { kt: "PH" }))], () => Pg.pageSetup(3)),
+  G("lprt", "인쇄", "print", [C(S("print", "인쇄 미리 보기", () => H.on.print(), null, { kt: "PP", key: "Ctrl+P" }))]),
+];
+
+/* ───────── 수식 ───────── */
+const fm = { mcls: "fnm" };
+TABS.formula = [
+  G("flib", "함수 라이브러리", "32/fx", [L("32/fx", "함수\n삽입", Fx.insertFn, null, { kt: "F", key: "Shift+F3" }), L("32/autosum", "자동\n합계", () => Hm.autoSum(), Hm.sumMenu, { kt: "UU", mk: "U", key: "Alt+=" }), L("32/fn-recent", "최근\n사용", null, Fx.recentMenu, { kt: "R", ...fm }), L("32/fn-money", "재무", null, Fx.catMenu(0), { kt: "I", ...fm }), L("32/fn-logic", "논리", null, Fx.catMenu(7), { kt: "L", ...fm }), L("32/fn-text", "텍스트", null, Fx.catMenu(6), { kt: "T", ...fm }), L("32/fn-date", "날짜/\n시간", null, Fx.catMenu(1), { kt: "E", ...fm }), L("32/fn-lookup", "찾기/\n참조", null, Fx.catMenu(4), { kt: "O", ...fm }), L("32/fn-math", "수학/\n삼각", null, Fx.catMenu(2), { kt: "G", ...fm }), L("32/fn-more", "함수\n더 보기", null, Fx.moreMenu, { kt: "Q" })]),
+  G("faud", "수식 분석", "show-formulas", [C(S("show-formulas", "수식 표시", Fx.toggleFormulas, null, { kt: "H", key: "Ctrl+`", st: () => Fx.formulasOn() }), S("error-check", "오류 검사", Fx.nextError, null, { kt: "K", tip: "오류 검사: 오류가 난 다음 칸으로 가요" }))]),
+  G("fcal", "계산", "32/calc-now", [L("32/calc-now", "지금\n계산", Fx.calcNow, null, { kt: "B", key: "F9" })]),
+];
 
 /* ───────── 데이터 ───────── */
 TABS.data = [
@@ -71,6 +90,24 @@ TABS.tdesign = [
   G("tt", "도구", "32/dedupe", [C(S("remove-arrows", "중복된 항목 제거", D.dedupe, null, { kt: "D" }), S("headings", "범위로 변환", Hm.toRange, null, { kt: "G" }))]),
   G("to", "표 스타일 옵션", "total", [C(CK("머리글 행", (v) => Hm.headRow(v, H.tab), () => TO().showHeader !== false, { kt: "O" }), CK("요약 행", (v) => Hm.totalRow(v, H.tab), () => !!TO().showFooter, { kt: "T" })), C(CK("줄무늬 행", (v) => Hm.setTheme({ bands: v }, H.tab), () => !!H.tab && Hm.themeOf(H.tab).bands, { kt: "B" }), CK("필터 단추", (v) => setT({ filterButtons: { showAutoFilter: v } }), () => TO().showAutoFilter !== false, { kt: "F" }))]),
   G("ts", "표 스타일", "32/table-style", [L("32/table-style", "표\n스타일", null, Hm.tableMenu, { kt: "S", mcls: "tstm" })]),
+];
+
+/* ───────── 피벗 테이블 (피벗 안의 칸을 고를 때만) ───────── */
+const P = () => Pv.pivotAt(), RO = () => !P() || !!P().ro, pvName = () => { const i = el("input", { "aria-label": "피벗 테이블 이름", spellcheck: "false", onkeydown: (e) => { if (e.key === "Enter" && !e.isComposing) i.blur(); }, onchange: () => { const n = i.value.trim(); if (n) Pv.patch({ name: n })?.catch(H.fail); } }); return el("label", { class: "fld tname" }, el("span", {}, "피벗 이름"), i); }, set = (o) => () => Pv.patch(o), is = (f) => () => { const p = P(); return !!p && f(p); };
+TABS.panalyze = [
+  G("pv", "피벗 테이블", "32/pivot", [C(DOM(pvName, (n) => { const i = n.querySelector("input"); if (document.activeElement !== i) i.value = P()?.name || ""; }), S("layout", "옵션", () => Pv.options(), null, { kt: "T", off: RO }))]),
+  G("pf", "활성 필드", "field-btn", [C(S("field-btn", "값 필드 설정", null, () => (P()?.vals.length ? P().vals.map((v, i) => ({ t: Pv.vname(v, P().names), on: () => Pv.valueSet(P(), i) })) : ["아직 넣은 값이 없어요"]), { kt: "G", off: RO }), S("sort-filter", "항목 고르기", null, Pv.itemsMenu, { kt: "I", off: RO }))]),
+  G("pd", "데이터", "32/refresh", [L("32/refresh", "새로\n고침", () => Pv.refreshPivot(), () => [{ t: "새로 고침", key: "Alt+F5", off: RO(), on: () => Pv.refreshPivot() }, { t: "모두 새로 고침", key: "Ctrl+Alt+F5", on: Pv.refreshAll }], { kt: "FR", mk: "F" }), L("32/data-source", "데이터 원본\n변경", () => Pv.changeSource(), null, { kt: "D", off: RO })]),
+  G("pa", "동작", "32/clear-all", [L("32/clear-all", "지우기", null, () => [{ t: "모두 지우기", off: RO(), on: () => Pv.clearPivot() }, { t: "필터 지우기", off: RO(), on: set({ hide: {} }) }, null, { t: "피벗 테이블 삭제", on: () => Pv.dropPivot() }], { kt: "E" }), L("32/move-chart", "피벗 테이블\n이동", () => Pv.movePivot(), null, { kt: "V", off: RO }), S("from-selection", "전체 선택", () => Pv.selectPivot(), null, { kt: "W" })]),
+  G("ps", "표시", "32/field-list", [L("32/field-list", "필드\n목록", Pv.toggleFields, null, { kt: "L", st: Pv.fieldsOn })]),
+];
+TABS.pdesign = [
+  G("pl", "레이아웃", "32/layout", [
+    L("32/subtotal", "부분합", null, () => [{ t: "부분합 표시 안 함", check: P()?.sub === false, on: set({ sub: false }) }, { t: "부분합 표시", check: P()?.sub !== false, on: set({ sub: true }) }], { kt: "T", off: RO }),
+    L("32/autosum", "총합계", null, () => [["행 및 열의 총합계 해제", false, false], ["행 및 열의 총합계 설정", true, true], ["행의 총합계만 설정", true, false], ["열의 총합계만 설정", false, true]].map(([t, gc, gr]) => ({ t, check: (P()?.gc !== false) === gc && (P()?.gr !== false) === gr, on: set({ gc, gr }) })), { kt: "G", off: RO }),
+    L("32/layout", "보고서\n레이아웃", null, () => [["compact", "압축 형식으로 표시"], ["outline", "개요 형식으로 표시"], ["tabular", "테이블 형식으로 표시"]].map(([lay, t]) => ({ t, check: (P()?.lay || "compact") === lay, on: set({ lay }) })), { kt: "P", off: RO })]),
+  G("po", "피벗 스타일 옵션", "headings", [C(CK("줄무늬 행", (v) => Pv.patch({ band: v }), is((p) => p.band), { kt: "R", off: RO }))]),
+  G("pg", "피벗 스타일", "32/table-style", [gallery(Pv.styleGallery(), (k) => Pv.patch({ style: k }), () => P()?.style || "")]),
 ];
 
 export const state = () => { const a = active(), st = styleAt(a.r, a.c); H.tab = Hm.tableAt(a.r, a.c) || null; return { ...a, st, pattern: st.n?.pattern || "", merged: Hm.merged() }; };

@@ -210,9 +210,10 @@ export function fromSheetData(book, wb, formulaAt = () => null) {
     if (fz.xSplit > 0 || fz.ySplit > 0) Object.assign(view, { state: "frozen", xSplit: fz.xSplit || 0, ySplit: fz.ySplit || 0 });
     const ws = wb.addWorksheet(sh.name, { views: [view], state: sh.hidden ? "hidden" : "visible", properties: { defaultRowHeight: (sh.defaultRowHeight || 22) * 3 / 4, ...(argb(sh.tabColor) ? { tabColor: { argb: argb(sh.tabColor) } } : {}) } });
     ws.properties.outlineLevelRow = ws.properties.outlineLevelCol = 8; ws.properties.defaultColWidth = (sh.defaultColumnWidth || 72) / mdw; const whole = (q) => { const o = {}; writeStyle(o, q, base); return o; };
-    for (const [c, d] of Object.entries(sh.columnData || {})) { if (!d) continue; const col = ws.getColumn(+c + 1); if (d.w != null) col.width = d.w / mdw; if (d.hd) col.hidden = true; if (d.custom?.ol) { col.outlineLevel = d.custom.ol; if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; } const q = st(d.s); if (q && Object.keys(q).length) { if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; col.style = whole(q); } }
-    for (const [r, d] of Object.entries(sh.rowData || {})) { if (!d) continue; const row = ws.getRow(+r + 1); if (d.h != null && d.ia !== 1) row.height = d.h * 3 / 4; else if (d.ah > (sh.defaultRowHeight || 22)) row.height = d.ah * 3 / 4; if (d.hd) row.hidden = true; const q = st(d.s); if (q && Object.keys(q).length) row.style = whole(q); }
-    for (const r of res.SHEET_FILTER_PLUGIN?.[sid]?.cachedFilteredOut || []) ws.getRow(+r + 1).hidden = true; for (const t of res.SHEET_TABLE_PLUGIN?.[sid]?.tableFilteredOutRows || []) ws.getRow(+t + 1).hidden = true;
+    for (const [c, d] of Object.entries(sh.columnData || {})) { if (!d) continue; const col = ws.getColumn(+c + 1); if (d.w != null) col.width = d.w / mdw; if (d.hd) col.hidden = true; if (d.custom?.ol || d.custom?.co) { if (d.custom.ol) col.outlineLevel = d.custom.ol; if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; } const q = st(d.s); if (q && Object.keys(q).length) { if (d.w == null) col.width = (sh.defaultColumnWidth || 72) / mdw; col.style = whole(q); } }
+    for (const [r, d] of Object.entries(sh.rowData || {})) { if (!d) continue; const row = ws.getRow(+r + 1); if (d.h != null && d.ia !== 1) row.height = d.h * 3 / 4; else if (d.ah > (sh.defaultRowHeight || 22)) row.height = d.ah * 3 / 4; else if ((d.hd || d.s || d.custom?.ol || d.custom?.co) && !row.hasValues) row.height = (sh.defaultRowHeight || 22) * 3 / 4;      // 높이가 없는 빈 줄은 파일에서 빠져 숨김 · 그룹 · 줄 모양까지 사라진다
+      if (d.hd) row.hidden = true; const q = st(d.s); if (q && Object.keys(q).length) row.style = whole(q); }
+    for (const r of [...(res.SHEET_FILTER_PLUGIN?.[sid]?.cachedFilteredOut || []), ...(res.SHEET_TABLE_PLUGIN?.[sid]?.tableFilteredOutRows || [])]) { const row = ws.getRow(+r + 1); row.hidden = true; if (!row.hasValues && !row.height) row.height = (sh.defaultRowHeight || 22) * 3 / 4; }
     const inside = new Set(); for (const m of sh.mergeData || []) for (let r = m.startRow; r <= Math.min(m.endRow, m.startRow + 5000); r++) for (let c = m.startColumn; c <= Math.min(m.endColumn, m.startColumn + 500); c++) if (r !== m.startRow || c !== m.startColumn) inside.add(r + "," + c);
     for (const [r, row] of Object.entries(sh.cellData || {})) for (const [c, o] of Object.entries(row || {})) {
       if (!o) continue; const cell = ws.getCell(+r + 1, +c + 1), s = st(o.s); if (s && Object.keys(s).length) writeStyle(cell, s, base); if (o.custom?.u || o.custom?.h) cell.protection = { locked: !o.custom.u, hidden: !!o.custom.h };
@@ -267,7 +268,7 @@ function writeCF(x, at) {
 // 저장하면 사라지는 것이 들어 있는지 (원본을 지키기 위한 안내용). names = 압축 안 파일 이름들
 export function unsupported(names) {
   const has = (re) => names.some((n) => re.test(n)), out = [];
-  if (has(/^xl\/pivotTables\//)) out.push("피벗 표"); if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(ctrlProps|activeX)\//)) out.push("양식 단추 · 확인란"); if (has(/^xl\/threadedComments\//)) out.push("댓글 대화(메모 글만 남아요)"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
+  if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(ctrlProps|activeX)\//)) out.push("양식 단추 · 확인란"); if (has(/^xl\/threadedComments\//)) out.push("댓글 대화(메모 글만 남아요)"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
   return out;
 }
 
@@ -276,11 +277,12 @@ export function unsupported(names) {
 export async function normalize(u8, { unpack, pack, resolve, relsOf }) {
   const z = await unpack(u8), out = new Map(), get = async (p) => (out.has(p) ? out.get(p) : z.has(p) ? z.get(p).text() : null);
   const plainNs = (s) => { const m = /^\uFEFF?(?:<\?xml[^>]*\?>)?\s*(?:<!--[\s\S]*?-->\s*)*<(\w+):(?:workbook|worksheet|sst|styleSheet|comments)\b/.exec(s); return m ? s.replace(new RegExp(`(</?)${m[1]}:`, "g"), "$1").replace(new RegExp(`xmlns:${m[1]}=`), "xmlns=") : s; };
+  const bare = (s) => s.replace(/(<autoFilter\b[^>]*[^/])>[\s\S]*?<\/autoFilter>/g, "$1/>");      // 필터 조건은 xlsx-more.js 가 원래 파일에서 읽는다 (상위 10 같은 조건에서 읽기가 멈춘다)
   const attr = (t, k) => new RegExp(`\\b${k}\\s*=\\s*["']([^"']*)["']`).exec(t)?.[1] ?? "", each = (x, f) => x.replace(/<(?:\w+:)?Relationship\b[^>]*?(\/>|>\s*<\/(?:\w+:)?Relationship>)/g, f), set = (t, v) => t.replace(/\bTarget\s*=\s*["'][^"']*["']/, `Target="${v}"`);
   const wr = "xl/_rels/workbook.xml.rels", w = await get(wr); if (!w) return u8; const sheets = [], drop = new Set(); let n = 1000;
   out.set(wr, each(w, (t) => { if (/External/i.test(attr(t, "TargetMode"))) return t; const p = resolve("xl/workbook.xml", attr(t, "Target")); if (!/\/worksheet$/.test(attr(t, "Type"))) return p.startsWith("xl/") ? set(t, p.slice(3)) : t; const to = /^xl\/worksheets\/sheet\d+\.xml$/.test(p) ? p : `xl/worksheets/sheet${++n}.xml`; sheets.push([p, to]); return set(t, to.slice(3)); }));
   for (const [p, to] of sheets) {
-    const s = await get(p); if (s == null) continue; const q = plainNs(s); if (p !== to || q !== s) out.set(to, q); if (p !== to) drop.add(p);
+    const s = await get(p); if (s == null) continue; const q = bare(plainNs(s)); if (p !== to || q !== s) out.set(to, q); if (p !== to) drop.add(p);
     const r = await get(relsOf(p)); if (r == null) continue; if (p !== to) drop.add(relsOf(p)); const jobs = [];
     out.set(relsOf(to), each(r, (t) => { if (/External/i.test(attr(t, "TargetMode"))) return t; const type = attr(t, "Type"), f = resolve(p, attr(t, "Target")); if (/\/vmlDrawing$/.test(type)) return ""; if (/\/comments$/.test(type)) { if (!z.has(f)) return ""; const c = `xl/comments${++n}.xml`; jobs.push([f, c]); return set(t, "../" + c.slice(3)); } if (/\/drawing$/.test(type)) { if (!z.has(f)) return ""; const c = `xl/drawings/drawing${++n}.xml`; jobs.push([f, c, 1]); return set(t, "../" + c.slice(3)); } return f.startsWith("xl/") ? set(t, "../" + f.slice(3)) : t; }));
     for (const [f, c, kind] of jobs) {
@@ -291,6 +293,7 @@ export async function normalize(u8, { unpack, pack, resolve, relsOf }) {
     }
   }
   for (const p of ["xl/workbook.xml", "xl/styles.xml", "xl/sharedStrings.xml"]) { const s = await get(p); if (s != null) { const q = plainNs(s); if (q !== s) out.set(p, q); } }
+  for (const [k, f] of z) if (/^xl\/tables\/.*\.xml$/.test(k) && !out.has(k)) { const s = await f.text(), q = bare(plainNs(s)); if (q !== s) out.set(k, q); }
   const all = new Map(); for (const [k, f] of z) if (!drop.has(k) && !out.has(k) && !/^xl\/(vbaProject|charts|pivot|embeddings|ctrlProps|activeX|threadedComments|persons|customXml)/.test(k)) all.set(k, await f.get()); for (const [k, s] of out) all.set(k, s);
   return pack(all, false);
 }
