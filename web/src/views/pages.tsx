@@ -20,9 +20,9 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         <div>
           <span class="badge">Windows · 무료 · 자동 업데이트</span>
           <h1>일 잘하는 PC 도구,<br /><em>무료로 한 번에.</em></h1>
-          <p>캡처 · PDF · 압축 · 사진 · 벡터 · 한글 문서까지.<br />설치 한 번이면 늘 최신 버전으로{isFree(c.s) ? ", 모든 기능을 무료로." : `, 광고 없이 쓰려면 ${c.s.plan_name}.`}</p>
+          <p>캡처 · PDF · 압축 · 사진 · 디자인 · 문서까지.<br />설치 한 번이면 늘 최신 버전으로{isFree(c.s) ? ", 모든 기능을 무료로." : `, 광고 없이 쓰려면 ${c.s.plan_name}.`}</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
-          {isFree(c.s) ? <a class="btn btn-lg btn-ghost" href="/hwp/">설치 없이 한글 문서 열기 →</a>
+          {isFree(c.s) ? <a class="btn btn-lg btn-ghost" href="/hwp/">설치 없이 문서 열기 →</a>
             : <a class="btn btn-lg btn-ghost" href="/pricing">광고 없이 쓰기 →</a>}
         </div>
         <div class="app-bento">
@@ -95,7 +95,7 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
         <div class="container">
           <div>
             <ProductIcon p={p} size={84} />
-            {info?.similar && <span class="badge">{info.similar}</span>}
+            {info?.tag && <span class="badge">{info.tag}</span>}
             <h1 style="font-size:44px">{info?.headline || p.name}</h1>
             <p>{info?.intro || p.tagline}</p>
             {released ? (

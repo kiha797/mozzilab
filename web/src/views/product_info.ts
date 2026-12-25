@@ -10,14 +10,14 @@ export type ProductInfo = {
   features: Feature[];
   steps: { title: string; desc: string }[];
   formats: string[];
-  similar?: string;
+  tag?: string;      // 제목 위 작은 표시. 다른 회사 제품 이름 · 파일 형식 이름은 쓰지 않는다 (CLAUDE.md)
 };
 
 export const PRODUCT_INFO: Record<string, ProductInfo> = {
   capture: {
     headline: "클릭 한 번으로 끝내는 화면 캡처 · 편집",
     intro: "원하는 부분을 찍고, 결과창에서 바로 표시·글자·모자이크까지. 보고서나 업무 메신저에 붙이기 좋은 캡처를 가장 빠르게 만들어요.",
-    similar: "알캡처 · 픽픽 대체",
+    tag: "보고서 · 업무 메신저용 캡처",
     shots: [
       { src: "/img/shots/capture-editor.png", title: "결과창에서 바로 편집", desc: "캡처하자마자 도형 · 화살표 · 글자 · 형광펜 · 모자이크로 표시하고, 오른쪽 '최근 캡처 목록'에서 다시 열 수 있어요." },
       { src: "/img/shots/capture-launcher.png", title: "작은 실행창", desc: "직접지정 · 창 · 단위영역 · 전체화면 · 스크롤 · 크기지정, 6가지 캡처를 한 줄에서 골라요. 숫자키 1~6 으로도 돼요." },
@@ -41,7 +41,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   pdf: {
     headline: "PDF 합치기 · 나누기 · 변환을 한 곳에서",
     intro: "여러 PDF를 하나로 합치거나 필요한 쪽만 뽑고, 사진을 PDF로 바꾸고, 메일로 보내기 좋게 용량까지 줄여요. 인터넷에 올리지 않고 내 PC에서 처리해서 안전해요.",
-    similar: "알PDF · 이지PDF 대체",
+    tag: "내 PC에서 안전하게 처리",
     shots: [
       { src: "/img/shots/pdf-home.png", title: "한눈에 보이는 도구", desc: "합치기 · 나누기 · 페이지 편집 · 이미지↔PDF · 용량 줄이기 · 암호를 카드로 골라요." },
       { src: "/img/shots/pdf-merge.png", title: "끌어다 놓고 합치기", desc: "PDF 파일을 끌어다 놓고 순서만 정하면 한 파일로 합쳐져요." },
@@ -65,7 +65,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
   zip: {
     headline: "암호 압축까지 되는 무료 압축 프로그램",
     intro: "파일에서 오른쪽 클릭 한 번으로 압축하고 풀어요. 다른 PC에서 만든 ZIP의 한글 이름이 깨져 있으면 자동으로 고쳐 줘요.",
-    similar: "알집 · 반디집 대체",
+    tag: "오른쪽 클릭으로 바로 압축 · 풀기",
     shots: [
       { src: "/img/shots/zip-home.png", title: "간단한 첫 화면", desc: "압축하기 · 압축 파일 열기 · 바로 풀기, 세 가지만 기억하면 돼요." },
       { src: "/img/shots/zip-view.png", title: "압축 파일 안 미리 보기", desc: "풀기 전에 안에 든 파일과 폴더를 보고, 필요한 것만 골라 풀 수 있어요." },
@@ -87,13 +87,13 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["ZIP", "7Z", "TAR", "TAR.GZ", "TAR.BZ2", "TAR.XZ"],
   },
   photo: {
-    headline: "포토샵을 그대로, 모찌포토",
-    intro: "포토샵과 거의 같은 화면 · 메뉴 · 단축키라서 쓰던 그대로 바로 쓸 수 있어요. PSD 파일을 레이어 그대로 열고 저장하고, 무료로 써요.",
-    similar: "포토샵 · 포토피아 대체",
+    headline: "레이어로 다루는 전문가급 이미지 편집, 모찌포토",
+    intro: "상품 사진 · 배너 · 썸네일을 레이어로 나눠 작업해요. 마스크 · 색 보정 · 문자 · 필터까지 갖춘 이미지 편집기를 무료로 쓸 수 있고, 레이어를 살린 채 저장해 언제든 다시 고쳐요.",
+    tag: "상품 사진 · 배너 · 썸네일",
     shots: [
-      { src: "/img/shots/photo-editor.png", title: "포토샵과 같은 작업 화면", desc: "왼쪽 도구 상자, 위쪽 옵션 막대, 오른쪽 색상 · 속성 · 레이어 패널까지 익숙한 그대로예요." },
-      { src: "/img/shots/photo-menu.png", title: "필터 · 조정 메뉴", desc: "흐림 · 선명하게 · 왜곡 · 노이즈 같은 필터와 레벨 · 곡선 · 색조/채도 같은 보정이 메뉴에 그대로 있어요." },
-      { src: "/img/shots/photo-start.png", title: "시작 화면", desc: "새 문서 · 열기 · 최근 파일. PSD · PNG · JPG 파일을 끌어다 놓아도 열려요." },
+      { src: "/img/shots/photo-editor.png", title: "한눈에 보이는 작업 화면", desc: "왼쪽에 도구, 위쪽에 옵션, 오른쪽에 색상 · 속성 · 레이어. 필요한 기능이 늘 같은 자리에 있어요." },
+      { src: "/img/shots/photo-menu.png", title: "필터 · 조정 메뉴", desc: "흐림 · 선명하게 · 왜곡 · 노이즈 같은 필터와 레벨 · 곡선 · 색조/채도 같은 보정을 메뉴에서 바로 골라요." },
+      { src: "/img/shots/photo-start.png", title: "시작 화면", desc: "새 문서 · 열기 · 최근 파일. 사진 파일을 끌어다 놓아도 열려요." },
     ],
     features: [
       { icon: "🧱", title: "레이어 · 마스크", desc: "레이어 그룹, 레이어 마스크, 조정 레이어, 혼합 모드" },
@@ -101,47 +101,47 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🪄", title: "선택 도구", desc: "사각형 · 올가미 · 빠른 선택 · 마술봉 · 색상 범위" },
       { icon: "🖌️", title: "브러시 · 복구", desc: "브러시 사전 설정, 복제 도장, 복구 브러시, 지우개" },
       { icon: "🔤", title: "문자 · 펜", desc: "나중에 다시 고칠 수 있는 문자 레이어, 펜 도구로 패스" },
-      { icon: "📁", title: "PSD 호환", desc: "포토샵 PSD · PSB 를 레이어 그대로 열고 저장" },
-      { icon: "⌨️", title: "포토샵 단축키", desc: "V · M · B · Ctrl+J · Ctrl+T 등 손에 익은 그대로" },
+      { icon: "📁", title: "레이어 그대로 저장", desc: "레이어가 살아 있는 작업 파일을 열고 저장해 나중에 다시 편집" },
+      { icon: "⌨️", title: "빠른 단축키", desc: "이동 V · 선택 M · 브러시 B · 레이어 복제 Ctrl+J · 변형 Ctrl+T" },
       { icon: "💻", title: "내 PC 에서", desc: "인터넷 없이도 동작, 파일이 밖으로 나가지 않아요" },
     ],
     steps: [
-      { title: "파일 열기", desc: "PSD · JPG · PNG 파일에서 오른쪽 클릭 → '모찌포토로 편집', 또는 [파일 → 열기]." },
-      { title: "편집", desc: "포토샵처럼 레이어를 만들고 도구로 편집하세요. 메뉴 이름도 포토샵과 같아요." },
-      { title: "저장 · 내보내기", desc: "PSD 로 저장하면 레이어가 그대로 남고, [파일 → 내보내기]로 PNG · JPG 를 만들어요." },
+      { title: "파일 열기", desc: "사진 파일(JPG · PNG 등)에서 오른쪽 클릭 → '모찌포토로 편집', 또는 [파일 → 열기]." },
+      { title: "편집", desc: "레이어를 만들고 도구로 편집하세요. 원본은 그대로 두고 위에 덧입히는 방식이라 언제든 되돌릴 수 있어요." },
+      { title: "저장 · 내보내기", desc: "작업 파일로 저장하면 레이어가 그대로 남고, [파일 → 내보내기]로 PNG · JPG 를 만들어요." },
     ],
-    formats: ["PSD", "PSB", "PNG", "JPG", "WEBP", "TIFF", "GIF", "BMP", "TGA", "ICO", "XCF", "KRA", "ORA"],
+    formats: ["PNG", "JPG", "WEBP", "TIFF", "GIF", "BMP", "TGA", "ICO", "레이어 작업 파일"],
   },
   hwp: {
-    headline: "한글(HWP) 문서를 무료로, 모찌한글",
-    intro: "한컴오피스가 없어도 .hwp · .hwpx 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본 그대로 보여 주고, PDF 로도 저장할 수 있어요.",
-    similar: "한컴오피스 한글 · 한컴뷰어 대체",
+    headline: "보고서 · 공문서를 무료로 편집, 모찌한글",
+    intro: "유료 프로그램이 없어도 받은 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본에 가깝게 보여 주고, PDF 로도 저장할 수 있어요.",
+    tag: "보고서 · 공문서 · 시험지",
     shots: [
-      { src: "/img/shots/hwp-editor.png", title: "한글과 비슷한 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자까지 한글과 비슷해요. 수식 · 다단 시험지도 원본 그대로 보여요." },
-      { src: "/img/shots/hwp-table.png", title: "공문서 · 보고서도 그대로", desc: "제안요청서 · 공문 같은 문서를 글꼴 · 그림 · 테두리까지 원본에 가깝게 보여 주고 고칠 수 있어요." },
-      { src: "/img/shots/hwp-menu.png", title: "익숙한 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표 메뉴와 단축키(Alt+Enter 줄 추가 등)가 한글과 비슷해요." },
+      { src: "/img/shots/hwp-editor.png", title: "바로 익숙해지는 편집 화면", desc: "메뉴 · 도구 막대 · 서식 막대 · 눈금자를 갖춘 화면에서 글자와 문단을 바로 고쳐요." },
+      { src: "/img/shots/hwp-table.png", title: "공문서 · 보고서도 그대로", desc: "보고서 · 공문 같은 문서를 표 · 글꼴 · 그림 · 테두리까지 원본에 가깝게 보여 주고 고칠 수 있어요." },
+      { src: "/img/shots/hwp-menu.png", title: "찾기 쉬운 메뉴", desc: "파일 · 편집 · 보기 · 입력 · 서식 · 쪽 · 표로 나뉜 메뉴와 단축키(Alt+Enter 줄 추가 등)로 빠르게 작업해요." },
     ],
     features: [
-      { icon: "📄", title: "HWP · HWPX 열기", desc: "한글 5.0(.hwp) · 개방형(.hwpx) 문서, HML 일부도" },
-      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 HWP 또는 HWPX 로 저장" },
+      { icon: "📄", title: "받은 문서 바로 열기", desc: "관공서 · 학교 · 회사에서 주고받는 국내 문서 파일을 변환 없이" },
+      { icon: "✍️", title: "편집 · 저장", desc: "글자 · 문단 서식을 고치고 받은 형식 그대로 저장" },
       { icon: "📊", title: "표 · 그림 · 차트", desc: "표 나누기 · 셀 편집, 그림 · 차트 · 수식 표시" },
       { icon: "📑", title: "쪽 설정", desc: "다단 · 머리말/꼬리말 · 바탕쪽 · 각주 · 쪽 번호" },
       { icon: "🔍", title: "찾기 · 바꾸기", desc: "찾기, 찾아 바꾸기, 찾아가기(쪽 이동)" },
-      { icon: "🖨️", title: "PDF · 인쇄", desc: "PDF 로 저장 · 인쇄, HTML · Word(.doc) 로 내보내기" },
+      { icon: "🖨️", title: "PDF · 인쇄", desc: "PDF 로 저장 · 인쇄, 웹 문서(HTML)로 내보내기" },
       { icon: "🆚", title: "문서 비교", desc: "두 문서의 다른 부분을 한눈에" },
-      { icon: "🖱️", title: "두 번 눌러 열기", desc: "한컴오피스가 없는 PC 에서는 .hwp 를 두 번 누르면 바로 열려요" },
+      { icon: "🖱️", title: "두 번 눌러 열기", desc: "다른 문서 프로그램이 없는 PC 에서는 문서를 두 번 누르면 바로 열려요" },
     ],
     steps: [
-      { title: "문서 열기", desc: ".hwp · .hwpx 파일에서 오른쪽 클릭 → '모찌한글로 열기', 또는 [파일 → 열기]." },
-      { title: "고치기", desc: "한글처럼 글자를 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
-      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. HWP 형식 · HWPX 형식 · PDF 로 저장할 수 있어요." },
+      { title: "문서 열기", desc: "문서 파일에서 오른쪽 클릭 → '모찌한글로 열기', 또는 [파일 → 열기]." },
+      { title: "고치기", desc: "글자를 눌러 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
+      { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. 받은 형식 그대로, 또는 PDF 로 저장할 수 있어요." },
     ],
-    formats: ["HWP", "HWPX", "HML", "PDF 저장", "HTML", "DOC"],
+    formats: ["국내 문서 파일", "PDF 저장", "HTML 내보내기"],
   },
   remote: {
     headline: "휴대폰으로 내 PC를 원격 조작, 모찌원격",
     intro: "회사 · 집 PC에 모찌원격을 켜 두면, 휴대폰이나 다른 PC 의 브라우저에서 접속 번호와 비밀번호만으로 그 PC 화면을 보고 마우스 · 키보드로 조작해요. 접속하는 쪽은 설치가 필요 없어요.",
-    similar: "팀뷰어 · 애니데스크 · 크롬 원격 데스크톱 대체",
+    tag: "접속하는 쪽은 설치 없이",
     shots: [
       { src: "/img/shots/remote-host.png", title: "번호와 비밀번호만 알려 주면 끝", desc: "PC에 모찌원격을 켜면 9자리 접속 번호와 6자리 비밀번호가 보여요. 비밀번호는 연결이 끝나면 자동으로 바뀌어요." },
       { src: "/img/shots/remote-phone.png", title: "휴대폰에서 PC 조작", desc: "탭하면 클릭, 길게 누르면 오른쪽 클릭, 두 손가락으로 확대 · 스크롤. 키보드 버튼으로 한글도 바로 입력해요." },
@@ -165,29 +165,29 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     formats: ["Windows 10 · 11 (조작할 PC)", "아이폰 · 안드로이드", "Windows · Mac 브라우저"],
   },
   vector: {
-    headline: "일러스트레이터를 그대로, 모찌벡터",
-    intro: "일러스트레이터와 거의 같은 화면 · 도구 · 단축키로 로고 · 아이콘 · 포스터 · 명함을 만들어요. SVG · PDF · AI 파일을 열고 저장할 수 있어요.",
-    similar: "일러스트레이터 · 벡터피아 대체",
+    headline: "확대해도 선명한 벡터 디자인, 모찌벡터",
+    intro: "로고 · 아이콘 · 포스터 · 명함을 아무리 키워도 깨지지 않는 선으로 그려요. 펜 · 도형 · 문자 도구를 무료로 쓰고, 인쇄용 PDF 와 웹용 SVG 로 저장해요.",
+    tag: "로고 · 명함 · 인쇄물",
     shots: [
-      { src: "/img/shots/vector-editor.png", title: "일러스트레이터와 같은 작업 화면", desc: "왼쪽 도구 상자, 위쪽 컨트롤 막대, 오른쪽 속성 · 레이어 · 라이브러리 패널이 익숙한 그대로예요." },
-      { src: "/img/shots/vector-menu.png", title: "개체 · 효과 메뉴", desc: "패스파인더, 정렬, 변형, 패턴, 효과 메뉴가 일러스트레이터처럼 들어 있어요." },
+      { src: "/img/shots/vector-editor.png", title: "정돈된 작업 화면", desc: "왼쪽에 그리기 도구, 오른쪽에 속성 · 레이어 · 라이브러리. 고른 개체의 색과 크기를 바로 바꿔요." },
+      { src: "/img/shots/vector-menu.png", title: "개체 · 효과 메뉴", desc: "도형 합치기 · 빼기, 정렬, 변형, 패턴, 효과를 메뉴에서 골라 써요." },
       { src: "/img/shots/vector-start.png", title: "시작 화면", desc: "레터 · A4 · 웹 · 휴대폰 · 엽서 · SNS 크기로 바로 새 문서를 만들어요." },
     ],
     features: [
       { icon: "🖋️", title: "펜 · 곡선", desc: "펜 · 곡률 · 연필 · 브러시 도구, 기준점 편집" },
       { icon: "🔷", title: "도형", desc: "사각형 · 원 · 다각형 · 별 · 선, 모서리 둥글리기" },
-      { icon: "🧩", title: "패스파인더", desc: "합치기 · 빼기 · 교차 · 나누기" },
+      { icon: "🧩", title: "도형 합치기", desc: "합치기 · 빼기 · 교차 · 나누기" },
       { icon: "🔤", title: "문자", desc: "글상자 · 패스 위의 문자 · 윤곽선 만들기" },
       { icon: "🎨", title: "색 · 그레이디언트", desc: "견본 · 그레이디언트 · 패턴 · 투명도" },
       { icon: "📐", title: "대지 · 정렬", desc: "여러 대지, 안내선, 격자, 정렬 · 분포" },
-      { icon: "📁", title: "파일 호환", desc: "SVG · PDF · AI(PDF 호환) · EPS 열기, SVG · PDF 저장" },
-      { icon: "⌨️", title: "일러스트 단축키", desc: "V · A · P · M · L · Ctrl+G 등 손에 익은 그대로" },
+      { icon: "📁", title: "파일 호환", desc: "SVG · PDF · EPS 열기, SVG · PDF 저장" },
+      { icon: "⌨️", title: "빠른 단축키", desc: "선택 V · 펜 P · 사각형 M · 원 L · 묶기 Ctrl+G" },
     ],
     steps: [
       { title: "새 문서", desc: "시작 화면에서 크기(A4 · 웹 · 명함 등)를 고르세요. SVG 파일에서 오른쪽 클릭 → '모찌벡터로 열기'도 돼요." },
       { title: "그리기", desc: "도형 · 펜 · 문자 도구로 그리고, 오른쪽 속성 패널에서 색과 선을 바꿔요." },
       { title: "저장 · 내보내기", desc: "작업 파일로 저장하고, SVG · PDF · PNG 로 내보내 인쇄소 · 웹에 써요." },
     ],
-    formats: ["SVG", "PDF", "AI", "EPS", "PNG", "JPG"],
+    formats: ["SVG", "PDF", "EPS", "PNG", "JPG"],
   },
 };
