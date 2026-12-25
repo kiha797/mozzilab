@@ -572,6 +572,7 @@ jobs:
             | 📸 MozziCapture (화면 캡처) | `MozziCapture_Setup.exe` |
             | 📄 MozziPDF (PDF 편집) | `MozziPDF_Setup.exe` |
             | 🗜️ MozziZip (압축) | `MozziZip_Setup.exe` |
+            | 🗒️ MozziMemo (화면에 붙이는 메모) | `MozziMemo_Setup.exe` |
             | 🎨 MozziPhoto (이미지 편집) | `MozziPhoto_Setup.exe` |
             | ✒️ MozziVector (벡터 디자인) | `MozziVector_Setup.exe` |
             | 📝 MozziDocs (문서 편집) | `MozziDocs_Setup.exe` |

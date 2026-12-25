@@ -185,7 +185,7 @@ def main():
     write(os.path.join(ROOT, "mochi_remote", "ui", "icon.svg"), app_svg("remote"))
     for n in (192, 512):   # 휴대폰 홈 화면 아이콘 (홈페이지 /remote/)
         render(app_svg("remote"), n).save(os.path.join(web, "..", "remote", f"icon-{n}.png"))
-    for slug in ("capture", "pdf", "zip"):
+    for slug in ("capture", "pdf", "zip", "memo"):
         d = os.path.join(ROOT, f"mochi_{slug}", "assets")
         img = render(app_svg(slug), 256)
         img.save(os.path.join(d, "app.png"))

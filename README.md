@@ -15,6 +15,7 @@
 | **MozziCapture** | 직접지정 · 창 · 단위영역 · 전체화면 · 스크롤 · 크기지정 캡처, 도형·펜·모자이크 편집 | ✅ v1.0.0 |
 | **MozziPDF** | 합치기 · 나누기 · 페이지 편집 · 이미지↔PDF · 용량 줄이기 · 암호 | ✅ v1.0.0 |
 | **MozziZip** | ZIP · 7Z 압축/풀기, TAR 풀기, 암호, 한글 이름 복구, 오른쪽 클릭 메뉴 | ✅ v1.0.0 |
+| **MozziMemo** | 화면에 붙이는 메모 — 체크 상자 · 사진 · 알림 · 비밀번호 잠금 · 자석 · 백업 · 여러 PC 맞추기 (웹 메모와 백업 파일 공용) | 🆕 |
 | **MozziPhoto** | 레이어 기반 이미지 편집 — 마스크 · 조정 레이어 · 레이어 스타일 · 문자 · 펜 · 브러시 · 필터 | ✅ v1.2.0 |
 | **MozziVector** | 벡터 디자인 — 펜 · 도형 · 문자 · 도형 합치기 · 대지 · 심볼 · SVG/PDF | ✅ v1.2.0 |
 | **MozziDocs** | 보고서 · 공문서 열기 · 편집 · 저장, 표 · 수식 · 그림, PDF 저장 | 🆕 v1.3.0 |
@@ -35,6 +36,7 @@
 | [`mochi_capture/`](mochi_capture) | MozziCapture PC 프로그램 (Python · PySide6) |
 | [`mochi_pdf/`](mochi_pdf) | MozziPDF PC 프로그램 |
 | [`mochi_zip/`](mochi_zip) | MozziZip PC 프로그램 |
+| [`mochi_memo/`](mochi_memo) | MozziMemo PC 프로그램 |
 | [`mochi_photo/`](mochi_photo) · [`mochi_vector/`](mochi_vector) | MozziPhoto · MozziVector 설치 설정 |
 | [`artcraft_kit/`](artcraft_kit) | MozziPhoto · MozziVector 빌드 도구 (Rust 모찌LAB. 연동 포함) |
 | [`shared/`](shared) | 모든 프로그램이 함께 쓰는 코드 (로그인 · 광고 · 디자인 · 창 틀) |

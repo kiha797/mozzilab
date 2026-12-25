@@ -15,17 +15,21 @@
 - 홈페이지(`web/`)만 바꾼 경우는 Cloudflare 가 자동 배포하고 설치파일은 새로 만들지 않는다.
 
 ## 구성
-- `mochi_capture`, `mochi_pdf`, `mochi_zip`: 파이썬(PySide6) 프로그램, 공통 코드는 `shared/`
+- `mochi_capture`, `mochi_pdf`, `mochi_zip`, `mochi_memo`: 파이썬(PySide6) 프로그램, 공통 코드는 `shared/`
 - `mochi_photo`, `mochi_vector`: 오픈소스 PhotoCraft · VectorCraft(MIT/Apache-2.0)를 `artcraft_kit/apply.py` 로 바꿔서 Rust 로 빌드.
   화면에는 원본 이름 · 출처를 표시하지 않는다(사용자 요청). 단, 라이선스 파일은 설치 폴더 `licenses` 에 꼭 넣는다(라이선스 의무).
 - `mochi_remote`: MozziRemote (원격 접속). 조작할 PC 에 설치하는 Tauri 앱(화면 캡처 · 입력은 Rust, 연결은 `ui/host.js` WebRTC).
   접속하는 쪽은 홈페이지 `web/public/remote/` (PC 브라우저 · 휴대폰), 소개(신호) 서버는 `web/src/remote.ts` (Durable Object).
   빌드 전 `python mochi_remote/prepare.py <버전>` 이 로그인 · 광고 · 업데이트 코드(`src/mozzi.rs`)를 만든다.
+- MozziMemo(화면에 붙이는 메모, 2026-12-25)는 웹(`web/public/memo/`, 통합 웹 `/app/memo/`)과 PC(`mochi_memo/`)가 따로 있고 **자료 형식이 같다**.
+  - `memo/model.js` 와 `mochi_memo/model.py` 는 같은 계산이다(잠금 · 백업 `.mozzimemo` · 배치 · 되풀이 알림). 한쪽을 고치면 다른 쪽도 고친다.
+  - 메모 내용은 서버로 보내지 않는다. 웹은 브라우저 저장소, PC 는 `%APPDATA%\MochiMemo` 에 윈도우 자료 보호 기능으로 암호화해서 둔다. 잠근 메모는 비밀번호로 한 번 더 암호화하고 비밀번호는 저장하지 않는다.
+  - PC 쪽 화면 점검: `python mochi_memo/main.py --selftest <폴더>` 가 기능을 확인하고 화면 그림을 남긴다. 「포스트잇」은 다른 회사 상표라 쓰지 않는다.
 - `web/`: 홈페이지 (Cloudflare Workers + D1 `mozzilab-db`)
 - 커밋 작성자: Claude <noreply@anthropic.com>
 
 ## 제품 이름 (2026-12-25 대표님 결정: 해외에서도 쓰기 좋게 영문)
-- 화면에 보이는 이름: MozziCapture, MozziPDF, MozziZip, MozziPhoto, MozziVector, MozziDocs, MozziRemote. 회사 이름은 모찌LAB. 그대로.
+- 화면에 보이는 이름: MozziCapture, MozziPDF, MozziZip, MozziPhoto, MozziVector, MozziDocs, MozziRemote, MozziMemo. 회사 이름은 모찌LAB. 그대로.
 - 웹에만 있는 프로그램(설치파일 · DB 제품 없음): MozziCell(표 계산), MozziSlide(발표 자료), MozziCAD(도면). 홈페이지 소개는 `web/src/views/pages.tsx` 의 `WEB_ONLY`.
 - **속 이름은 바꾸지 않는다**: 폴더 `mochi_*`, 실행 파일 · APP_ID `Mochi…`, 설정 폴더, 레지스트리, 제품 코드(DB slug) `hwp`.
   바꾸면 설치된 PC 의 자동 업데이트와 설정이 끊긴다.
@@ -34,7 +38,7 @@
 - 예전 이름으로 저장된 것(`사진\모찌캡처`, 벡터의 색상 설정 · 템플릿 폴더)은 계속 읽는다. 이 처리를 지우지 않는다.
 
 ## 통합 웹 `/app/` (2026-12-25)
-- 한 화면에서 위쪽 메뉴로 Docs · Cell · Slide · PDF · Zip · Photo · Vector · CAD · Remote 9개를 바꿔 쓰는 웹. 모두 고정 파일(`web/public/app/`)이고 파일 처리는 이용자 브라우저 안에서만 한다.
+- 한 화면에서 위쪽 메뉴로 Docs · Cell · Slide · Memo · PDF · Zip · Photo · Vector · CAD · Remote 10개를 바꿔 쓰는 웹. 모두 고정 파일(`web/public/app/`)이고 파일 처리는 이용자 브라우저 안에서만 한다.
 - **로그인하지 않은 방문자는 서버(Worker · D1)를 한 번도 부르지 않게 유지한다**(무료 한도 보호). 로그인 여부는 홈페이지가 남기는 localStorage `mz_in` 표시가 있을 때만 `/docs-me` 로 묻는다.
 - 화면 글 · 메뉴는 `web/scripts/make-app.mjs` 에서 고치고 `node web/scripts/make-app.mjs` 로 다시 만든다(`index.html` 을 직접 고치지 않는다). 동작은 `app/js/`(shell 틀, pdf-*, zip-*, ui 공통).
 - MozziCell(`web/public/cell/`) · MozziSlide(`slide/`) · MozziCAD(`cad/`)는 `/app/` 안에 iframe 으로 들어간다. 같이 쓰는 부품은 `app/office.css`, `app/js/office.js`(열기 · 저장 · 인쇄 · 임시 저장), `chart.js`, `pkg.js`.

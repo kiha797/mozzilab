@@ -1,0 +1,21 @@
+"""MozziMemo 브랜드 정보"""
+import os
+
+BRAND_NAME = "모찌LAB."
+BRAND_NAME_EN = "MozziLab"
+APP_NAME = "MozziMemo"
+APP_ID = "MochiMemo"
+APP_SLUG = "memo"              # 서버에 등록된 제품 코드
+APP_VERSION = "1.0.0"
+SERVER_URL = os.environ.get("MOCHI_SERVER", "https://mozzilab.labelpos.com").rstrip("/")
+
+# 프로그램 아이콘 (남색 바탕 + 노란 메모지)
+APP_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gmemo" x1="0" '
+           'y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A5AA8"/><stop offset="1" stop-color="#1A2352"/><'
+           '/linearGradient><linearGradient id="gmemoh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color='
+           '"#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient><'
+           '/defs><rect width="64" height="64" rx="15" fill="url(#gmemo)"/><rect width="64" height="64" rx="15" '
+           'fill="url(#gmemoh)"/><path d="M18 13h28a4 4 0 0 1 4 4v20L37 51H18a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4Z" f'
+           'ill="#FFE37A"/><path d="M50 37H41a4 4 0 0 0-4 4v10Z" fill="#F2B92E"/><path d="M20.5 25l3 3 5.5-6" fi'
+           'll="none" stroke="#1A2352" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path '
+           'd="M34 25.5h9M21 37h11" stroke="#1A2352" stroke-width="3.6" stroke-linecap="round"/></svg>')

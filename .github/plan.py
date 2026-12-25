@@ -9,6 +9,7 @@ PY = {
     "pdf": {"dir": "mochi_pdf", "exe": "MochiPDF", "name": "MozziPDF",
             "extra": "--collect-all pypdfium2 --collect-all pypdfium2_raw"},
     "zip": {"dir": "mochi_zip", "exe": "MochiZip", "name": "MozziZip", "extra": "--collect-submodules py7zr"},
+    "memo": {"dir": "mochi_memo", "exe": "MochiMemo", "name": "MozziMemo", "extra": ""},
 }
 CRAFT = {
     "photo": {"app": "photo", "dir": "mochi_photo", "exe": "MochiPhoto", "name": "MozziPhoto", "pkg": "photocraft"},
