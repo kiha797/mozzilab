@@ -1,4 +1,4 @@
-"""알캡처 '실행창'과 같은 캡처 도구 막대"""
+"""실행창(캡처 도구 막대)"""
 from PySide6.QtCore import QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QToolButton, QWidget
@@ -79,7 +79,7 @@ class Launcher(QWidget):
 
     def _button(self, text, icon_name, slot, tip=""):
         b = QToolButton()
-        b.setProperty("role", "launch")           # 알캡처처럼 작고 촘촘한 버튼
+        b.setProperty("role", "launch")           # 작고 촘촘한 버튼
         b.setText(text)
         b.setIcon(icon(icon_name))
         b.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)

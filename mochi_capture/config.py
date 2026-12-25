@@ -23,7 +23,9 @@ def app_dir():
 
 
 def default_save_dir():
-    return os.path.join(os.path.expanduser("~"), "Pictures", APP_NAME)
+    pictures = os.path.join(os.path.expanduser("~"), "Pictures")
+    old = os.path.join(pictures, "모찌캡처")     # 예전 이름 시절부터 쓰던 폴더가 있으면 그대로 쓴다
+    return old if os.path.isdir(old) else os.path.join(pictures, APP_NAME)
 
 
 HOTKEY_MODES = ["region", "window", "unit", "full", "scroll", "fixed"]
@@ -66,7 +68,7 @@ ADVANCED_DEFAULTS = {
     "name_counter": False,         # 파일명 끝에 일련번호 붙이기
     "name_counter_next": 1,
     "auto_save": False,            # 자동저장 설정 사용
-    "save_dir": "",                # 저장위치 (비어 있으면 '사진\모찌캡처')
+    "save_dir": "",                # 저장위치 (비어 있으면 '사진\MozziCapture')
     "fixed_presets": [],           # 크기지정 캡처 프리셋 [[가로, 세로], ...] 최대 6개
     "scroll_delay": 450,           # 스크롤 캡처 대기시간(ms)
 }

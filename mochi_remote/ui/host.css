@@ -1,4 +1,4 @@
-/* 모찌원격 (호스트 창) — 모찌LAB. 2026 디자인: 인디고 블루 + 남색 */
+/* MozziRemote (호스트 창) — 모찌LAB. 2026 디자인: 인디고 블루 + 남색 */
 :root { --brand: #4f5bff; --brand-soft: #eef0ff; --ink: #0f172a; --ink-2: #475569; --ink-3: #94a3b8; --line: #e2e8f0; --ok: #14b8a6; --danger: #ef4444; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }

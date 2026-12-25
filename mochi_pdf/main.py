@@ -1,4 +1,4 @@
-"""모찌PDF - PDF 합치기 · 나누기 · 페이지 편집 · 이미지↔PDF · 용량 줄이기 · 암호"""
+"""MozziPDF - PDF 합치기 · 나누기 · 페이지 편집 · 이미지↔PDF · 용량 줄이기 · 암호"""
 import os
 import sys
 

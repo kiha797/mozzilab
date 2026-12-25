@@ -62,8 +62,8 @@ export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: 
           <a class="logo" href="/" title={occasionLabel(c.occasion)}><MochiLogo occ={c.occasion} id="mh" />{BRAND.name}<small>{BRAND.en}</small></a>
           <nav class="nav">
             <a href="/#products">제품</a>
-            <a href="/products/capture">모찌캡처</a>
-            {isFree(c.s) ? <a href="/products/hwp">모찌한글</a> : <a href="/pricing">{c.s.plan_name}</a>}
+            <a href="/products/capture">MozziCapture</a>
+            {isFree(c.s) ? <a href="/products/docs">MozziDocs</a> : <a href="/pricing">{c.s.plan_name}</a>}
             <a href="/pricing#faq">고객지원</a>
           </nav>
           {c.me ? (

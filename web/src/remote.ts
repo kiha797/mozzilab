@@ -1,4 +1,4 @@
-// 모찌원격: 원격 접속 "소개" 서버 (Durable Object + 웹소켓)
+// MozziRemote: 원격 접속 "소개" 서버 (Durable Object + 웹소켓)
 // - 제어될 PC(호스트)는 켜져 있는 동안 /api/remote/host 에 연결해 둔다 (접속 번호마다 방 1개)
 // - 접속하는 기기(뷰어: PC 브라우저 · 휴대폰)는 /api/remote/view 로 같은 방에 들어온다
 // - 이 서버는 두 쪽의 메시지(비밀번호 확인 요청, WebRTC 연결 정보)를 서로 전달만 한다.

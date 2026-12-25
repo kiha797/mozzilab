@@ -8,11 +8,12 @@ Thumbs.db
 # 웹사이트 (Cloudflare)
 web/node_modules/
 web/.wrangler/
-# 모찌한글 웹 (배포할 때 최신 릴리스에서 받아 옴)
+# MozziDocs 웹 (배포할 때 최신 릴리스에서 받아 옴)
 web/public/hwp/
+web/public/docs/
 web/.dev.vars
 
-# PC 프로그램 빌드 결과 (모찌캡처·모찌PDF·모찌압축)
+# PC 프로그램 빌드 결과 (MozziCapture·MozziPDF·MozziZip)
 */venv/
 */build/
 */dist/
@@ -23,7 +24,7 @@ web/.dev.vars
 node_modules/
 .wrangler/
 
-# 모찌원격: 빌드할 때 만들어지는 파일
+# MozziRemote: 빌드할 때 만들어지는 파일
 mochi_remote/src/mozzi.rs
 mochi_remote/target/
 mochi_remote/gen/

@@ -1,9 +1,9 @@
-"""모찌PDF 브랜드 정보"""
+"""MozziPDF 브랜드 정보"""
 import os
 
 BRAND_NAME = "모찌LAB."
 BRAND_NAME_EN = "MozziLab"
-APP_NAME = "모찌PDF"
+APP_NAME = "MozziPDF"
 APP_ID = "MochiPDF"
 APP_SLUG = "pdf"               # 서버에 등록된 제품 코드
 APP_VERSION = "1.0.0"

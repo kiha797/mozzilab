@@ -2,7 +2,7 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { hashPassword, oauthProfile, PROVIDERS, providerEnabled, providerKeys, randomToken, safeNext, saveSession, sha256, verifyPassword } from "../auth";
 import { issueBillingKey, startSubscription, tossEnabled } from "../billing";
-import { activeDevices, getUserByEmail, isFree, now, validSubscription, fmt, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
+import { activeDevices, getUserByEmail, isFree, now, slugFromUrl, urlSlug, validSubscription, fmt, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
 import { type AppEnv, type C, flashRedirect, form, login, pageCtx, siteUrl } from "../ctx";
 import * as V from "../views/pages";
 import { notifyUser } from "../live";
@@ -20,25 +20,28 @@ site.get("/", async (c) => {
   return c.html(<V.Home c={pageCtx(c)} products={products} />);
 });
 
-// 모찌한글 웹(/hwp/)이 묻는 로그인 · 유료 여부 (홈페이지 로그인을 그대로 씀)
-site.get("/hwp-me", (c) => {
+// MozziDocs 웹(/docs/)이 묻는 로그인 · 유료 여부 (홈페이지 로그인을 그대로 씀)
+for (const path of ["/docs-me", "/hwp-me"]) site.get(path, (c) => {
   const u = c.get("user");
   return c.json({ logged_in: !!u, name: u ? (u.name || u.email.split("@")[0]) : "", premium: c.get("premium") },
     200, { "Cache-Control": "no-store" });
 });
-site.get("/hwp", (c) => c.redirect("/hwp/", 301));
+site.get("/docs", (c) => c.redirect("/docs/", 301));
+// 예전 주소로 들어온 사람은 새 주소로
+for (const path of ["/hwp", "/hwp/*"]) site.get(path, (c) => c.redirect("/docs/", 301));
+site.get("/products/hwp", (c) => c.redirect("/products/docs", 301));
 
 site.get("/products/:slug", async (c) => {
-  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(c.req.param("slug")).first<Product>();
+  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(slugFromUrl(c.req.param("slug"))).first<Product>();
   if (!p) return c.notFound();
   return c.html(<V.ProductPage c={pageCtx(c)} p={p} />);
 });
 
 site.get("/download/:slug", async (c) => {
-  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(c.req.param("slug")).first<Product>();
+  const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ?").bind(slugFromUrl(c.req.param("slug"))).first<Product>();
   if (!p) return c.notFound();
   if (p.status !== "released" || !p.download_url)
-    return flashRedirect(c, "info", `${p.name}은(는) 곧 출시됩니다. 조금만 기다려 주세요!`, `/products/${p.slug}`);
+    return flashRedirect(c, "info", `${p.name}은(는) 곧 출시됩니다. 조금만 기다려 주세요!`, `/products/${urlSlug(p.slug)}`);
   await c.env.DB.prepare("UPDATE products SET downloads = downloads + 1 WHERE id = ?").bind(p.id).run();
   return c.redirect(p.download_url);
 });

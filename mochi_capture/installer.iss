@@ -1,6 +1,6 @@
-﻿; 모찌캡처 설치 프로그램 만들기 (Inno Setup 6 용)
+﻿; MozziCapture 설치 프로그램 만들기 (Inno Setup 6 용)
 ; 사용법: 3_build_exe.bat 실행 후, 이 파일을 Inno Setup 으로 열고 [Build] > [Compile]
-#define MyAppName "모찌캡처"
+#define MyAppName "MozziCapture"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
@@ -15,6 +15,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL=https://mozzilab.labelpos.com
 DefaultDirName={autopf}\MochiCapture
 DefaultGroupName={#MyAppName}
+UsePreviousGroup=no
 OutputDir=installer_output
 OutputBaseFilename=MochiCapture_Setup
 SetupIconFile=assets\app.ico
@@ -34,6 +35,13 @@ Name: "startup"; Description: "Windows 시작 시 자동 실행"; GroupDescripti
 [Files]
 Source: "dist\MochiCapture\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; 예전 이름(모찌캡처)의 바로가기 정리 (새 이름으로 다시 만든다)
+Type: files; Name: "{autodesktop}\모찌캡처.lnk"
+Type: files; Name: "{autoprograms}\모찌캡처\모찌캡처.lnk"
+Type: files; Name: "{autoprograms}\모찌캡처\모찌캡처 제거.lnk"
+Type: dirifempty; Name: "{autoprograms}\모찌캡처"
+
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{group}\{#MyAppName} 제거"; Filename: "{uninstallexe}"
@@ -43,7 +51,7 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "MochiCapture"; ValueData: """{app}\{#MyAppExeName}"" --hidden"; Flags: uninsdeletevalue; Tasks: startup
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "모찌캡처 지금 실행"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "MozziCapture 지금 실행"; Flags: nowait postinstall skipifsilent
 ; 자동 업데이트(조용히 설치)가 끝나면 프로그램을 다시 켠다
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 

@@ -1,7 +1,7 @@
 // 홈페이지 배포 직전에 실행 (wrangler.toml 의 [build]):
-// 다운로드 페이지(GitHub Releases)에서 모찌한글 웹 버전(MochiHwp_Web.zip)을 받아 web/public/hwp 에 푼다.
+// 다운로드 페이지(GitHub Releases)에서 MozziDocs 웹 버전(MozziDocs_Web.zip)을 받아 web/public/docs 에 푼다.
 // - 받을 버전은 web/hwp-version.txt (설치파일 배포가 끝나면 자동으로 바뀜)
-// - 받지 못하면 배포를 멈춰서, 홈페이지에 /hwp/ 가 빠진 채로 올라가지 않게 한다
+// - 받지 못하면 배포를 멈춰서, 홈페이지에 /docs/ 가 빠진 채로 올라가지 않게 한다
 // - 내 PC 에서 시험할 때 건너뛰려면 MOZZI_SKIP_HWP=1
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
@@ -9,27 +9,29 @@ import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(WEB, "public", "hwp");
+const OUT = join(WEB, "public", "docs");
 const REPO = "kiha797/mozzilab";
 
 if (process.env.MOZZI_SKIP_HWP === "1") {
-  console.log("모찌한글 웹: 건너뜀 (MOZZI_SKIP_HWP=1)");
+  console.log("MozziDocs 웹: 건너뜀 (MOZZI_SKIP_HWP=1)");
   process.exit(0);
 }
 const version = readFileSync(join(WEB, "hwp-version.txt"), "utf8").trim();
-const url = `https://github.com/${REPO}/releases/download/v${version}/MochiHwp_Web.zip`;
-console.log(`모찌한글 웹 v${version} 받는 중: ${url}`);
+// 두 번째는 예전 파일 이름 (v1.3.11 까지)
+const urls = ["MozziDocs_Web.zip", "MochiHwp_Web.zip"].map((f) => `https://github.com/${REPO}/releases/download/v${version}/${f}`);
+console.log(`MozziDocs 웹 v${version} 받는 중`);
 
 let zip;
 for (let i = 1; i <= 4; i++) {
   try {
-    const r = await fetch(url, { redirect: "follow" });
+    let r;
+    for (const url of urls) { r = await fetch(url, { redirect: "follow" }); if (r.ok) break; }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     zip = Buffer.from(await r.arrayBuffer());
     break;
   } catch (e) {
     console.log(`  ${i}번째 실패: ${e.message}`);
-    if (i === 4) { console.error("모찌한글 웹을 받지 못해 배포를 멈춥니다."); process.exit(1); }
+    if (i === 4) { console.error("MozziDocs 웹을 받지 못해 배포를 멈춥니다."); process.exit(1); }
     await new Promise((ok) => setTimeout(ok, 2000 * i));
   }
 }
@@ -54,9 +56,12 @@ for (let n = 0; n < count; n++) {
   if (!target.startsWith(OUT)) continue; // 폴더 밖으로 나가는 이름은 무시
   const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
   const raw = zip.subarray(start, start + csize);
+  let data = method === 8 ? inflateRawSync(raw) : raw;
+  // 예전 웹 버전은 /hwp/ 주소로 만들어져 있어서 새 주소로 바꿔 준다
+  if (/\.(html|js|css|webmanifest|json)$/.test(name) && data.includes("/hwp/")) data = Buffer.from(data.toString("utf8").replaceAll("/hwp/", "/docs/"));
   mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, method === 8 ? inflateRawSync(raw) : raw);
+  writeFileSync(target, data);
   files++;
 }
 if (!existsSync(join(OUT, "index.html"))) { console.error("웹 버전에 index.html 이 없어요."); process.exit(1); }
-console.log(`모찌한글 웹 v${version} 준비 완료: 파일 ${files}개 → web/public/hwp`);
+console.log(`MozziDocs 웹 v${version} 준비 완료: 파일 ${files}개 → web/public/docs`);

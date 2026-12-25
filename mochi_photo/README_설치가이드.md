@@ -1,13 +1,13 @@
-# 모찌포토 — 레이어 기반 이미지 편집기
+# MozziPhoto — 레이어 기반 이미지 편집기
 
-모찌포토 는 오픈소스 **PhotoCraft**(아트크래프트 ArtCraft 팀 · MIT/Apache-2.0)를 바탕으로 모찌랩이 만든 프로그램입니다.
+MozziPhoto 는 오픈소스 **PhotoCraft**(아트크래프트 ArtCraft 팀 · MIT/Apache-2.0)를 바탕으로 모찌랩이 만든 프로그램입니다.
 레이어 · 마스크 · 색 보정 · 필터를 갖췄고, 모찌랩 로그인 · 광고 · 자동 업데이트가 붙어 있어요.
 
 ## 설치 (가장 쉬운 방법)
-1. https://mozzilab.labelpos.com 에서 **모찌포토** 의 **[무료 다운로드]** 를 누릅니다.
-2. 받은 `MochiPhoto_Setup.exe` 를 두 번 누르고 **[다음] → [설치]**.
+1. https://mozzilab.labelpos.com 에서 **MozziPhoto** 의 **[무료 다운로드]** 를 누릅니다.
+2. 받은 `MozziPhoto_Setup.exe` 를 두 번 누르고 **[다음] → [설치]**.
    - 파란 "Windows의 PC 보호" 창이 뜨면 **[추가 정보] → [실행]**.
-3. 바탕화면의 **모찌포토** 아이콘으로 실행! 새 버전이 나오면 자동으로 알려 줍니다.
+3. 바탕화면의 **MozziPhoto** 아이콘으로 실행! 새 버전이 나오면 자동으로 알려 줍니다.
 
 > PC 에 원본 PhotoCraft 가 깔려 있어도 괜찮아요. 설정 폴더(`%APPDATA%\\MochiPhoto`)가 따로라 서로 섞이지 않습니다.
 
@@ -15,7 +15,7 @@
 | 파일 | 내용 |
 |---|---|
 | `installer.iss` | 설치 프로그램(Inno Setup) 설정 |
-| `../artcraft_kit/apply.py` | 원본 PhotoCraft 소스를 모찌포토 로 바꾸는 스크립트 (이름 · 아이콘 · 로그인 · 광고 · 업데이트) |
+| `../artcraft_kit/apply.py` | 원본 PhotoCraft 소스를 MozziPhoto 로 바꾸는 스크립트 (이름 · 아이콘 · 로그인 · 광고 · 업데이트) |
 | `../artcraft_kit/mozzi.rs` | 모찌랩 로그인 · 광고 · 자동 업데이트 코드 (Rust) |
 | `../artcraft_kit/upstream.json` | 어느 버전의 원본을 쓸지 (커밋 번호) |
 

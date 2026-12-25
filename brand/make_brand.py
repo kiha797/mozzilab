@@ -3,9 +3,9 @@
 사용법 (저장소 맨 위에서):  python brand/make_brand.py
 만드는 것:
   web/public/img/favicon.svg, mochi.svg, apps/<제품>.svg     (홈페이지)
-  artcraft_kit/icons/<photo|vector|hwp>.svg/-1024.png/.ico (모찌포토 · 벡터 · 한글 설치파일 아이콘)
-  mochi_remote/icons/icon.png/.ico, ui/icon.svg             (모찌원격)
-  mochi_<capture|pdf|zip>/assets/app.png/.ico               (모찌캡처 · PDF · 압축 아이콘)
+  artcraft_kit/icons/<photo|vector|hwp>.svg/-1024.png/.ico (MozziPhoto · 벡터 · 한글 설치파일 아이콘)
+  mochi_remote/icons/icon.png/.ico, ui/icon.svg             (MozziRemote)
+  mochi_<capture|pdf|zip>/assets/app.png/.ico               (MozziCapture · PDF · 압축 아이콘)
 색을 바꾸려면 아래 COLORS / APPS 만 고치고 다시 실행하면 된다.
 """
 import os
@@ -64,10 +64,10 @@ APPS = {
                '<rect x="37" y="26" width="17" height="26" rx="4" fill="#fff"/>'
                '<rect x="40.5" y="30" width="10" height="15" rx="1.5" fill="#0B8F83"/>'),
     "hwp": ("#4C8DFF", "#2356D8",
-            # 문서 + '한'
-            '<rect x="16" y="12" width="32" height="40" rx="5" fill="#fff"/>'
-            '<text x="32" y="41.5" font-family="\'Malgun Gothic\', \'NanumSquareRound\', \'Apple SD Gothic Neo\', sans-serif" '
-            'font-weight="900" font-size="22" fill="#2356D8" text-anchor="middle">한</text>'),
+            # 모서리 접힌 문서 + 글줄
+            '<path d="M21 12h15l11 11v26a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3Z" fill="#fff"/>'
+            '<path d="M35.5 12v9a2.5 2.5 0 0 0 2.5 2.5h9" fill="none" stroke="#9DBBFA" stroke-width="2.4" stroke-linejoin="round"/>'
+            '<path d="M24.5 31.5h15M24.5 38h15M24.5 44.5h9" fill="none" stroke="#2356D8" stroke-width="3.2" stroke-linecap="round"/>'),
 }
 
 

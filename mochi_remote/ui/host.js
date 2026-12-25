@@ -1,4 +1,4 @@
-// 모찌원격 — 제어될 PC(호스트) 쪽. 접속 번호 · 비밀번호를 보여 주고, 접속한 기기와 WebRTC 로 연결한다.
+// MozziRemote — 제어될 PC(호스트) 쪽. 접속 번호 · 비밀번호를 보여 주고, 접속한 기기와 WebRTC 로 연결한다.
 // 화면: Rust 가 찍어 준 JPEG(mozzicap 주소)를 캔버스에 그려 영상으로 보낸다.
 // 입력: 접속한 기기가 데이터 채널로 보낸 마우스 · 키보드를 Rust(remote_input)에 넘긴다.
 (function () {
@@ -255,7 +255,7 @@
     const g = c.getContext("2d");
     g.fillStyle = "#1e293b"; g.fillRect(0, 0, 1280, 720);
     g.fillStyle = "#4f5bff"; g.fillRect((testN * 12) % 1280, 300, 120, 120);
-    g.fillStyle = "#fff"; g.font = "48px sans-serif"; g.fillText("모찌원격 시험 화면 " + testN++, 60, 120);
+    g.fillStyle = "#fff"; g.font = "48px sans-serif"; g.fillText("MozziRemote 시험 화면 " + testN++, 60, 120);
     return createImageBitmap(c);
   }
 

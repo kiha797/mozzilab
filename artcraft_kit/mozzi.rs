@@ -1,4 +1,4 @@
-//! 모찌랩 연동 (모찌포토 · 모찌벡터 공통)
+//! 모찌랩 연동 (MozziPhoto · MozziVector 공통)
 //! - 로그인: 웹에서 승인하는 '기기 연결' 방식 (/api/device/start → /api/device/poll → /api/me)
 //! - 광고: 무료 사용자에게 제목 표시줄 오른쪽 배너 + 저장 후 팝업 (/api/ads), 모찌 플러스 구독자는 광고 없음
 //! - 자동 업데이트: GitHub 최신 릴리스의 설치파일을 받아 조용히 설치하고 다시 켠다
@@ -201,7 +201,7 @@ fn house_ads() -> Value {
 
 fn load_cfg() -> Value {
     let mut cfg = std::fs::read_to_string(cfg_path()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(json!({}));
-    // 예전(파이썬) 모찌포토/모찌벡터의 로그인 정보를 이어받는다
+    // 예전(파이썬) MozziPhoto/MozziVector의 로그인 정보를 이어받는다
     if cfg.get("account").is_none() {
         let old = appdata().join(APP_ID).join("config.json");
         if let Some(acc) = std::fs::read_to_string(old).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v.get("account").cloned()) {

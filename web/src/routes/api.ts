@@ -1,8 +1,8 @@
-// PC 프로그램(모찌캡처 등)이 쓰는 API - 로그인 연결, 라이선스 확인, 광고 목록
+// PC 프로그램(MozziCapture 등)이 쓰는 API - 로그인 연결, 라이선스 확인, 광고 목록
 // (예전 파이썬 서버와 주소·응답 형식이 같아서 PC 프로그램은 그대로 동작)
 import { Hono } from "hono";
 import { randomToken, sha256 } from "../auth";
-import { adRunning, addMinutes, isFree, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
+import { installerNames, urlSlug, adRunning, addMinutes, isFree, now, validSubscription, type Ad, type Device, type DeviceCode, type Product, type User } from "../db";
 import { type AppEnv, type C, siteUrl } from "../ctx";
 import { connectLive } from "../live";
 import { iceServers, remoteRoom, validRemoteId } from "../remote";
@@ -77,7 +77,7 @@ api.get("/api/live", async (c) => {
   return connectLive(c.env, b.user.id, c.req.raw);
 });
 
-// ---------- 모찌원격: 원격 접속 소개 서버 ----------
+// ---------- MozziRemote: 원격 접속 소개 서버 ----------
 // 제어될 PC(host) · 접속하는 기기(view) 가 같은 번호의 방에 웹소켓으로 들어온다
 for (const role of ["host", "view"] as const) {
   api.get(`/api/remote/${role}`, (c) => {
@@ -138,13 +138,14 @@ api.get("/api/update", async (c) => {
   const p = await c.env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'released'").bind(c.req.query("app") || "").first<Product>();
   if (!p?.download_url) return c.json({ error: "not found" }, 404);
   return c.json({ tag_name: `v${p.version}`, body: "[필수]",
-    assets: [{ name: p.download_url.split("/").pop(), browser_download_url: p.download_url }] }, 200, { "Cache-Control": "no-store" });
+    // 설치된 프로그램은 예전 파일 이름(Mochi…)으로 찾으므로 두 이름을 모두 알려 준다
+    assets: installerNames(p.download_url.split("/").pop() || "").map((name) => ({ name, browser_download_url: p.download_url })) }, 200, { "Cache-Control": "no-store" });
 });
 
 api.get("/api/products", async (c) => {
   const base = siteUrl(c);
   const rows = (await c.env.DB.prepare("SELECT * FROM products ORDER BY sort").all<Product>()).results;
-  return c.json(rows.map((p) => ({ slug: p.slug, name: p.name, version: p.version, status: p.status, download_url: `${base}/download/${p.slug}` })));
+  return c.json(rows.map((p) => ({ slug: p.slug, name: p.name, version: p.version, status: p.status, download_url: `${base}/download/${urlSlug(p.slug)}` })));
 });
 
 // 광고 이미지 (관리자가 올린 파일)

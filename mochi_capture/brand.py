@@ -3,7 +3,7 @@ import os
 
 BRAND_NAME = "모찌LAB."
 BRAND_NAME_EN = "MozziLab"
-APP_NAME = "모찌캡처"
+APP_NAME = "MozziCapture"
 APP_ID = "MochiCapture"
 APP_SLUG = "capture"            # 서버에 등록된 제품 코드
 APP_VERSION = "1.0.0"

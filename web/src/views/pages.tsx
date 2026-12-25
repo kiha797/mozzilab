@@ -1,7 +1,7 @@
 // 사용자 사이트 화면
 import { raw } from "hono/html";
 import { displayName } from "../auth";
-import { APP_NAMES, fmt, isFree, PAY_STATUS, SUB_METHOD, SUB_STATUS, won, type Device, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
+import { APP_NAMES, fmt, isFree, PAY_STATUS, SUB_METHOD, SUB_STATUS, urlSlug, won, type Device, type DeviceCode, type Payment, type Product, type Subscription, type User } from "../db";
 import { Badge, BRAND, Csrf, Layout, PAY_BADGE, type PageCtx } from "./layout";
 import { PRODUCT_INFO } from "./product_info";
 
@@ -22,12 +22,12 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
           <h1>일 잘하는 PC 도구,<br /><em>무료로 한 번에.</em></h1>
           <p>캡처 · PDF · 압축 · 사진 · 디자인 · 문서까지.<br />설치 한 번이면 늘 최신 버전으로{isFree(c.s) ? ", 모든 기능을 무료로." : `, 광고 없이 쓰려면 ${c.s.plan_name}.`}</p>
           <a class="btn btn-pink btn-lg" href="#products">제품 둘러보기</a>
-          {isFree(c.s) ? <a class="btn btn-lg btn-ghost" href="/hwp/">설치 없이 문서 열기 →</a>
+          {isFree(c.s) ? <a class="btn btn-lg btn-ghost" href="/docs/">설치 없이 문서 열기 →</a>
             : <a class="btn btn-lg btn-ghost" href="/pricing">광고 없이 쓰기 →</a>}
         </div>
         <div class="app-bento">
           {products.filter((p) => PRODUCT_INFO[p.slug]).slice(0, 6).map((p) => (
-            <a class="bento" href={`/products/${p.slug}`} style={`--tint:${p.color}`}>
+            <a class="bento" href={`/products/${urlSlug(p.slug)}`} style={`--tint:${p.color}`}>
               <img src={`/img/apps/${p.slug}.svg`} alt="" />
               <b>{p.name}</b><span>{p.tagline}</span>
             </a>
@@ -46,11 +46,11 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
               <h3>{p.name} {p.status === "coming" ? <Badge kind="gray">출시 예정</Badge> : <Badge kind="mint">v{p.version}</Badge>}</h3>
               <p>{p.tagline}</p>
               {p.status === "released" ? (
-                <><a class="btn btn-pink btn-sm" href={`/download/${p.slug}`}>무료 다운로드</a>
-                  <a class="btn btn-sm btn-ghost" href={`/products/${p.slug}`}>자세히</a>
-                  {p.slug === "hwp" && <a class="btn btn-sm btn-ghost" href="/hwp/">📱 웹에서 열기</a>}
+                <><a class="btn btn-pink btn-sm" href={`/download/${urlSlug(p.slug)}`}>무료 다운로드</a>
+                  <a class="btn btn-sm btn-ghost" href={`/products/${urlSlug(p.slug)}`}>자세히</a>
+                  {p.slug === "hwp" && <a class="btn btn-sm btn-ghost" href="/docs/">📱 웹에서 열기</a>}
                   {p.slug === "remote" && <a class="btn btn-sm btn-ghost" href="/remote/">📱 휴대폰으로 접속</a>}</>
-              ) : <a class="btn btn-sm" href={`/products/${p.slug}`}>출시 알림 받기</a>}
+              ) : <a class="btn btn-sm" href={`/products/${urlSlug(p.slug)}`}>출시 알림 받기</a>}
             </div>
           ))}
         </div>
@@ -58,7 +58,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
     </section>
     <section class="section" style="background:var(--cream)">
       <div class="container">
-        <h2>모찌캡처, 이런 게 좋아요</h2>
+        <h2>MozziCapture, 이런 게 좋아요</h2>
         <p class="lead">작업 표시줄 아이콘을 누르면 바로 캡처돼요.</p>
         <div class="features">
           <div class="feature"><div class="emoji">✂️</div><b>6가지 캡처</b><span>직접지정 · 창 · 단위영역 · 전체 · 스크롤 · 크기지정</span></div>
@@ -99,8 +99,8 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
             <h1 style="font-size:44px">{info?.headline || p.name}</h1>
             <p>{info?.intro || p.tagline}</p>
             {released ? (
-              <><a class="btn btn-pink btn-lg" href={`/download/${p.slug}`}>무료 다운로드 (v{p.version})</a>
-                {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/hwp/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}
+              <><a class="btn btn-pink btn-lg" href={`/download/${urlSlug(p.slug)}`}>무료 다운로드 (v{p.version})</a>
+                {p.slug === "hwp" && <a class="btn btn-lg btn-ghost" href="/docs/" style="margin-left:8px">📱 핸드폰 · 브라우저에서 바로 열기</a>}
                 <p class="small muted" style="margin-top:12px">Windows 10 / 11 · {isFree(c.s) ? "모든 기능 무료 (광고 포함)" : "무료 버전은 광고가 표시됩니다"} · 새 버전은 자동으로 업데이트돼요</p>
                 {p.slug === "hwp" && <p class="small muted">설치 없이 아이폰 · 안드로이드 · 맥에서도 열 수 있어요. 문서는 서버로 올라가지 않고 내 기기 안에서만 열려요.</p>}
                 {p.slug === "remote" && <><a class="btn btn-lg btn-ghost" href="/remote/" style="margin-top:10px">📱 휴대폰 · 브라우저로 접속하기</a>
@@ -175,12 +175,12 @@ export const ProductPage = ({ c, p }: { c: PageCtx; p: Product }) => {
           {isFree(c.s) ? (
           <div class="plus-banner">
             <div><h2>모든 기능, 전부 무료예요</h2><p>{BRAND.name} 프로그램은 광고로 운영돼요. 결제도, 기능 제한도 없어요.</p></div>
-            {released ? <a class="btn btn-lg" href={`/download/${p.slug}`}>무료 다운로드</a> : <a class="btn btn-lg" href="/#products">다른 제품 보기</a>}
+            {released ? <a class="btn btn-lg" href={`/download/${urlSlug(p.slug)}`}>무료 다운로드</a> : <a class="btn btn-lg" href="/#products">다른 제품 보기</a>}
           </div>
           ) : (
           <div class="plus-banner">
             <div><h2>광고 없이 쓰고 싶다면 {c.s.plan_name}</h2><p>월 {won(Number(c.s.price))}으로 {p.name}을(를) 포함한 모든 {BRAND.name} PC 제품의 광고가 사라져요.</p></div>
-            {released ? <a class="btn btn-lg" href={`/download/${p.slug}`}>무료로 먼저 써보기</a> : <a class="btn btn-lg" href="/pricing">자세히 보기</a>}
+            {released ? <a class="btn btn-lg" href={`/download/${urlSlug(p.slug)}`}>무료로 먼저 써보기</a> : <a class="btn btn-lg" href="/pricing">자세히 보기</a>}
           </div>
           )}
         </div>
@@ -219,7 +219,7 @@ export const Pricing = ({ c }: { c: PageCtx }) => (
       <div class="container">
         <span class="badge">{BRAND.name} 구독</span>
         <h1>광고 없이 쾌적한<br />{BRAND.name} <em>{c.s.plan_name.replace("모찌 ", "")}</em></h1>
-        <p>모찌캡처는 물론, 앞으로 나올 모든 {BRAND.name} PC 제품에서 광고가 사라져요.</p>
+        <p>MozziCapture는 물론, 앞으로 나올 모든 {BRAND.name} PC 제품에서 광고가 사라져요.</p>
       </div>
     </section>
     <div class="container">
@@ -235,7 +235,7 @@ export const Pricing = ({ c }: { c: PageCtx }) => (
           <div class="price">{Number(c.s.price).toLocaleString("ko-KR")}원 <small>/ 월</small></div>
           <ul>
             <li>{BRAND.name} PC 제품 내 <b>광고 완전 제거</b></li>
-            <li>모찌캡처·PDF·압축·포토·벡터 모두 적용</li>
+            <li>MozziCapture·PDF·압축·포토·벡터 모두 적용</li>
             <li>PC 여러 대에서 같은 계정으로 사용</li>
             <li>언제든 해지 · 남은 기간까지 이용</li>
           </ul>
@@ -247,7 +247,7 @@ export const Pricing = ({ c }: { c: PageCtx }) => (
     <section class="section" id="faq">
       <div class="container faq">
         <h2>자주 묻는 질문</h2>
-        <details open><summary>PC 프로그램에는 어떻게 적용되나요?</summary><p>모찌캡처 결과창 오른쪽 위의 [로그인] 버튼을 누르면 웹사이트가 열립니다. 같은 계정으로 로그인하고 [연결 승인]을 누르면 바로 광고가 사라져요.</p></details>
+        <details open><summary>PC 프로그램에는 어떻게 적용되나요?</summary><p>MozziCapture 결과창 오른쪽 위의 [로그인] 버튼을 누르면 웹사이트가 열립니다. 같은 계정으로 로그인하고 [연결 승인]을 누르면 바로 광고가 사라져요.</p></details>
         <details><summary>해지는 어떻게 하나요?</summary><p>마이페이지 → [구독 해지]를 누르세요. 이미 결제한 기간이 끝날 때까지는 계속 광고 없이 쓸 수 있고, 그 다음 달부터 결제되지 않습니다.</p></details>
         <details><summary>PC는 몇 대까지 쓸 수 있나요?</summary><p>한 계정으로 PC {c.s.device_limit}대까지 로그인할 수 있어요. 쓰지 않는 PC는 마이페이지에서 언제든 해제할 수 있어요.</p></details>
         <details><summary>결제는 어떤 방법이 있나요?</summary><p>신용·체크카드 자동결제로 매달 같은 날 결제됩니다. 결제 내역은 마이페이지에서 확인할 수 있어요.</p></details>
@@ -285,7 +285,7 @@ export const Login = ({ c, enabled, next }: { c: PageCtx; enabled: Record<string
         <div class="auth-links"><a href={`mailto:${c.email}?subject=비밀번호 찾기`}>비밀번호 찾기</a><a class="pink" href={`/signup${q}`}>이메일로 회원가입 ›</a></div>
         <div class="member-box">
           <h3>{BRAND.name} 회원이 되면?</h3>
-          <p class="muted">모찌캡처, 모찌PDF 등 모든 제품을 하나의 계정으로!{!isFree(c.s) && <><br />{c.s.plan_name} 구독으로 광고 없이 쓸 수 있어요.</>}</p>
+          <p class="muted">MozziCapture, MozziPDF 등 모든 제품을 하나의 계정으로!{!isFree(c.s) && <><br />{c.s.plan_name} 구독으로 광고 없이 쓸 수 있어요.</>}</p>
           <div class="member-icons">
             <span style="background:#ffe3eb">📸</span><span style="background:#e3f5ec">📄</span><span style="background:#fff1e0">🗜️</span><span style="background:#ece8ff">✨</span>
           </div>
@@ -364,13 +364,13 @@ export const MyPage = ({ c, user, sub, lastSub, devices, payments }: {
       </div>
       <div class="panel">
         <h2>💻 내 PC 기기 <Badge>{new Set(devices.map((d) => d.device_id)).size} / {c.s.device_limit}대</Badge></h2>
-        <p class="small muted">모찌캡처에서 [로그인]한 PC 목록입니다. 쓰지 않는 PC는 해제하세요.</p>
+        <p class="small muted">MozziCapture에서 [로그인]한 PC 목록입니다. 쓰지 않는 PC는 해제하세요.</p>
         <table class="table">
           <tr><th>PC 이름</th><th>프로그램</th><th>연결일</th><th>마지막 사용</th><th></th></tr>
           {devices.length ? devices.map((d) => (
             <tr><td><b>{d.device_name}</b></td><td>{APP_NAMES[d.app] || d.app} {d.app_version}</td><td>{fmt(d.created_at, "date")}</td><td>{fmt(d.last_seen_at)}</td>
               <td><form method="post" action={`/mypage/devices/${d.id}/revoke`} onsubmit="return confirm('이 PC의 로그인을 해제할까요?')"><Csrf c={c} /><button class="btn btn-sm btn-danger">해제</button></form></td></tr>
-          )) : <tr><td colspan={5} class="empty">아직 연결된 PC가 없어요. 모찌캡처 결과창의 [로그인]을 눌러 연결하세요.</td></tr>}
+          )) : <tr><td colspan={5} class="empty">아직 연결된 PC가 없어요. MozziCapture 결과창의 [로그인]을 눌러 연결하세요.</td></tr>}
         </table>
       </div>
       {(!isFree(c.s) || payments.length > 0) && <div class="panel">

@@ -1,7 +1,7 @@
 {
-  "name": "모찌원격",
-  "short_name": "모찌원격",
-  "description": "휴대폰 · 다른 PC 에서 모찌원격이 켜진 PC 에 접속해 화면을 보고 조작해요",
+  "name": "MozziRemote",
+  "short_name": "MozziRemote",
+  "description": "휴대폰 · 다른 PC 에서 MozziRemote가 켜진 PC 에 접속해 화면을 보고 조작해요",
   "start_url": "/remote/",
   "scope": "/remote/",
   "display": "standalone",

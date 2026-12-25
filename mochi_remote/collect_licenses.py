@@ -1,4 +1,4 @@
-"""모찌원격에 들어가는 오픈소스 부품(Rust crate)의 라이선스 원문을 한 파일로 모은다 (라이선스 의무).
+"""MozziRemote에 들어가는 오픈소스 부품(Rust crate)의 라이선스 원문을 한 파일로 모은다 (라이선스 의무).
 사용법 (저장소 맨 위에서):  python mochi_remote/collect_licenses.py <출력 폴더>
 Windows 용 빌드에 실제로 들어가는 부품만 모은다."""
 import json
@@ -32,7 +32,7 @@ def main(out_dir):
         count += 1
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "THIRD_PARTY_LICENSES.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("모찌원격에 쓰인 오픈소스 구성 요소와 라이선스 원문\n\n" + "\n".join(parts))
+        f.write("MozziRemote에 쓰인 오픈소스 구성 요소와 라이선스 원문\n\n" + "\n".join(parts))
     print(f"라이선스 {count}개 부품을 모았어요 → {out_dir}")
 
 

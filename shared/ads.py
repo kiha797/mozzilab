@@ -180,7 +180,7 @@ class AdCard(QWidget):
 
 
 class AdBlock(QWidget):
-    """결과창 오른쪽 위: 배너 광고 + [자세히 알아보기] 버튼 (알캡처와 같은 배치)"""
+    """결과창 오른쪽 위: 배너 광고 + [자세히 알아보기] 버튼"""
 
     def __init__(self, ads):
         super().__init__()

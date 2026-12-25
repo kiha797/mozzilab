@@ -13,11 +13,11 @@
 | 브랜드 | **모찌랩** (MozziLab) — 말랑한 도구를 만드는 '연구소(Lab)' |
 | 마스코트 | 하얗고 말랑한 찹쌀떡 **'모찌'** |
 | 슬로건 | 말랑말랑, 누구나 쉬운 PC 도구 |
-| 제품 | **모찌캡처**(지금) · 모찌PDF · 모찌압축 (출시 예정으로 사이트에 등록됨) |
+| 제품 | **MozziCapture**(지금) · MozziPDF · MozziZip (출시 예정으로 사이트에 등록됨) |
 | 구독 | **모찌 플러스** — 모든 모찌랩 PC 제품 광고 제거, 월 5,500원 |
 | 색 | 핑크 `#FF6F91` · 크림 `#FFF8F1` · 팥색 `#3B2F2F` · 민트 `#7EC8A9` · 오렌지 `#FFB86B` |
 
-> ⚠️ 키프리스(www.kipris.or.kr)에서 "모찌랩", "MozziLab", "모찌캡처" 상표를 꼭 검색해 보세요.
+> ⚠️ 키프리스(www.kipris.or.kr)에서 "모찌랩", "MozziLab", "MozziCapture" 상표를 꼭 검색해 보세요.
 
 ---
 
@@ -34,14 +34,14 @@ MozziLab/
 │   │   ├─ routes/api.ts      PC 프로그램용   ├─ billing.ts        토스페이먼츠 정기결제
 │   │   └─ views/             화면 디자인
 │   └─ public/                ← 그림, CSS
-└─ mochi_capture/             ← ② PC 캡처 프로그램 (모찌캡처, 파이썬)
+└─ mochi_capture/             ← ② PC 캡처 프로그램 (MozziCapture, 파이썬)
 ```
 
 **왜 웹사이트를 다시 만들었나요?** Cloudflare 는 파이썬(Flask) 서버를 그대로 실행하지 못합니다.
 그래서 같은 화면·같은 기능을 Cloudflare 전용 방식(Workers + D1)으로 다시 만들었습니다.
 - 서버 컴퓨터를 켜둘 필요가 없고, 전 세계 어디서나 빠르며, 작은 규모에서는 **무료**입니다.
 - **GitHub 에 올리면 자동으로 배포**됩니다. (코드를 고쳐서 올리기만 하면 끝)
-- PC 프로그램과 주고받는 방식은 예전과 똑같아서 모찌캡처는 그대로 연결됩니다.
+- PC 프로그램과 주고받는 방식은 예전과 똑같아서 MozziCapture는 그대로 연결됩니다.
 
 ---
 
@@ -166,7 +166,7 @@ Workers → **mozzilab → Settings → Variables and Secrets → Add** → 종�
 - [ ] https://mozzilab.labelpos.com 접속 → 모찌랩 홈페이지
 - [ ] 회원가입 → 요금제 → 🧪 테스트 결제 → 마이페이지에 '광고 없이 이용 중'
 - [ ] 관리자 사이트에서 회원·결제가 보임
-- [ ] 모찌캡처 [로그인] → 연결 승인 → 광고 사라짐
+- [ ] MozziCapture [로그인] → 연결 승인 → 광고 사라짐
 
 ### 이후 수정할 때
 GitHub 에 코드를 올리면(커밋) Cloudflare 가 **자동으로 다시 배포**합니다. 따로 할 일이 없습니다.
@@ -210,7 +210,7 @@ GitHub 에 코드를 올리면(커밋) Cloudflare 가 **자동으로 다시 배�
    - 공개 저장소라 누구나 내려받을 수 있습니다.
    - 올린 파일 이름을 마우스 오른쪽 클릭 → **링크 주소 복사**
      (예: `https://github.com/kiha797/mozzilab/releases/download/v1.0.0/MochiCapture_Setup_1.0.0.exe`)
-4. 관리자 → 제품 관리 → 모찌캡처 → **다운로드 주소**에 링크 붙여넣기 → 저장
+4. 관리자 → 제품 관리 → MozziCapture → **다운로드 주소**에 링크 붙여넣기 → 저장
 
 ---
 
@@ -227,11 +227,11 @@ npm install
 copy .dev.vars.example .dev.vars
 npx wrangler dev        →  http://127.0.0.1:8787  (관리자: admin@mozzilab.local / admin1234!)
 ```
-모찌캡처를 이 테스트 서버에 연결하려면 실행 전에 `set MOCHI_SERVER=http://127.0.0.1:8787`
+MozziCapture를 이 테스트 서버에 연결하려면 실행 전에 `set MOCHI_SERVER=http://127.0.0.1:8787`
 
 ---
 
-## 9. 다음 제품 (모찌PDF 등)
+## 9. 다음 제품 (MozziPDF 등)
 `mochi_capture` 의 `account.py`, `ads.py`, `brand.py`, `toast.py` 를 복사해 쓰고,
-`brand.py` 에서 `APP_NAME="모찌PDF"`, `APP_ID="MochiPDF"`, `APP_SLUG="pdf"` 로 바꾸면
+`brand.py` 에서 `APP_NAME="MozziPDF"`, `APP_ID="MochiPDF"`, `APP_SLUG="pdf"` 로 바꾸면
 같은 계정·같은 구독으로 광고가 함께 사라집니다. (서버 API: `/api/device/start`, `/api/device/poll`, `/api/me`, `/api/ads?app=pdf`)

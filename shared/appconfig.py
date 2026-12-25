@@ -1,4 +1,4 @@
-"""모찌PDF·모찌압축 등이 함께 쓰는 간단한 설정 저장소 (%APPDATA%\\<APP_ID>\\config.json)"""
+"""MozziPDF·MozziZip 등이 함께 쓰는 간단한 설정 저장소 (%APPDATA%\\<APP_ID>\\config.json)"""
 import copy
 import json
 import os

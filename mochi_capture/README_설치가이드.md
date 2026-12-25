@@ -1,4 +1,4 @@
-# 🍡 모찌캡처 — 모찌랩(MozziLab)의 PC 캡처 프로그램
+# 🍡 MozziCapture — 모찌랩(MozziLab)의 PC 캡처 프로그램
 
 트레이(작업표시줄 오른쪽 아래) 아이콘을 누르면 **캡처 실행창**이 뜨고,
 캡처하면 **결과창**에서 바로 편집·저장·복사할 수 있는 Windows용 캡처 프로그램입니다.
@@ -62,7 +62,7 @@
 ## 4단계. 실행해 보기
 
 1. **`2_run.bat`를 더블클릭**합니다.
-2. 화면 위쪽에 **모찌캡처 실행창**이 뜨고, 작업표시줄 오른쪽 아래(시계 옆)에 **파란 아이콘**이 생깁니다.
+2. 화면 위쪽에 **MozziCapture 실행창**이 뜨고, 작업표시줄 오른쪽 아래(시계 옆)에 **파란 아이콘**이 생깁니다.
    - 아이콘이 안 보이면 시계 옆 **`^` (숨겨진 아이콘 표시)** 를 눌러 보세요.
    - 아이콘을 작업표시줄로 끌어다 놓으면 항상 보입니다.
 3. 이제부터는 **트레이 아이콘을 클릭하면 실행창이 열립니다.**
@@ -180,7 +180,7 @@ SERVER_URL = os.environ.get("MOCHI_SERVER", "https://mozzilab.labelpos.com").rst
 |---|---|
 | `1_install.bat` 에서 "파이썬이 설치되어 있지 않습니다" | 1단계를 다시. **Add python.exe to PATH** 체크 필수. 설치 후 PC 재시작 |
 | 더블클릭하면 Microsoft Store가 열림 | 설정 → 앱 → 고급 앱 설정 → **앱 실행 별칭** → `python.exe`, `python3.exe` 끄기 |
-| PrintScreen 키가 안 먹음 | 설정 → 접근성 → 키보드 → **"Print Screen 키를 사용하여 화면 캡처 열기" 끄기** 후 모찌캡처 재실행 |
+| PrintScreen 키가 안 먹음 | 설정 → 접근성 → 키보드 → **"Print Screen 키를 사용하여 화면 캡처 열기" 끄기** 후 MozziCapture 재실행 |
 | Ctrl+Shift+C 등이 다른 프로그램과 겹침 | 환경설정 → 단축키 설정에서 다른 조합으로 바꾸거나 체크 해제 |
 | 스크롤 캡처가 일찍 멈추거나 끊김 | 환경설정 → 스크롤 대기시간을 700~1000ms로 늘리기. 위에 고정된 메뉴바가 있는 웹페이지는 메뉴바 아래 영역만 드래그해서 지정 |
 | 백신이 exe를 막음 | PyInstaller로 만든 exe는 가끔 오탐됩니다. 사내 백신 예외 등록 또는 코드서명 인증서 적용 |
@@ -189,7 +189,7 @@ SERVER_URL = os.environ.get("MOCHI_SERVER", "https://mozzilab.labelpos.com").rst
 ## 저장 위치
 - 설정: `%APPDATA%\MochiCapture\config.json` (크기지정 위치/크기도 여기 저장)
 - 최근 캡처 목록: `%APPDATA%\MochiCapture\history\`
-- 저장한 이미지: `사진\모찌캡처` (환경설정에서 변경)
+- 저장한 이미지: `사진\MozziCapture` (환경설정에서 변경)
 
 ## 참고
 - 로그인·광고·구독은 모찌랩 웹사이트(`web` 폴더, Cloudflare)와 연결됩니다.

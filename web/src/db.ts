@@ -151,32 +151,32 @@ async function seed(env: Env) {
   if (!pc?.n) {
     const ins = "INSERT INTO products (slug, name, sort, status, version, color, tagline, description, download_url) VALUES (?,?,?,?,?,?,?,?,?)";
     await env.DB.batch([
-      env.DB.prepare(ins).bind("capture", "모찌캡처", 1, "released", "1.0.0", "#4f5bff", "클릭 한 번으로 끝내는 화면 캡처 · 편집",
+      env.DB.prepare(ins).bind("capture", "MozziCapture", 1, "released", "1.0.0", "#4f5bff", "클릭 한 번으로 끝내는 화면 캡처 · 편집",
         "직접지정 · 창 · 단위영역 · 전체화면 · 스크롤 · 크기지정 캡처와 도형·펜·모자이크 편집까지 한 번에.",
-        env.CAPTURE_DOWNLOAD_URL || "https://github.com/kiha797/mozzilab/releases/latest/download/MochiCapture_Setup.exe"),
-      env.DB.prepare(ins).bind("pdf", "모찌PDF", 2, "released", "1.0.0", "#e2352b", "PDF 변환 · 합치기 · 나누기 · 용량 줄이기",
+        env.CAPTURE_DOWNLOAD_URL || "https://github.com/kiha797/mozzilab/releases/latest/download/MozziCapture_Setup.exe"),
+      env.DB.prepare(ins).bind("pdf", "MozziPDF", 2, "released", "1.0.0", "#e2352b", "PDF 변환 · 합치기 · 나누기 · 용량 줄이기",
         "합치기 · 나누기 · 페이지 회전/삭제/순서 바꾸기 · 이미지→PDF · PDF→이미지 · 용량 줄이기 · 암호 걸기/풀기.",
-        "https://github.com/kiha797/mozzilab/releases/latest/download/MochiPDF_Setup.exe"),
-      env.DB.prepare(ins).bind("zip", "모찌압축", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 무료 압축 프로그램",
+        "https://github.com/kiha797/mozzilab/releases/latest/download/MozziPDF_Setup.exe"),
+      env.DB.prepare(ins).bind("zip", "MozziZip", 3, "released", "1.0.0", "#f28a00", "암호 압축까지 되는 무료 압축 프로그램",
         "ZIP · 7Z 압축하기/풀기 · TAR 풀기 · 암호(AES-256) · 한글 이름 깨진 ZIP 복구 · 마우스 오른쪽 메뉴로 바로 풀기.",
-        "https://github.com/kiha797/mozzilab/releases/latest/download/MochiZip_Setup.exe"),
-      env.DB.prepare(ins).bind("photo", "모찌포토", 4, "released", "1.2.0", "#1477e0", "레이어로 작업하는 전문가급 무료 이미지 편집기",
+        "https://github.com/kiha797/mozzilab/releases/latest/download/MozziZip_Setup.exe"),
+      env.DB.prepare(ins).bind("photo", "MozziPhoto", 4, "released", "1.2.0", "#1477e0", "레이어로 작업하는 전문가급 무료 이미지 편집기",
         "상품 사진 · 배너 · 썸네일을 레이어로 편집. 마스크 · 조정 레이어 · 레이어 스타일 · 문자 · 펜 · 브러시 · 필터 · 색 보정.",
-        "https://github.com/kiha797/mozzilab/releases/latest/download/MochiPhoto_Setup.exe"),
-      env.DB.prepare(ins).bind("vector", "모찌벡터", 5, "released", "1.2.0", "#6a35ea", "로고 · 명함 · 인쇄물을 만드는 무료 벡터 디자인",
+        "https://github.com/kiha797/mozzilab/releases/latest/download/MozziPhoto_Setup.exe"),
+      env.DB.prepare(ins).bind("vector", "MozziVector", 5, "released", "1.2.0", "#6a35ea", "로고 · 명함 · 인쇄물을 만드는 무료 벡터 디자인",
         "확대해도 깨지지 않는 로고 · 아이콘 · 포스터 제작. 펜 · 도형 · 문자 · 도형 합치기 · 대지 · 심볼 · 그레이디언트 · SVG/PDF 저장.",
-        "https://github.com/kiha797/mozzilab/releases/latest/download/MochiVector_Setup.exe"),
-      env.DB.prepare(ins).bind("hwp", "모찌한글", 6, "released", "1.3.0", "#3f7cf4", "보고서 · 공문서를 무료로 열고 편집",
+        "https://github.com/kiha797/mozzilab/releases/latest/download/MozziVector_Setup.exe"),
+      env.DB.prepare(ins).bind("hwp", "MozziDocs", 6, "released", "1.3.0", "#3f7cf4", "보고서 · 공문서를 무료로 열고 편집",
         "받은 문서를 열어 바로 편집 · 저장. 표 · 그림 · 수식 · 머리말/꼬리말, PDF 저장. 설치 없이 브라우저에서도 열 수 있어요.",
-        "https://github.com/kiha797/mozzilab/releases/latest/download/MochiHwp_Setup.exe"),
+        "https://github.com/kiha797/mozzilab/releases/latest/download/MozziDocs_Setup.exe"),
     ]);
   }
   // 나중에 추가된 제품: 아직 없으면 넣는다 (이미 있으면 관리자 화면에서 고친 값을 그대로 둠)
   await env.DB.prepare(`INSERT INTO products (slug, name, sort, status, version, color, tagline, description, download_url)
     SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)`)
-    .bind("remote", "모찌원격", 7, "released", "1.0.0", "#0b8f83", "휴대폰으로 내 PC를 원격 조작",
+    .bind("remote", "MozziRemote", 7, "released", "1.0.0", "#0b8f83", "휴대폰으로 내 PC를 원격 조작",
       "조작할 PC에 설치하면 휴대폰 · 다른 PC 브라우저에서 접속 번호와 비밀번호로 화면을 보고 마우스 · 키보드로 조작해요. 기기끼리 직접 암호화 연결.",
-      "https://github.com/kiha797/mozzilab/releases/latest/download/MochiRemote_Setup.exe", "remote").run();
+      "https://github.com/kiha797/mozzilab/releases/latest/download/MozziRemote_Setup.exe", "remote").run();
   const ac = await env.DB.prepare("SELECT COUNT(*) AS n FROM ads").first<{ n: number }>();
   if (!ac?.n) {
     const ins = "INSERT INTO ads (title, subtitle, link_url, placement, bg_color, button_text, created_at) VALUES (?,?,?,?,?,?,?)";
@@ -235,7 +235,7 @@ export const activeDevices = async (env: Env, userId: number) =>
 export const SUB_STATUS: Record<string, string> = { active: "이용 중", canceled: "해지 예약", past_due: "결제 실패", expired: "종료" };
 export const SUB_METHOD: Record<string, string> = { toss: "카드 자동결제", test: "테스트 결제", manual: "관리자 부여" };
 export const PAY_STATUS: Record<string, string> = { paid: "결제 완료", failed: "결제 실패", refunded: "환불" };
-export const APP_NAMES: Record<string, string> = { capture: "모찌캡처", pdf: "모찌PDF", zip: "모찌압축", photo: "모찌포토", vector: "모찌벡터", hwp: "모찌한글", remote: "모찌원격" };
+export const APP_NAMES: Record<string, string> = { capture: "MozziCapture", pdf: "MozziPDF", zip: "MozziZip", photo: "MozziPhoto", vector: "MozziVector", hwp: "MozziDocs", remote: "MozziRemote" };
 
 export function adRunning(ad: Ad): boolean {
   const t = now();
@@ -265,6 +265,18 @@ export async function syncVersions(env: Env): Promise<void> {
   }
 }
 
+/** 설치파일 이름 [새 이름, 예전 이름]. 설치된 프로그램은 예전 이름으로 업데이트를 찾아서 두 이름으로 올려 둔다 */
+export function installerNames(file: string): string[] {
+  const m = /^(?:Mochi|Mozzi)(\w+)_Setup\.exe$/.exec(file);
+  if (!m) return [file];
+  const key = m[1] === "Hwp" ? "Docs" : m[1];
+  return [`Mozzi${key}_Setup.exe`, `Mochi${key === "Docs" ? "Hwp" : key}_Setup.exe`];
+}
+
+/** 주소에 쓰는 제품 이름: MozziDocs 의 제품 코드(hwp)는 화면 주소에 드러내지 않는다 */
+export const urlSlug = (slug: string) => (slug === "hwp" ? "docs" : slug);
+export const slugFromUrl = (slug: string) => (slug === "docs" ? "hwp" : slug);
+
 const RELEASES = "https://github.com/kiha797/mozzilab/releases";
 
 /** 최신 릴리스 번호: /releases/latest 가 넘겨주는 주소에서 읽는다 */
@@ -285,9 +297,11 @@ export async function newestInstaller(latest: string, version: string, current: 
   const known = m[1] !== "latest/download" && had[0] === major && had[1] === minor ? had[2] : -1;
   for (let n = patch; n > known && n >= 0 && n > patch - 6; n--) {
     const v = `${major}.${minor}.${n}`;
-    const url = `${RELEASES}/download/v${v}/${m[2]}`;
-    const r = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
-    if (r.status === 302 || r.status === 200) return { version: v, url };
+    for (const file of installerNames(m[2])) {
+      const url = `${RELEASES}/download/v${v}/${file}`;
+      const r = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
+      if (r.status === 302 || r.status === 200) return { version: v, url };
+    }
   }
   return null;
 }

@@ -1,5 +1,5 @@
 # 모찌LAB. 설치파일 자동 만들기 + 자동 업데이트 배포
-# GitHub 의 Windows 컴퓨터에서 모찌캡처 · 모찌PDF · 모찌압축 · 모찌포토 · 모찌벡터 · 모찌한글 설치파일(Setup.exe)을 만들고
+# GitHub 의 Windows 컴퓨터에서 MozziCapture · MozziPDF · MozziZip · MozziPhoto · MozziVector · MozziDocs 설치파일(Setup.exe)을 만들고
 # 저장소의 [Releases] (다운로드 페이지)에 올립니다. 설치된 프로그램은 이것을 보고 스스로 업데이트합니다.
 #
 # 언제 실행되나요?
@@ -142,7 +142,7 @@ jobs:
           path: ${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe
           if-no-files-found: error
 
-  # 모찌포토 · 모찌벡터: 아트크래프트(PhotoCraft · VectorCraft) 오픈소스를 받아서
+  # MozziPhoto · MozziVector: 아트크래프트(PhotoCraft · VectorCraft) 오픈소스를 받아서
   # artcraft_kit/apply.py 로 모찌 버전으로 바꾼 뒤 Rust 로 빌드한다
   craft:
     name: ${{ matrix.name }}
@@ -236,9 +236,9 @@ jobs:
           path: ${{ matrix.dir }}/installer_output/${{ matrix.exe }}_Setup.exe
           if-no-files-found: error
 
-  # 모찌한글 ①: 오픈소스 HWP 편집기(rhwp)의 편집 엔진(WebAssembly) · 편집 화면을 리눅스에서 만든다 (원본과 같은 방식)
+  # MozziDocs ①: 오픈소스 HWP 편집기(rhwp)의 편집 엔진(WebAssembly) · 편집 화면을 리눅스에서 만든다 (원본과 같은 방식)
   hwp-web:
-    name: 모찌한글 (편집 화면)
+    name: MozziDocs (편집 화면)
     needs: version
     if: needs.version.outputs.hwp == 'true'
     runs-on: ubuntu-latest
@@ -268,7 +268,7 @@ jobs:
           rm -rf src/.git
           ls src
 
-      - name: 모찌한글로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
+      - name: MozziDocs로 바꾸기 (이름 · 아이콘 · 로그인 · 광고 · 업데이트)
         run: |
           python3 -m pip install -q Pillow
           python3 artcraft_kit/apply.py hwp src ${{ needs.version.outputs.version }}
@@ -321,28 +321,28 @@ jobs:
           path: hwpout
           if-no-files-found: error
 
-      - name: 모찌한글 웹 버전 만들기 (홈페이지 /hwp/ · 핸드폰에서도 열림)
+      - name: MozziDocs 웹 버전 만들기 (홈페이지 /docs/ · 핸드폰에서도 열림)
         working-directory: src/rhwp-studio
         env:
           RHWP_WITHOUT_HWPCTRL: "1"
         run: |
-          if ! npx vite build --base /hwp/ --outDir dist-web 2>&1 | tee /tmp/web.log; then
+          if ! npx vite build --base /docs/ --outDir dist-web 2>&1 | tee /tmp/web.log; then
             echo "::error title=hwp-web::$(tail -c 2500 /tmp/web.log | tr '\n' ' ')"
             exit 1
           fi
           python3 ../../mochi_hwp/web/make_web.py dist-web
-          (cd dist-web && zip -qr ../../../MochiHwp_Web.zip .)
-          ls -la ../../MochiHwp_Web.zip
+          (cd dist-web && zip -qr ../../../MozziDocs_Web.zip .)
+          ls -la ../../MozziDocs_Web.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: MochiHwp_Web
-          path: MochiHwp_Web.zip
+          path: MozziDocs_Web.zip
           if-no-files-found: error
 
-  # 모찌한글 ②: 윈도우에서 데스크톱 앱(exe)과 설치파일을 만든다
+  # MozziDocs ②: 윈도우에서 데스크톱 앱(exe)과 설치파일을 만든다
   hwp:
-    name: 모찌한글
+    name: MozziDocs
     needs: [version, hwp-web]
     if: needs.version.outputs.hwp == 'true'
     runs-on: windows-latest
@@ -386,8 +386,8 @@ jobs:
       - name: 실행 점검 (--version)
         run: |
           $p = Start-Process -FilePath "mochi_hwp/dist/MochiHwp.exe" -ArgumentList "--version" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "모찌한글 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
-          Write-Host "모찌한글 실행 점검 통과"
+          if ($p.ExitCode -ne 0) { throw "MozziDocs 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "MozziDocs 실행 점검 통과"
 
       - name: Inno Setup 준비
         run: |
@@ -408,9 +408,9 @@ jobs:
           path: mochi_hwp/installer_output/MochiHwp_Setup.exe
           if-no-files-found: error
 
-  # 모찌원격: 이 PC 에 휴대폰 · 다른 PC 가 원격 접속하게 해 주는 프로그램 (Tauri)
+  # MozziRemote: 이 PC 에 휴대폰 · 다른 PC 가 원격 접속하게 해 주는 프로그램 (Tauri)
   remote:
-    name: 모찌원격
+    name: MozziRemote
     needs: version
     if: needs.version.outputs.remote == 'true'
     runs-on: windows-latest
@@ -462,8 +462,8 @@ jobs:
       - name: 실행 점검 (--version)
         run: |
           $p = Start-Process -FilePath "mochi_remote/dist/MochiRemote.exe" -ArgumentList "--version" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "모찌원격 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
-          Write-Host "모찌원격 실행 점검 통과"
+          if ($p.ExitCode -ne 0) { throw "MozziRemote 실행 점검 실패 (종료 코드 $($p.ExitCode))" }
+          Write-Host "MozziRemote 실행 점검 통과"
 
       - name: Inno Setup 준비
         run: |
@@ -504,6 +504,16 @@ jobs:
         id: ver
         run: echo "version=${{ needs.version.outputs.version }}" >> "$GITHUB_OUTPUT"
 
+      # 받는 사람에게는 새 이름(Mozzi…), 설치된 프로그램의 자동 업데이트에는 예전 이름(Mochi…)이 필요해서 둘 다 올린다
+      - name: 새 이름의 설치파일 만들기
+        working-directory: out
+        run: |
+          for f in Mochi*_Setup.exe; do
+            n="${f/#Mochi/Mozzi}"
+            cp "$f" "${n/MozziHwp/MozziDocs}"
+          done
+          ls -la
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
@@ -514,29 +524,29 @@ jobs:
             ## 🍡 모찌LAB. 프로그램 v${{ steps.ver.outputs.version }}
             | 프로그램 | 설치파일 |
             |---|---|
-            | 📸 모찌캡처 | `MochiCapture_Setup.exe` |
-            | 📄 모찌PDF | `MochiPDF_Setup.exe` |
-            | 🗜️ 모찌압축 | `MochiZip_Setup.exe` |
-            | 🎨 모찌포토 (이미지 편집) | `MochiPhoto_Setup.exe` |
-            | ✒️ 모찌벡터 (벡터 디자인) | `MochiVector_Setup.exe` |
-            | 📝 모찌한글 (문서 편집) | `MochiHwp_Setup.exe` |
-            | 🖥️ 모찌원격 (휴대폰 · PC 에서 원격 접속) | `MochiRemote_Setup.exe` |
+            | 📸 MozziCapture (화면 캡처) | `MozziCapture_Setup.exe` |
+            | 📄 MozziPDF (PDF 편집) | `MozziPDF_Setup.exe` |
+            | 🗜️ MozziZip (압축) | `MozziZip_Setup.exe` |
+            | 🎨 MozziPhoto (이미지 편집) | `MozziPhoto_Setup.exe` |
+            | ✒️ MozziVector (벡터 디자인) | `MozziVector_Setup.exe` |
+            | 📝 MozziDocs (문서 편집) | `MozziDocs_Setup.exe` |
+            | 🖥️ MozziRemote (휴대폰 · PC 에서 원격 접속) | `MozziRemote_Setup.exe` |
 
-            이번 배포에는 바뀐 프로그램의 설치파일만 들어 있습니다.
+            이번 배포에는 바뀐 프로그램의 설치파일만 들어 있습니다. (`Mochi…` 로 시작하는 파일은 예전 버전의 자동 업데이트용이며 내용은 같습니다)
 
             [필수] 설치된 프로그램은 자동으로 이 버전으로 업데이트됩니다.
 
             Windows 10 / 11 · 모든 기능 무료 (광고 포함) · https://mozzilab.labelpos.com
           files: |
             out/*.exe
-            out/MochiHwp_Web.zip
+            out/MozziDocs_Web.zip
 
       # 홈페이지가 새 웹 버전을 받도록 버전 번호를 바꿔 main 에 올린다 → Cloudflare 가 홈페이지를 다시 배포
       - uses: actions/checkout@v4
         with:
           ref: main
           path: repo
-      - name: 홈페이지에 모찌한글 웹 새 버전 올리기
+      - name: 홈페이지에 MozziDocs 웹 새 버전 올리기
         if: needs.version.outputs.hwp == 'true'
         working-directory: repo
         run: |
@@ -547,7 +557,7 @@ jobs:
             echo "${{ steps.ver.outputs.version }}" > web/hwp-version.txt
             git add web/hwp-version.txt
             git diff --cached --quiet && break
-            git commit -q -m "모찌한글 웹 v${{ steps.ver.outputs.version }} 을 홈페이지에 올리기"
+            git commit -q -m "MozziDocs 웹 v${{ steps.ver.outputs.version }} 을 홈페이지에 올리기"
             git push -q origin HEAD:main && break
             sleep $((i * 5))
           done

@@ -57,7 +57,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     ],
     steps: [
       { title: "도구 고르기", desc: "첫 화면에서 하고 싶은 일(예: 합치기)을 누르세요." },
-      { title: "파일 넣기", desc: "PDF 파일을 창에 끌어다 놓거나 [파일 추가]를 누르세요. PDF 파일에서 오른쪽 클릭 → '모찌PDF로 열기'도 돼요." },
+      { title: "파일 넣기", desc: "PDF 파일을 창에 끌어다 놓거나 [파일 추가]를 누르세요. PDF 파일에서 오른쪽 클릭 → 'MozziPDF로 열기'도 돼요." },
       { title: "실행", desc: "아래 분홍 버튼을 누르면 끝. 다 되면 오른쪽 아래에 알림이 떠요." },
     ],
     formats: ["PDF", "PNG", "JPG", "BMP", "GIF", "WEBP", "TIFF"],
@@ -80,14 +80,14 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🛡️", title: "안전하게", desc: "압축 파일 밖으로 파일을 쓰는 위험한 경로를 막아요" },
     ],
     steps: [
-      { title: "압축하려면", desc: "파일이나 폴더에서 오른쪽 클릭 → '모찌압축으로 압축하기'." },
-      { title: "풀려면", desc: "ZIP · 7Z 파일에서 오른쪽 클릭 → '모찌압축으로 여기에 풀기'." },
+      { title: "압축하려면", desc: "파일이나 폴더에서 오른쪽 클릭 → 'MozziZip으로 압축하기'." },
+      { title: "풀려면", desc: "ZIP · 7Z 파일에서 오른쪽 클릭 → 'MozziZip으로 여기에 풀기'." },
       { title: "골라서 풀려면", desc: "압축 파일을 두 번 눌러 열고, 필요한 파일만 골라 [고른 것만 풀기]." },
     ],
     formats: ["ZIP", "7Z", "TAR", "TAR.GZ", "TAR.BZ2", "TAR.XZ"],
   },
   photo: {
-    headline: "레이어로 다루는 전문가급 이미지 편집, 모찌포토",
+    headline: "레이어로 다루는 전문가급 이미지 편집, MozziPhoto",
     intro: "상품 사진 · 배너 · 썸네일을 레이어로 나눠 작업해요. 마스크 · 색 보정 · 문자 · 필터까지 갖춘 이미지 편집기를 무료로 쓸 수 있고, 레이어를 살린 채 저장해 언제든 다시 고쳐요.",
     tag: "상품 사진 · 배너 · 썸네일",
     shots: [
@@ -106,14 +106,14 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "💻", title: "내 PC 에서", desc: "인터넷 없이도 동작, 파일이 밖으로 나가지 않아요" },
     ],
     steps: [
-      { title: "파일 열기", desc: "사진 파일(JPG · PNG 등)에서 오른쪽 클릭 → '모찌포토로 편집', 또는 [파일 → 열기]." },
+      { title: "파일 열기", desc: "사진 파일(JPG · PNG 등)에서 오른쪽 클릭 → 'MozziPhoto로 편집', 또는 [파일 → 열기]." },
       { title: "편집", desc: "레이어를 만들고 도구로 편집하세요. 원본은 그대로 두고 위에 덧입히는 방식이라 언제든 되돌릴 수 있어요." },
       { title: "저장 · 내보내기", desc: "작업 파일로 저장하면 레이어가 그대로 남고, [파일 → 내보내기]로 PNG · JPG 를 만들어요." },
     ],
     formats: ["PNG", "JPG", "WEBP", "TIFF", "GIF", "BMP", "TGA", "ICO", "레이어 작업 파일"],
   },
   hwp: {
-    headline: "보고서 · 공문서를 무료로 편집, 모찌한글",
+    headline: "보고서 · 공문서를 무료로 편집, MozziDocs",
     intro: "유료 프로그램이 없어도 받은 문서를 열고, 고치고, 저장해요. 표 · 그림 · 수식 · 머리말/꼬리말까지 원본에 가깝게 보여 주고, PDF 로도 저장할 수 있어요.",
     tag: "보고서 · 공문서 · 시험지",
     shots: [
@@ -132,18 +132,18 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🖱️", title: "두 번 눌러 열기", desc: "다른 문서 프로그램이 없는 PC 에서는 문서를 두 번 누르면 바로 열려요" },
     ],
     steps: [
-      { title: "문서 열기", desc: "문서 파일에서 오른쪽 클릭 → '모찌한글로 열기', 또는 [파일 → 열기]." },
+      { title: "문서 열기", desc: "문서 파일에서 오른쪽 클릭 → 'MozziDocs로 열기', 또는 [파일 → 열기]." },
       { title: "고치기", desc: "글자를 눌러 고치고, 위쪽 서식 막대에서 글꼴 · 크기 · 정렬을 바꿔요." },
       { title: "저장", desc: "[파일 → 저장] 또는 Ctrl+S. 받은 형식 그대로, 또는 PDF 로 저장할 수 있어요." },
     ],
     formats: ["국내 문서 파일", "PDF 저장", "HTML 내보내기"],
   },
   remote: {
-    headline: "휴대폰으로 내 PC를 원격 조작, 모찌원격",
-    intro: "회사 · 집 PC에 모찌원격을 켜 두면, 휴대폰이나 다른 PC 의 브라우저에서 접속 번호와 비밀번호만으로 그 PC 화면을 보고 마우스 · 키보드로 조작해요. 접속하는 쪽은 설치가 필요 없어요.",
+    headline: "휴대폰으로 내 PC를 원격 조작, MozziRemote",
+    intro: "회사 · 집 PC에 MozziRemote를 켜 두면, 휴대폰이나 다른 PC 의 브라우저에서 접속 번호와 비밀번호만으로 그 PC 화면을 보고 마우스 · 키보드로 조작해요. 접속하는 쪽은 설치가 필요 없어요.",
     tag: "접속하는 쪽은 설치 없이",
     shots: [
-      { src: "/img/shots/remote-host.png", title: "번호와 비밀번호만 알려 주면 끝", desc: "PC에 모찌원격을 켜면 9자리 접속 번호와 6자리 비밀번호가 보여요. 비밀번호는 연결이 끝나면 자동으로 바뀌어요." },
+      { src: "/img/shots/remote-host.png", title: "번호와 비밀번호만 알려 주면 끝", desc: "PC에 MozziRemote를 켜면 9자리 접속 번호와 6자리 비밀번호가 보여요. 비밀번호는 연결이 끝나면 자동으로 바뀌어요." },
       { src: "/img/shots/remote-phone.png", title: "휴대폰에서 PC 조작", desc: "탭하면 클릭, 길게 누르면 오른쪽 클릭, 두 손가락으로 확대 · 스크롤. 키보드 버튼으로 한글도 바로 입력해요." },
       { src: "/img/shots/remote-ask.png", title: "내가 허락해야 연결", desc: "비밀번호가 맞아도 PC에서 [허락]을 눌러야 연결돼요. 연결 중에는 화면 위에 '원격 연결 중 · 끊기' 표시가 항상 보여요." },
     ],
@@ -155,17 +155,17 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "🖱️", title: "마우스 · 키보드", desc: "클릭 · 드래그 · 휠 · 단축키, 한/영 전환까지" },
       { icon: "👆", title: "휴대폰 터치", desc: "직접 터치 / 터치패드 두 가지 방식, 확대해서 정밀하게" },
       { icon: "⚡", title: "선명 · 빠름 화질", desc: "글자가 잘 보이게, 또는 움직임이 부드럽게" },
-      { icon: "💻", title: "PC → PC", desc: "모찌원격 창의 [다른 PC에 접속하기]로 PC끼리도" },
+      { icon: "💻", title: "PC → PC", desc: "MozziRemote 창의 [다른 PC에 접속하기]로 PC끼리도" },
     ],
     steps: [
-      { title: "PC에 설치하고 켜기", desc: "조작할 PC에 모찌원격을 설치해 켜면 접속 번호와 비밀번호가 보여요." },
+      { title: "PC에 설치하고 켜기", desc: "조작할 PC에 MozziRemote를 설치해 켜면 접속 번호와 비밀번호가 보여요." },
       { title: "휴대폰에서 접속", desc: "휴대폰 브라우저로 mozzilab.labelpos.com/remote 에 들어가 번호와 비밀번호를 넣어요." },
       { title: "PC에서 허락", desc: "PC에 뜬 창에서 [허락]을 누르면 휴대폰에 PC 화면이 나와요." },
     ],
     formats: ["Windows 10 · 11 (조작할 PC)", "아이폰 · 안드로이드", "Windows · Mac 브라우저"],
   },
   vector: {
-    headline: "확대해도 선명한 벡터 디자인, 모찌벡터",
+    headline: "확대해도 선명한 벡터 디자인, MozziVector",
     intro: "로고 · 아이콘 · 포스터 · 명함을 아무리 키워도 깨지지 않는 선으로 그려요. 펜 · 도형 · 문자 도구를 무료로 쓰고, 인쇄용 PDF 와 웹용 SVG 로 저장해요.",
     tag: "로고 · 명함 · 인쇄물",
     shots: [
@@ -184,7 +184,7 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
       { icon: "⌨️", title: "빠른 단축키", desc: "선택 V · 펜 P · 사각형 M · 원 L · 묶기 Ctrl+G" },
     ],
     steps: [
-      { title: "새 문서", desc: "시작 화면에서 크기(A4 · 웹 · 명함 등)를 고르세요. SVG 파일에서 오른쪽 클릭 → '모찌벡터로 열기'도 돼요." },
+      { title: "새 문서", desc: "시작 화면에서 크기(A4 · 웹 · 명함 등)를 고르세요. SVG 파일에서 오른쪽 클릭 → 'MozziVector로 열기'도 돼요." },
       { title: "그리기", desc: "도형 · 펜 · 문자 도구로 그리고, 오른쪽 속성 패널에서 색과 선을 바꿔요." },
       { title: "저장 · 내보내기", desc: "작업 파일로 저장하고, SVG · PDF · PNG 로 내보내 인쇄소 · 웹에 써요." },
     ],

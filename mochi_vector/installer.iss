@@ -1,7 +1,7 @@
-; 모찌벡터 설치 프로그램 (Inno Setup 6)
+; MozziVector 설치 프로그램 (Inno Setup 6)
 ; GitHub 의 .github/workflows/release.yml 이 자동으로 만듭니다.
 ; (dist\MochiVector.exe 는 아트크래프트 vectorcraft 소스를 artcraft_kit\apply.py 로 바꿔서 빌드한 결과)
-#define MyAppName "모찌벡터"
+#define MyAppName "MozziVector"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
@@ -16,6 +16,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL=https://mozzilab.labelpos.com
 DefaultDirName={autopf}\MochiVector
 DefaultGroupName={#MyAppName}
+UsePreviousGroup=no
 OutputDir=installer_output
 OutputBaseFilename=MochiVector_Setup
 SetupIconFile=..\artcraft_kit\icons\vector.ico
@@ -40,6 +41,11 @@ Source: "dist\MochiVector.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
 
 [InstallDelete]
+; 예전 이름(모찌벡터)의 바로가기 정리 (새 이름으로 다시 만든다)
+Type: files; Name: "{autodesktop}\모찌벡터.lnk"
+Type: files; Name: "{autoprograms}\모찌벡터\모찌벡터.lnk"
+Type: files; Name: "{autoprograms}\모찌벡터\모찌벡터 제거.lnk"
+Type: dirifempty; Name: "{autoprograms}\모찌벡터"
 ; 예전(파이썬) 버전의 파일 정리
 Type: filesandordirs; Name: "{app}\_internal"
 Type: files; Name: "{app}\*.pyd"
@@ -50,26 +56,26 @@ Name: "{group}\{#MyAppName} 제거"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.svg\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "모찌벡터로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.svg\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "MozziVector로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.svg\shell\MochiVector"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.svg\shell\MochiVector\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ai\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "모찌벡터로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ai\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "MozziVector로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ai\shell\MochiVector"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.ai\shell\MochiVector\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.eps\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "모찌벡터로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.eps\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "MozziVector로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.eps\shell\MochiVector"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.eps\shell\MochiVector\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
-Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "모찌벡터로 열기"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\MochiVector"; ValueType: string; ValueName: ""; ValueData: "MozziVector로 열기"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\MochiVector"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName}"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\MochiVector\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 ; .vectorcraft 파일(작업 파일)을 두 번 누르면 바로 열리게
 Root: HKA; Subkey: "Software\Classes\.vectorcraft"; ValueType: string; ValueName: ""; ValueData: "MochiVector.Document"; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\MochiVector.Document"; ValueType: string; ValueName: ""; ValueData: "모찌벡터 작업 파일"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MochiVector.Document"; ValueType: string; ValueName: ""; ValueData: "MozziVector 작업 파일"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MochiVector.Document\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKA; Subkey: "Software\Classes\MochiVector.Document\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "모찌벡터 지금 실행"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "MozziVector 지금 실행"; Flags: nowait postinstall skipifsilent
 ; 자동 업데이트(조용히 설치)가 끝나면 프로그램을 다시 켠다
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 

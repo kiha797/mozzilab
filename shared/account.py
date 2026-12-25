@@ -17,7 +17,7 @@ OFFLINE_GRACE_DAYS = 7      # 인터넷이 안 될 때도 마지막 확인 후 7
 
 
 def shared_device_id():
-    """이 PC 고유번호. 모찌캡처·모찌PDF·모찌압축이 함께 쓴다. (%APPDATA%\\MozziLab\\device.json)"""
+    """이 PC 고유번호. MozziCapture·MozziPDF·MozziZip이 함께 쓴다. (%APPDATA%\\MozziLab\\device.json)"""
     import os
     base = os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"), ".config")
     folder = os.path.join(base, "MozziLab")

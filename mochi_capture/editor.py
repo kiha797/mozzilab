@@ -1,4 +1,4 @@
-"""알캡처 '결과창'과 같은 편집 화면: 저장/복사/이전/다시/초기화/도형/펜/더보기 + 최근 캡처 목록"""
+"""결과창(편집 화면): 저장/복사/이전/다시/초기화/도형/펜/더보기 + 최근 캡처 목록"""
 import os
 
 from PySide6.QtCore import QLineF, QPointF, QRect, QRectF, QSize, QSizeF, Qt, Signal
@@ -617,7 +617,7 @@ class ResultWindow(QMainWindow):
         h.addWidget(self.more_btn)
         h.addStretch(1)
 
-        # 무료 사용자 광고 (알캡처처럼 툴바 오른쪽)
+        # 무료 사용자 광고 (툴바 오른쪽)
         self.ad_block = AdBlock(self.ctrl.ads)
         h.addWidget(self.ad_block)
         h.addSpacing(px(10))

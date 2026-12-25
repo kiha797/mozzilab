@@ -1,4 +1,4 @@
-//! 모찌원격 — 이 PC 에 휴대폰 · 다른 PC 가 원격으로 접속하게 해 주는 프로그램 (Windows)
+//! MozziRemote — 이 PC 에 휴대폰 · 다른 PC 가 원격으로 접속하게 해 주는 프로그램 (Windows)
 //!
 //! - 창 화면(ui/)이 접속 번호 · 비밀번호를 보여 주고, 접속한 기기와 WebRTC 로 연결한다.
 //! - 이 프로그램(Rust)은 화면을 찍어 주고(mozzicap 주소), 받은 마우스 · 키보드를 이 PC 에 넣고,
@@ -57,7 +57,7 @@ fn set_indicator(app: tauri::AppHandle, text: Option<String>) {
         (Some(t), None) => {
             let url = format!("indicator.html#{}", urlencode(&t));
             let built = WebviewWindowBuilder::new(&app, "indicator", WebviewUrl::App(url.into()))
-                .title("모찌원격 연결 중")
+                .title("MozziRemote 연결 중")
                 .inner_size(420.0, 46.0)
                 .resizable(false)
                 .decorations(false)
@@ -108,7 +108,7 @@ fn open_viewer(app: tauri::AppHandle) {
     }
     let Ok(url) = format!("{}/remote/", mozzi::SERVER).parse() else { return };
     let _ = WebviewWindowBuilder::new(&app, "viewer", WebviewUrl::External(url))
-        .title("모찌원격 - 다른 PC에 접속")
+        .title("MozziRemote - 다른 PC에 접속")
         .inner_size(1280.0, 800.0)
         .center()
         .build();
@@ -217,6 +217,6 @@ fn main() {
         })
         .run(tauri::generate_context!());
     if let Err(e) = result {
-        eprintln!("모찌원격을 시작하지 못했어요: {e}");
+        eprintln!("MozziRemote를 시작하지 못했어요: {e}");
     }
 }

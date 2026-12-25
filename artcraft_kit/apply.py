@@ -1,10 +1,10 @@
-"""아트크래프트(PhotoCraft · VectorCraft) 원본 소스를 모찌포토 · 모찌벡터로 바꾸는 스크립트
+"""아트크래프트(PhotoCraft · VectorCraft) 원본 소스를 MozziPhoto · MozziVector로 바꾸는 스크립트
 
 사용법:  python apply.py photo <원본 폴더> <버전>
          python apply.py vector <원본 폴더> <버전>
 
 하는 일
- 1. 화면에 보이는 'PhotoCraft' / 'VectorCraft' 이름을 '모찌포토' / '모찌벡터' 로 바꾼다
+ 1. 화면에 보이는 'PhotoCraft' / 'VectorCraft' 이름을 'MozziPhoto' / 'MozziVector' 로 바꾼다
  2. 프로그램 아이콘을 모찌 아이콘으로 바꾼다
  3. 설정 폴더 · 앱 ID 를 바꿔서 PC 에 설치된 원본 PhotoCraft 와 섞이지 않게 한다
  4. 모찌랩 로그인 · 광고 · 자동 업데이트(mozzi.rs)를 붙인다
@@ -19,11 +19,11 @@ import sys
 KIT = os.path.dirname(os.path.abspath(__file__))
 
 APPS = {
-    "photo": {"upstream": "PhotoCraft", "lower": "photocraft", "name": "모찌포토", "app_id": "MochiPhoto",
+    "photo": {"upstream": "PhotoCraft", "lower": "photocraft", "name": "MozziPhoto", "app_id": "MochiPhoto",
               "slug": "photo", "rdns": "ai.storyteller.photocraft"},
-    "hwp": {"upstream": "rhwp", "lower": "rhwp", "name": "모찌한글", "app_id": "MochiHwp",
+    "hwp": {"upstream": "rhwp", "lower": "rhwp", "name": "MozziDocs", "app_id": "MochiHwp",
             "slug": "hwp", "rdns": "kr.rhwp.desk"},
-    "vector": {"upstream": "VectorCraft", "lower": "vectorcraft", "name": "모찌벡터", "app_id": "MochiVector",
+    "vector": {"upstream": "VectorCraft", "lower": "vectorcraft", "name": "MozziVector", "app_id": "MochiVector",
                "slug": "vector", "rdns": "ai.storyteller.vectorcraft"},
 }
 
@@ -185,12 +185,12 @@ def apply_photo(root, version):
          'pub const ISSUES: &str = "https://mozzilab.labelpos.com/support";')
     edit(root, links, 'tl!("Join us on Discord")', '"모찌LAB. 홈페이지"')
     edit(root, links, '(tl!("ArtCraft"), ARTCRAFT_WEBSITE)', '("모찌LAB. 제품 모두 보기", ARTCRAFT_WEBSITE)')
-    edit(root, links, '(tl!("모찌포토 website"), APP_PAGE)', '("모찌포토 소개", APP_PAGE)')
+    edit(root, links, '(tl!("MozziPhoto website"), APP_PAGE)', '("MozziPhoto 소개", APP_PAGE)')
     # 시작 화면 제목 옆 '오픈 소스' 표시 대신 모찌 플러스 안내
     edit(root, f"{ui}/src/canvas.rs", 'tl!("open source").into()', '"무료 · 모찌LAB.".into()')
     edit(root, "crates/engine/src/shell_commands.rs", '"Join the ArtCraft Discord…"', '"모찌LAB. 홈페이지"')
     edit(root, "crates/engine/src/shell_commands.rs", '"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"')
-    edit(root, "crates/engine/src/shell_commands.rs", '"모찌포토 on GitHub"', '"자주 묻는 질문"')
+    edit(root, "crates/engine/src/shell_commands.rs", '"MozziPhoto on GitHub"', '"자주 묻는 질문"')
     # 정보 창: 모찌 버전 + 원본 출처
     edit(root, f"{ui}/src/dialogs.rs",
          'ui.label(crate::i18n::fmt(tl!("Version {version}"), &[("version", &photocraft_engine::build_info::long_version())]));',
@@ -204,7 +204,7 @@ def apply_photo(root, version):
     edit(root, "apps/photocraft/src/main.rs", 'const APP_ID: &str = "ai.storyteller.photocraft";',
          'const APP_ID: &str = "com.mozzilab.MochiPhoto";')
     edit(root, "apps/photocraft/build.rs", '.set("CompanyName", "Learning Machines LLC")', '.set("CompanyName", "MozziLab")')
-    edit(root, "apps/photocraft/build.rs", '.set("LegalCopyright", "Copyright (c) the 모찌포토 authors. MIT OR Apache-2.0.")',
+    edit(root, "apps/photocraft/build.rs", '.set("LegalCopyright", "Copyright (c) the MozziPhoto authors. MIT OR Apache-2.0.")',
          '.set("LegalCopyright", "MozziLab. Open-source licenses: see the licenses folder.")')
     render_icons(root, app, read(os.path.join(KIT, "icons", "photo.svg")))
 
@@ -267,9 +267,9 @@ def apply_vector(root, version):
     edit(root, help_rs, '    format!("https://github.com/storytold/{APP_ID}")', '    "https://mozzilab.labelpos.com/pricing#faq".to_string()')
     edit(root, help_rs, '"{} → {url} the ArtCraft community Discord"', '"{} → {url}"')
     edit(root, help_rs, '    format!("{WEBSITE_URL}/apps/{APP_ID}")', '    "https://mozzilab.labelpos.com/products/vector".to_string()')
-    for a, b in (('"Join Our Discord"', '"모찌LAB. 홈페이지"'), ('"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"'), ('"모찌벡터 on GitHub"', '"자주 묻는 질문"'),
+    for a, b in (('"Join Our Discord"', '"모찌LAB. 홈페이지"'), ('"ArtCraft Website"', '"모찌LAB. 제품 모두 보기"'), ('"MozziVector on GitHub"', '"자주 묻는 질문"'),
                  ('tl!("Source code on GitHub")', '"자주 묻는 질문"'),
-                 ('"모찌벡터 on getartcraft.com"', '"모찌벡터 소개 페이지"'), ('tl!("ArtCraft website")', '"모찌LAB. 제품 모두 보기"'),
+                 ('"MozziVector on getartcraft.com"', '"MozziVector 소개 페이지"'), ('tl!("ArtCraft website")', '"모찌LAB. 제품 모두 보기"'),
                  ('tl!("Join our Discord")', '"모찌LAB. 홈페이지"')):
         replace_in_tree(root, ["crates"], a, b)
     com = f"{ui}/src/community.rs"
@@ -280,15 +280,25 @@ def apply_vector(root, version):
     about = f"{ui}/src/dialogs/about.rs"
     edit(root, about, '&[("version", env!("CARGO_PKG_VERSION"))],',
          '&[("version", crate::mozzi::VERSION)],')
-    edit(root, about, '"Part of ArtCraft. MIT OR Apache-2.0. Fonts: Source Sans 3, Inter, JetBrains Mono (OFL). Icons: Lucide (ISC) + 모찌벡터."',
+    edit(root, about, '"Part of ArtCraft. MIT OR Apache-2.0. Fonts: Source Sans 3, Inter, JetBrains Mono (OFL). Icons: Lucide (ISC) + MozziVector."',
          f'"{LICENSE_NOTE}"')
     # 설정 폴더 · 앱 ID: PC 에 깔린 원본 VectorCraft 와 따로 쓰기
-    replace_in_tree(root, ["apps/vectorcraft/src"], 'prefs_path_for("모찌벡터", "vectorcraft")', 'prefs_path_for("MochiVector", "mochivector")')
-    edit(root, "apps/vectorcraft/src/profile.rs", '("모찌벡터", "vectorcraft")', '("MochiVector", "mochivector")')
+    replace_in_tree(root, ["apps/vectorcraft/src"], 'prefs_path_for("MozziVector", "vectorcraft")', 'prefs_path_for("MochiVector", "mochivector")')
+    edit(root, "apps/vectorcraft/src/profile.rs", '("MozziVector", "vectorcraft")', '("MochiVector", "mochivector")')
     edit(root, "apps/vectorcraft/src/main.rs", '.with_app_id("ai.storyteller.vectorcraft")', '.with_app_id("com.mozzilab.MochiVector")')
     edit(root, "apps/vectorcraft/build.rs", '.set("CompanyName", "Learning Machines LLC")', '.set("CompanyName", "MozziLab")')
-    edit(root, "apps/vectorcraft/build.rs", '.set("LegalCopyright", "Copyright (c) the 모찌벡터 authors. MIT OR Apache-2.0.")',
+    edit(root, "apps/vectorcraft/build.rs", '.set("LegalCopyright", "Copyright (c) the MozziVector authors. MIT OR Apache-2.0.")',
          '.set("LegalCopyright", "MozziLab. Open-source licenses: see the licenses folder.")')
+    # v1.3.11 까지의 이름(모찌벡터)으로 저장된 설정 · 문서 · 템플릿 폴더를 새 버전에서도 그대로 쓴다
+    edit(root, "crates/color/src/cms/mod.rs", '&[("Adobe RGB (1998) compatible", WIDE_GAMUT_RGB)];',
+         '&[("Adobe RGB (1998) compatible", WIDE_GAMUT_RGB), ("모찌벡터 Generic CMYK (SWOP-like)", GENERIC_CMYK)];')
+    edit(root, "crates/pdf/src/presets.rs", 'let name = if name.eq_ignore_ascii_case("default") {',
+         'let name = if name.eq_ignore_ascii_case("default") || name == "모찌벡터 Default" {')
+    edit(root, "crates/engine/src/cmd/fileio/save.rs",
+         '    Some(documents_folder()?.join("MozziVector Templates").to_string_lossy().to_string())',
+         '    let documents = documents_folder()?;\n    let old = documents.join("모찌벡터 Templates");\n'
+         '    let folder = if old.is_dir() { old } else { documents.join("MozziVector Templates") };\n'
+         '    Some(folder.to_string_lossy().to_string())')
     render_icons(root, app, read(os.path.join(KIT, "icons", "vector.svg")))
 
 
@@ -304,7 +314,7 @@ def mozzi_core(app, version):
 
 
 def apply_hwp(root, version):
-    """오픈소스 HWP 편집기(rhwp)의 웹 화면을 모찌한글로 바꾸고, 데스크톱 앱(Tauri)을 붙인다"""
+    """오픈소스 HWP 편집기(rhwp)의 웹 화면을 MozziDocs로 바꾸고, 데스크톱 앱(Tauri)을 붙인다"""
     app = APPS["hwp"]
     repo = os.path.dirname(KIT)
     # 빌드에 필요 없는 도구 · 바인딩은 내려받지 않으므로 워크스페이스에서 뺀다
@@ -324,20 +334,20 @@ def apply_hwp(root, version):
             for n in os.listdir(d):
                 if n.startswith(("Cafe24", "Happiness")):
                     os.remove(os.path.join(d, n))
-    edit(root, f"{st}/index.html", "<title>rhwp-studio</title>", "<title>모찌한글</title>")
-    edit(root, f"{st}/index.html", "rhwp-studio 문서 편집기", "모찌한글 문서 편집기")
-    edit(root, f"{st}/src/ui/document-title.ts", "`${bridge.fileName} - rhwp-studio`", "`${bridge.fileName} - 모찌한글`")
-    edit(root, f"{st}/src/ui/document-title.ts", ": 'rhwp-studio';", ": '모찌한글';")
+    edit(root, f"{st}/index.html", "<title>rhwp-studio</title>", "<title>MozziDocs</title>")
+    edit(root, f"{st}/index.html", "rhwp-studio 문서 편집기", "MozziDocs 문서 편집기")
+    edit(root, f"{st}/src/ui/document-title.ts", "`${bridge.fileName} - rhwp-studio`", "`${bridge.fileName} - MozziDocs`")
+    edit(root, f"{st}/src/ui/document-title.ts", ": 'rhwp-studio';", ": 'MozziDocs';")
     about = f"{st}/src/ui/about-dialog.ts"
-    edit(root, about, "titleEn.textContent = 'HWP/HWPX Compatible Module for Rust';", "titleEn.textContent = '모찌한글';")
+    edit(root, about, "titleEn.textContent = 'HWP/HWPX Compatible Module for Rust';", "titleEn.textContent = 'MozziDocs';")
     edit(root, about, "version.textContent = `Version ${__APP_VERSION__}`;", f"version.textContent = '버전 {version}';")
     edit(root, about, "tech.textContent = 'Rust + WebAssembly + TypeScript';", "tech.textContent = '모찌LAB. · mozzilab.labelpos.com';")
     edit(root, about, "copyright.textContent = '\\u00A9 2026 rhwp: Edward Kim';",
          "copyright.textContent = '\\u00A9 2026 모찌LAB. · 오픈소스 라이선스 전문은 설치 폴더의 licenses 폴더에 있습니다.';")
-    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"HWP · HWPX 문서 편집기"'), ("rhwp 기본 지원 글꼴", "모찌한글 기본 지원 글꼴"),
-                               ("rhwp는 브라우저의", "모찌한글은 브라우저의"))),
-                       ("en", (('"Open source HWP editing"', '"HWP · HWPX document editor"'), ("the rhwp default set", "the MochiHwp default set"),
-                               ("rhwp checks", "MochiHwp checks"), ("rhwp uses your", "MochiHwp uses your")))):
+    for loc, pairs in (("ko", (('"HWP 오픈소스 편집"', '"문서 편집기"'), ("rhwp 기본 지원 글꼴", "MozziDocs 기본 지원 글꼴"),
+                               ("rhwp는 브라우저의", "MozziDocs는 브라우저의"))),
+                       ("en", (('"Open source HWP editing"', '"Document editor"'), ("the rhwp default set", "the MozziDocs default set"),
+                               ("rhwp checks", "MozziDocs checks"), ("rhwp uses your", "MozziDocs uses your")))):
         for a, b in pairs:
             edit(root, f"{st}/src/i18n/locales/{loc}.ts", a, b, count=0)
     # 타자 속도: 글자 하나 잴 때마다 글꼴 이름을 소문자로 바꿔 'KoPub' 인지 4번씩 찾던 것을

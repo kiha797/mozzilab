@@ -1,4 +1,4 @@
-"""모찌압축 - ZIP · 7Z 압축하기 / 열기 / 풀기 (암호, 한글 파일 이름 지원)
+"""MozziZip - ZIP · 7Z 압축하기 / 열기 / 풀기 (암호, 한글 파일 이름 지원)
 명령줄:  MochiZip.exe 파일.zip            → 압축 파일 열기
         MochiZip.exe --extract-here 파일  → 같은 폴더에 바로 풀기
         MochiZip.exe --compress 폴더…      → 바로 ZIP 으로 압축"""
@@ -21,7 +21,7 @@ from app_shell import MozziWindow  # noqa: E402
 from ui import icon, px, stylesheet  # noqa: E402
 from widgets import DropFileList, FilePicker, ToolCard, human_size, list_buttons, primary_button, title_label  # noqa: E402
 
-FORMATS = [("ZIP (어디서나 열림, 추천)", "zip"), ("7Z (더 작게, 모찌압축·7-Zip 필요)", "7z")]
+FORMATS = [("ZIP (어디서나 열림, 추천)", "zip"), ("7Z (더 작게, 7Z 지원 프로그램 필요)", "7z")]
 LEVELS = [("보통 (추천)", "normal"), ("빠르게", "fast"), ("최대한 작게 (느림)", "max")]
 
 

@@ -250,7 +250,7 @@ export const Products = ({ c, items }: { c: PageCtx; items: Product[] }) => (
         <form method="post" action="/admin/products" class="form"><Csrf c={c} /><input type="hidden" name="id" value={p ? String(p.id) : ""} />
           <div class="form-grid">
             <div class="field"><label>코드 (영문)</label><input class="input" name="slug" value={p?.slug || ""} placeholder="pdf" required /></div>
-            <div class="field"><label>이름</label><input class="input" name="name" value={p?.name || ""} placeholder="모찌PDF" required /></div>
+            <div class="field"><label>이름</label><input class="input" name="name" value={p?.name || ""} placeholder="MozziPDF" required /></div>
             <div class="field full"><label>한 줄 소개</label><input class="input" name="tagline" value={p?.tagline || ""} /></div>
             <div class="field full"><label>설명</label><input class="input" name="description" value={p?.description || ""} /></div>
             <div class="field"><label>버전</label><input class="input" name="version" value={p?.version || "1.0.0"} /></div>

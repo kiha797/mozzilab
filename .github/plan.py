@@ -5,14 +5,14 @@ import os
 import subprocess
 
 PY = {
-    "capture": {"dir": "mochi_capture", "exe": "MochiCapture", "name": "모찌캡처", "extra": ""},
-    "pdf": {"dir": "mochi_pdf", "exe": "MochiPDF", "name": "모찌PDF",
+    "capture": {"dir": "mochi_capture", "exe": "MochiCapture", "name": "MozziCapture", "extra": ""},
+    "pdf": {"dir": "mochi_pdf", "exe": "MochiPDF", "name": "MozziPDF",
             "extra": "--collect-all pypdfium2 --collect-all pypdfium2_raw"},
-    "zip": {"dir": "mochi_zip", "exe": "MochiZip", "name": "모찌압축", "extra": "--collect-submodules py7zr"},
+    "zip": {"dir": "mochi_zip", "exe": "MochiZip", "name": "MozziZip", "extra": "--collect-submodules py7zr"},
 }
 CRAFT = {
-    "photo": {"app": "photo", "dir": "mochi_photo", "exe": "MochiPhoto", "name": "모찌포토", "pkg": "photocraft"},
-    "vector": {"app": "vector", "dir": "mochi_vector", "exe": "MochiVector", "name": "모찌벡터", "pkg": "vectorcraft"},
+    "photo": {"app": "photo", "dir": "mochi_photo", "exe": "MochiPhoto", "name": "MozziPhoto", "pkg": "photocraft"},
+    "vector": {"app": "vector", "dir": "mochi_vector", "exe": "MochiVector", "name": "MozziVector", "pkg": "vectorcraft"},
 }
 ALL = set(PY) | set(CRAFT) | {"hwp", "remote"}
 
@@ -30,7 +30,7 @@ def pick(files):
             apps |= set(PY)
         elif top == "artcraft_kit":
             apps |= set(CRAFT) | {"hwp", "remote"}       # mozzi.rs (로그인 · 광고 · 업데이트) 를 함께 씀
-        elif f.startswith("mochi_hwp/desk/"):           # 모찌원격도 같은 연결 코드(mozzi_api.rs · overlay.js)를 씀
+        elif f.startswith("mochi_hwp/desk/"):           # MozziRemote도 같은 연결 코드(mozzi_api.rs · overlay.js)를 씀
             apps |= {"hwp", "remote"}
         elif top.startswith("mochi_") and top[6:] in ALL:
             apps.add(top[6:])

@@ -1,15 +1,15 @@
 {
-  "name": "모찌한글",
-  "short_name": "모찌한글",
+  "name": "MozziDocs",
+  "short_name": "MozziDocs",
   "description": "보고서 · 공문서 등 문서를 핸드폰과 브라우저에서 무료로 열고 고치기",
-  "start_url": "/hwp/",
-  "scope": "/hwp/",
+  "start_url": "/docs/",
+  "scope": "/docs/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#3f7cf4",
   "lang": "ko",
   "icons": [
-    { "src": "/hwp/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/hwp/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/docs/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/docs/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

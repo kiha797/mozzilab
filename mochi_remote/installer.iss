@@ -1,7 +1,7 @@
-; 모찌원격 설치 프로그램 (Inno Setup 6)
+; MozziRemote 설치 프로그램 (Inno Setup 6)
 ; GitHub 의 .github/workflows/release.yml 이 자동으로 만듭니다.
 ; (dist\MochiRemote.exe 는 mochi_remote 폴더의 Tauri 앱을 빌드한 결과)
-#define MyAppName "모찌원격"
+#define MyAppName "MozziRemote"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
@@ -16,6 +16,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL=https://mozzilab.labelpos.com
 DefaultDirName={autopf}\MochiRemote
 DefaultGroupName={#MyAppName}
+UsePreviousGroup=no
 OutputDir=installer_output
 OutputBaseFilename=MochiRemote_Setup
 SetupIconFile=icons\icon.ico
@@ -33,13 +34,20 @@ Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "바탕화면에 바로가기 만들기"; GroupDescription: "추가 작업:"
-Name: "autostart"; Description: "Windows 를 켤 때 모찌원격 자동 실행 (이 PC 에 언제든 접속하려면)"; GroupDescription: "추가 작업:"; Flags: unchecked
+Name: "autostart"; Description: "Windows 를 켤 때 MozziRemote 자동 실행 (이 PC 에 언제든 접속하려면)"; GroupDescription: "추가 작업:"; Flags: unchecked
 
 [Files]
 ; 화면을 그리는 Microsoft Edge WebView2 런타임 (없는 PC 에만 설치)
 Source: "dist\MicrosoftEdgeWebview2Setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedsWebView2
 Source: "dist\MochiRemote.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs
+
+[InstallDelete]
+; 예전 이름(모찌원격)의 바로가기 정리 (새 이름으로 다시 만든다)
+Type: files; Name: "{autodesktop}\모찌원격.lnk"
+Type: files; Name: "{autoprograms}\모찌원격\모찌원격.lnk"
+Type: files; Name: "{autoprograms}\모찌원격\모찌원격 제거.lnk"
+Type: dirifempty; Name: "{autoprograms}\모찌원격"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -52,7 +60,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Microsoft Edge WebView2 설치 중..."; Flags: waituntilterminated; Check: NeedsWebView2
-Filename: "{app}\{#MyAppExeName}"; Description: "모찌원격 지금 실행"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "MozziRemote 지금 실행"; Flags: nowait postinstall skipifsilent
 ; 자동 업데이트(조용히 설치)가 끝나면 프로그램을 다시 켠다
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: WizardSilent
 

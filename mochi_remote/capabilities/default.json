@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "모찌원격 기본 권한",
+  "description": "MozziRemote 기본 권한",
   "windows": ["main", "indicator"],
   "permissions": ["core:default"]
 }
