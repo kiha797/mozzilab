@@ -23,9 +23,9 @@
 모든 제품은 **무료**(광고 포함)입니다. 유료 구독(모찌 플러스)은 지금 판매하지 않습니다(관리자 → 설정 → 운영 방식).
 
 ## 다운로드
-👉 [Releases](../../releases/latest) 에서 받으세요. (Windows 10 / 11)
+👉 아래 이름을 누르거나 [홈페이지](https://mozzilab.labelpos.com)에서 받으세요. (Windows 10 / 11)
 
-| 📸 [MozziCapture](../../releases/latest/download/MozziCapture_Setup.exe) | 📄 [MozziPDF](../../releases/latest/download/MozziPDF_Setup.exe) | 🗜️ [MozziZip](../../releases/latest/download/MozziZip_Setup.exe) | 🎨 [MozziPhoto](../../releases/latest/download/MozziPhoto_Setup.exe) | ✒️ [MozziVector](../../releases/latest/download/MozziVector_Setup.exe) |
+| 📸 [MozziCapture](https://mozzilab.labelpos.com/download/capture) | 📄 [MozziPDF](https://mozzilab.labelpos.com/download/pdf) | 🗜️ [MozziZip](https://mozzilab.labelpos.com/download/zip) | 🎨 [MozziPhoto](https://mozzilab.labelpos.com/download/photo) | ✒️ [MozziVector](https://mozzilab.labelpos.com/download/vector) |
 |---|---|---|---|---|
 
 ## 폴더 구성

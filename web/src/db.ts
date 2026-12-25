@@ -287,6 +287,8 @@ export async function latestVersion(): Promise<string | null> {
 }
 
 /** 최신 번호부터 몇 개를 거슬러 올라가며 이 제품의 설치파일이 있는 릴리스를 찾는다.
+ *  새 이름(Mozzi…)만 본다. 예전 이름(Mochi…)은 이번에 안 만든 프로그램도 직전 파일을 이어 넣어 두므로(release.yml),
+ *  그것을 새 버전으로 알려 주면 같은 버전을 계속 다시 설치하게 된다.
  *  우리 GitHub 설치파일 주소일 때만 바꾼다 (관리자가 직접 넣은 다른 주소는 그대로 둠). */
 export async function newestInstaller(latest: string, version: string, current: string): Promise<{ version: string; url: string } | null> {
   const m = /^https:\/\/github\.com\/kiha797\/mozzilab\/releases\/(latest\/download|download\/v[\d.]+)\/([\w.-]+\.exe)$/.exec(current || "");
@@ -297,11 +299,9 @@ export async function newestInstaller(latest: string, version: string, current: 
   const known = m[1] !== "latest/download" && had[0] === major && had[1] === minor ? had[2] : -1;
   for (let n = patch; n > known && n >= 0 && n > patch - 6; n--) {
     const v = `${major}.${minor}.${n}`;
-    for (const file of installerNames(m[2])) {
-      const url = `${RELEASES}/download/v${v}/${file}`;
-      const r = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
-      if (r.status === 302 || r.status === 200) return { version: v, url };
-    }
+    const url = `${RELEASES}/download/v${v}/${installerNames(m[2])[0]}`;
+    const r = await fetch(url, { method: "HEAD", redirect: "manual", headers: { "User-Agent": "mozzilab-site" } });
+    if (r.status === 302 || r.status === 200) return { version: v, url };
   }
   return null;
 }
