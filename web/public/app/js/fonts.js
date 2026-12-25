@@ -158,6 +158,7 @@ export function controls(say, small) {
     pc.disabled = false; pc.textContent = loaded() ? "다시 불러오기" : t; pc.classList.toggle("main", !loaded());
   } }, loaded() ? "다시 불러오기" : "내 PC 글꼴 불러오기");
   const add = el("button", { type: "button", class: c, onclick: async () => { const f = await chooseFiles(); if (!f.length) return; const r = await addFiles(f); say(r.bad.length ? `읽지 못한 파일이 있어요: ${r.bad.join(", ")}\n.ttf 나 .otf 글꼴 파일을 골라 주세요.` : `글꼴 ${r.n}개를 더했어요.`, !!r.bad.length); } }, "글꼴 파일 더하기");
+  pc.again = () => { if (!pc.disabled && loaded()) { pc.textContent = "다시 불러오기"; pc.classList.remove("main"); } };
   return supported() ? [pc, add] : [add];
 }
 
@@ -191,7 +192,7 @@ export function picker({ value = "맑은 고딕", base = BASE, on, cls = "", kee
     if (keep) box.addEventListener("pointerdown", (e) => { if (e.target !== ask) e.preventDefault(); });
     document.body.append(box); const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 16); box.style.cssText = `width:${w}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;` + (r.bottom + 420 < innerHeight || r.top < 260 ? `top:${r.bottom + 4}px;max-height:${Math.max(240, Math.min(460, innerHeight - r.bottom - 12))}px` : `bottom:${innerHeight - r.top + 4}px;max-height:${Math.min(460, r.top - 12)}px`);
     b.setAttribute("aria-expanded", "true"); subs.add(draw); addEventListener("pointerdown", out, true); draw(); const line = (t) => { tip.textContent = t; tip.hidden = !t; tip.className = ""; };
-    wake(() => line("브라우저가 묻는 창에서 「허용」을 누르면 설치된 글꼴이 모두 나와요.")).then((ok) => { if (box) { line(ok ? `설치된 글꼴 ${list().filter((f) => f.file == null).length}종을 모두 넣었어요.` : ""); draw(); } });
+    wake(() => line("브라우저가 묻는 창에서 「허용」을 누르면 설치된 글꼴이 모두 나와요.")).then((ok) => { if (box) { line(ok ? `설치된 글꼴 ${list().filter((f) => f.file == null).length}종을 모두 넣었어요.` : ""); box.querySelector(".fbtn")?.again?.(); draw(); } });
     if (matchMedia("(pointer:fine)").matches) ask.focus({ preventScroll: true });
   }
   b.again = () => b.set(now); b.set(now); return b;
