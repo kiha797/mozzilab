@@ -21,6 +21,8 @@ def pick(files):
     """바뀐 파일 목록 -> 새로 만들 프로그램"""
     apps = set()
     for f in files:
+        if f.endswith(".md"):                       # 설명 글만 바뀐 것은 새로 만들지 않음
+            continue
         top = f.split("/")[0]
         if f == "shared/installer_update.iss":      # 모든 설치파일이 함께 쓰는 파일
             apps |= ALL

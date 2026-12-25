@@ -1,7 +1,7 @@
 {
   "name": "모찌한글",
   "short_name": "모찌한글",
-  "description": "한글(HWP · HWPX) 문서를 핸드폰과 브라우저에서 무료로 열고 고치기",
+  "description": "보고서 · 공문서 등 문서를 핸드폰과 브라우저에서 무료로 열고 고치기",
   "start_url": "/hwp/",
   "scope": "/hwp/",
   "display": "standalone",

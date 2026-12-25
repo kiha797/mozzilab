@@ -517,16 +517,16 @@ jobs:
             | 📸 모찌캡처 | `MochiCapture_Setup.exe` |
             | 📄 모찌PDF | `MochiPDF_Setup.exe` |
             | 🗜️ 모찌압축 | `MochiZip_Setup.exe` |
-            | 🎨 모찌포토 (포토샵 대체) | `MochiPhoto_Setup.exe` |
-            | ✒️ 모찌벡터 (일러스트 대체) | `MochiVector_Setup.exe` |
-            | 📝 모찌한글 (한글 HWP · HWPX 편집) | `MochiHwp_Setup.exe` |
+            | 🎨 모찌포토 (이미지 편집) | `MochiPhoto_Setup.exe` |
+            | ✒️ 모찌벡터 (벡터 디자인) | `MochiVector_Setup.exe` |
+            | 📝 모찌한글 (문서 편집) | `MochiHwp_Setup.exe` |
             | 🖥️ 모찌원격 (휴대폰 · PC 에서 원격 접속) | `MochiRemote_Setup.exe` |
 
             이번 배포에는 바뀐 프로그램의 설치파일만 들어 있습니다.
 
             [필수] 설치된 프로그램은 자동으로 이 버전으로 업데이트됩니다.
 
-            Windows 10 / 11 · 무료 버전은 광고가 표시됩니다 · 광고 없이 쓰기: https://mozzilab.labelpos.com/pricing
+            Windows 10 / 11 · 모든 기능 무료 (광고 포함) · https://mozzilab.labelpos.com
           files: |
             out/*.exe
             out/MochiHwp_Web.zip

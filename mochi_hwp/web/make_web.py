@@ -13,7 +13,7 @@ HEAD = """    <link rel="manifest" href="/hwp/manifest.webmanifest">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="모찌한글">
-    <meta name="description" content="한글(HWP · HWPX) 문서를 핸드폰과 브라우저에서 무료로 열고 고치기. 문서는 서버로 올라가지 않아요.">
+    <meta name="description" content="보고서 · 공문서 등 문서를 핸드폰과 브라우저에서 무료로 열고 고치기. 문서는 서버로 올라가지 않아요.">
 """
 
 
