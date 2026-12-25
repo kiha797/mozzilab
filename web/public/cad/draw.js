@@ -2,7 +2,7 @@
 import * as G from "./geom.js";
 const { add, sub, mul, dot, cross, unit, perp, dist, angle, polar, norm, TAU } = G;
 
-export const FONT = "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif", EM = 1.36, LINE = 5 / 3;     // 글자 높이(대문자) → 글꼴 크기, 줄 간격
+const BASEFONT = "'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif"; export let FONT = BASEFONT; export const EM = 1.36, LINE = 5 / 3;     // 글자 높이(대문자) → 글꼴 크기, 줄 간격
 export const PALETTE = [["#FF3B30", "빨강"], ["#FFD60A", "노랑"], ["#34C759", "초록"], ["#32D3E6", "하늘"], ["#3B82F6", "파랑"], ["#D946EF", "자홍"], ["fg", "검정/흰색"], ["#94A3B8", "회색"]];
 // 선 종류: 양수 = 선, 음수 = 띄움, 0 = 점 (mm)
 export const LTYPES = { solid: ["실선", []], hidden: ["숨은선", [6.35, -3.175]], dashed: ["파선", [12.7, -6.35]], center: ["중심선", [31.75, -6.35, 6.35, -6.35]], phantom: ["가상선", [31.75, -6.35, 6.35, -6.35, 6.35, -6.35]], dashdot: ["일점쇄선", [12.7, -6.35, 0, -6.35]], dot: ["점선", [0, -3.175]] };
@@ -10,6 +10,9 @@ export const HATCHES = { solid: "꽉 채우기", ansi31: "빗금", cross: "격�
 export const newDoc = () => ({ ents: [], layers: [layer("0", "fg"), layer("벽", "#FFD60A", 0.5), layer("중심선", "#FF3B30", 0.13, "center"), layer("치수", "#34C759", 0.18), layer("글자", "#32D3E6", 0.25)], cur: "0", lts: {}, set: { th: 5, dh: 3.5, dec: 1, comma: 0, arrow: "arrow", ltscale: 1, hatch: "ansi31", hsc: 1, grid: 10 } });
 export const layer = (n, c = "fg", lw = 0.25, lt = "solid") => ({ n, c, lw, lt, on: 1, lock: 0 });
 
+// 도면 글꼴 (도면 설정의 font). 글자 너비를 다시 재야 하므로 바뀐 때만 비운다
+export function useFont(name) { const f = name ? `'${String(name).replace(/['"\\<>;{}]/g, "")}',${BASEFONT}` : BASEFONT; if (f === FONT) return false; FONT = f; wCache.clear(); return true; }
+export const remeasure = () => wCache.clear();
 let seq = 1; export const uid = () => seq++; export const seen = (ents) => { for (const e of ents) if (e.id >= seq) seq = e.id + 1; };
 const cv = document.createElement("canvas").getContext("2d"), wCache = new Map();
 export function textW(s, h) { let w = wCache.get(s); if (w == null) { cv.font = `100px ${FONT}`; w = cv.measureText(s).width / 100; if (wCache.size > 5000) wCache.clear(); wCache.set(s, w); } return w * h * EM; }

@@ -1,6 +1,7 @@
 // MozziCell 화면: 위쪽 막대, 열기 · 저장, 인쇄, 차트. 파일은 이 브라우저 안에서만 다룬다.
 import { el, Oops, save, stem, btn, toast, fail, menu, dialog, ask, busy, pickFile, onDrop, autosave, offerDraft, fileSafe, printHtml } from "/app/js/office.js";
 import { script } from "/app/js/ui.js";
+import * as F from "/app/js/fonts.js";
 import { chartSvg, svgToPng, fromTable, TYPES } from "/app/js/chart.js";
 import { toSheetData, fromSheetData, unsupported, normalize, colName, parseRef, refOf } from "./xlsx.js";
 import * as pkg from "/app/js/pkg.js";
@@ -8,7 +9,7 @@ import { TEMPLATES } from "./templates.js";
 
 const KEY = "cell", CW = 560, CH = 340, bar = document.getElementById("bar"), host = document.getElementById("sheet");
 const lib = { x: async () => { await script("/cell/exceljs.min.js"); return window.ExcelJS; }, old: async () => { await script("/cell/sheetjs.min.js"); return window.XLSX; } };
-const FONTS = ["맑은 고딕", "굴림", "돋움", "바탕", "궁서", "나눔고딕", "나눔명조", "Pretendard", "Arial", "Calibri", "Tahoma", "Verdana", "Georgia", "Times New Roman", "Courier New", "Consolas"];
+const fontList = () => F.names().map((n) => ({ value: n, label: F.find(n)?.label || n, category: "sans-serif" }));      // 기본 글꼴 + 내 PC 글꼴
 let api, name = "새 문서", charts = {}, quiet = true, lossy = [];
 
 const title = el("input", { class: "nm", "aria-label": "파일 이름", value: name, maxlength: 80, spellcheck: "false", onchange: () => { setName(title.value); draft.touch(); }, onkeydown: (e) => { if (e.key === "Enter") title.blur(); } });
@@ -118,7 +119,7 @@ async function print() {
   for (let r = 0; r < R; r++) { if (!rh(r)) continue; h += `<tr style="height:${rh(r)}px">`; for (let c = 0; c < C; c++) { if (!cw(c) || skip.has(r + "," + c)) continue; const o = cell(r, c), m = top.get(r + "," + c), v = rows[r]?.[c] ?? ""; h += `<td${m ? ` colspan="${Array.from({ length: Math.min(m.endColumn, C - 1) - m.startColumn + 1 }, (_, i) => cw(m.startColumn + i)).filter(Boolean).length}" rowspan="${Array.from({ length: Math.min(m.endRow, R - 1) - m.startRow + 1 }, (_, i) => rh(m.startRow + i)).filter(Boolean).length}"` : ""} style="${css(o, m, o?.t === 2, live(r, c))}">${esc(v)}</td>`; } h += "</tr>"; }
   const sx = (n, f) => { let t = 0; for (let i = 0; i < n; i++) t += f(i); return t; }, img = pics.map((d) => { const a = d.sheetTransform.from; return `<img src="${esc(d.source)}" style="left:${sx(a.column, cw) + a.columnOffset}px;top:${sx(a.row, rh) + a.rowOffset}px;width:${d.transform.width}px;height:${d.transform.height}px">`; }).join("");
   const wide = W > 760, room = wide ? 1040 : 710, z = Math.min(1, room / W);
-  await printHtml(`@page{size:A4 ${wide ? "landscape" : "portrait"};margin:10mm}*{box-sizing:border-box}body{margin:0;font:${base.fs || 11}pt '${String(base.ff || "맑은 고딕").replace(/['"<>]/g, "")}','Malgun Gothic',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.p{position:relative;width:${W}px;zoom:${z.toFixed(3)}}table{border-collapse:collapse;table-layout:fixed;width:${W}px}td{padding:1px 4px;overflow:visible;line-height:1.25;vertical-align:bottom}tr{break-inside:avoid}img{position:absolute}`, `<div class="p"><table><colgroup>${Array.from({ length: C }, (_, c) => (cw(c) ? `<col style="width:${cw(c)}px">` : "")).join("")}</colgroup>${h}</table>${img}</div>`, name);
+  await printHtml(await F.css(h + base.ff) + `@page{size:A4 ${wide ? "landscape" : "portrait"};margin:10mm}*{box-sizing:border-box}body{margin:0;font:${base.fs || 11}pt '${String(base.ff || "맑은 고딕").replace(/['"<>]/g, "")}','Malgun Gothic',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.p{position:relative;width:${W}px;zoom:${z.toFixed(3)}}table{border-collapse:collapse;table-layout:fixed;width:${W}px}td{padding:1px 4px;overflow:visible;line-height:1.25;vertical-align:bottom}tr{break-inside:avoid}img{position:absolute}`, `<div class="p"><table><colgroup>${Array.from({ length: C }, (_, c) => (cw(c) ? `<col style="width:${cw(c)}px">` : "")).join("")}</colgroup>${h}</table>${img}</div>`, name);
 }
 
 /* ───────── 차트 ───────── */
@@ -154,10 +155,12 @@ async function refresh(tell) {
 /* ───────── 시작 ───────── */
 try {
   const E = await import("./engine.js"); host.replaceChildren(el("div"));
-  api = E.start(host.firstChild, { ribbonType: "classic", customFontFamily: { override: true, list: FONTS.map((f) => ({ value: f, label: f, category: "sans-serif" })) } });
+  api = E.start(host.firstChild, { ribbonType: "classic", customFontFamily: { override: true, list: fontList() } });
   load(blank(), "새 문서", {}, true); let t = 0; const skip = /^sheet\.mutation\.(set-worksheet-row-auto-height|set-tab)|formula|-calculation/;
   api.addEvent(api.Event.CommandExecuted, (e) => { if (quiet || e.type !== 2 || !e.id.startsWith("sheet") && !e.id.startsWith("data-validation") || skip.test(e.id) || e.options?.onlyLocal && !e.id.includes("range-values")) return; draft.touch(); if (Object.keys(charts).length && /range-values|remove-|insert-|move-/.test(e.id)) { clearTimeout(t); t = setTimeout(refresh, 500); } });
   api.addEvent(api.Event.CommandExecuted, (e) => { if (!quiet && e.type === 2 && /formula.*result|set-array-formula/.test(e.id) && Object.keys(charts).length) { clearTimeout(t); t = setTimeout(refresh, 500); } });
+  const have = new Set(F.names()); F.onChange(() => { const l = fontList().filter((f) => !have.has(f.value)); for (const f of l) have.add(f.value); if (l.length) api.addFonts(l); });
+  document.fonts.addEventListener("loadingdone", () => { try { book().getActiveSheet().refreshCanvas(); } catch { /* 아직 표가 없음 */ } });
   window.mozzi = { api, load, charts: () => charts };
   offerDraft(KEY, bar, (d) => { load(d.book, d.name, d.charts); setTimeout(() => draft.touch(), 1300); });
 } catch (e) { console.error(e); host.replaceChildren(el("p", { class: "wait" }, "표 프로그램을 불러오지 못했어요. 새로고침해 주세요.")); }

@@ -63,6 +63,10 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
           ))}
         </div>
         <h3 style="font-size:22px;margin:44px 0 16px">설치 없이 웹에서 바로 쓰는 프로그램</h3>
+        <div class="web-install">
+          <div><b>바탕화면에 아이콘 만들기</b><span>웹 프로그램 9개를 앱처럼 아이콘으로 바로 열어요. 설치 파일은 내려받지 않고, 휴대폰은 홈 화면에 추가돼요.</span></div>
+          <a class="btn btn-pink btn-sm" href="/app/#install">앱으로 설치</a>
+        </div>
         <div class="cards">
           {WEB_ONLY.map((w) => (
             <div class="card">

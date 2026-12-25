@@ -131,6 +131,12 @@ img { max-width: 100%; }
 .plus-banner h2 { color: #fff; text-align: left; margin: 0 0 8px; }
 .plus-banner p { margin: 0; opacity: .92; font-size: 17px; }
 .plus-banner .btn { background: #fff; color: var(--ink); border-color: #fff; box-shadow: none; }
+/* 웹 프로그램을 바탕화면 앱으로 설치 */
+.web-install { display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; margin: 0 0 18px; }
+.web-install b { display: block; font-size: 17px; }
+.web-install span { color: var(--ink-2); font-size: 14px; }
+.web-install .btn { flex: none; }
+@media (max-width: 640px) { .web-install { flex-direction: column; align-items: flex-start; gap: 12px; } }
 
 /* ---------- 요금제 ---------- */
 .price-hero { background: radial-gradient(50% 80% at 50% 0%, rgba(79, 91, 255, .45), transparent 70%), linear-gradient(160deg, #111a33, #0b1220);

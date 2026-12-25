@@ -12,12 +12,14 @@ const PAGES = {
   "": { title: "설치 없이 쓰는 웹 프로그램 - 모찌LAB.", desc: "문서 · 표 계산 · 발표 자료 · PDF · 압축 · 이미지 편집 · 벡터 디자인 · 도면을 설치 없이 브라우저에서 무료로. 파일은 서버로 올라가지 않아요.", guide: `<h2>한 화면에서 바꿔 쓰는 무료 프로그램</h2>
 <p>위쪽 메뉴에서 프로그램 이름을 누르면 바로 바뀝니다. 바꿔도 하던 작업은 그대로 남아 있어서, 문서를 쓰다가 PDF를 합치고 다시 문서로 돌아올 수 있습니다.</p>
 <h3>웹과 PC 프로그램은 무엇이 다른가요?</h3><p>웹은 설치할 수 없는 PC나 휴대폰에서 바로 쓰기 좋습니다. PC 프로그램은 아주 큰 파일, 마우스 오른쪽 메뉴, 단축키가 필요할 때 알맞습니다. 둘 다 무료입니다.</p>${SAFE}
+<h3>바탕화면에 아이콘을 만들고 싶어요</h3><p>위쪽 [앱 설치]를 누르면 바탕화면이나 시작 메뉴에 모찌LAB. 아이콘이 생기고, 다음부터는 아이콘으로 바로 열 수 있습니다. 설치 파일을 내려받지 않고, 지울 때는 앱 창 오른쪽 위 메뉴에서 제거하면 됩니다. 휴대폰은 홈 화면에 추가됩니다.</p>
+<h3>내 PC에 설치된 글꼴을 쓸 수 있나요?</h3><p>PC의 크롬과 엣지에서 [내 글꼴]을 누르고 한 번 허락하면, 설치된 글꼴이 문서 · 표 · 발표 자료 · 이미지 · 벡터 · 도면의 글꼴 메뉴에 나타납니다. 글꼴은 브라우저 안에서만 쓰고 서버로 보내지 않습니다. 다른 브라우저에서는 글꼴 파일을 직접 더할 수 있습니다.</p>
 <h3>어떤 브라우저에서 되나요?</h3><p>최신 크롬 · 엣지 · 사파리 · 파이어폭스에서 됩니다. 압축을 폴더에 바로 푸는 기능은 PC의 크롬과 엣지에서 쓸 수 있습니다. MozziPhoto · MozziVector · MozziCAD처럼 세밀한 작업은 화면이 넓은 PC를 권합니다.</p>
 <h3>작업하다 창이 닫혔어요</h3><p>MozziCell · MozziSlide · MozziCAD는 작업 내용을 이 브라우저에 잠깐 보관해 두었다가, 다시 열면 이어서 할지 물어봅니다. 그래도 중요한 작업은 자주 저장해 주세요.</p>` },
   docs: { title: "MozziDocs 웹 - 설치 없이 문서 열고 편집", desc: "보고서 · 공문서를 브라우저에서 무료로 열고 고치고 PDF로 저장.", guide: `<h2>MozziDocs 웹 사용법</h2>
 <ol><li>[파일 → 열기]를 누르거나 문서를 화면에 끌어다 놓습니다.</li><li>글자 · 표 · 그림을 고칩니다. 글꼴과 크기는 위쪽 서식 막대에서 바꿉니다.</li><li>[파일 → 저장]으로 내 기기에 저장합니다. 인쇄에서 PDF로 저장할 수도 있습니다.</li></ol>
 <h3>이럴 때 좋아요</h3><ul><li>받은 공문이나 보고서를 급하게 확인하고 몇 글자만 고칠 때</li><li>프로그램을 설치할 수 없는 PC나 휴대폰에서 문서를 열 때</li></ul>${SAFE}
-<h3>모양이 조금 달라 보여요</h3><p>문서에 쓰인 글꼴이 기기에 없으면 비슷한 글꼴로 보여 줍니다. 제출용 문서는 저장한 뒤 한 번 더 확인해 주세요.</p>` },
+<h3>모양이 조금 달라 보여요</h3><p>문서에 쓰인 글꼴이 기기에 없으면 비슷한 글꼴로 보여 줍니다. 내 PC에 설치된 글꼴은 위쪽 [내 글꼴]에서 한 번 불러오면 글꼴 목록에 나타납니다. 제출용 문서는 저장한 뒤 한 번 더 확인해 주세요.</p>` },
   cell: { title: "MozziCell 웹 - 설치 없이 쓰는 무료 표 계산", desc: "수식 · 차트 · 필터가 되는 표 계산을 설치 없이 무료로. 가계부 · 견적서 서식도 바로 쓸 수 있고, 파일은 서버로 올라가지 않아요.", guide: `<h2>MozziCell 웹 사용법</h2>
 <ol><li>[새 문서]에서 빈 표나 서식을 고르거나, [열기]로 가지고 있는 표 파일을 엽니다.</li><li>칸을 눌러 숫자와 글자를 적습니다. 수식은 <b>=</b> 로 시작합니다.</li><li>[저장]을 누르면 표 파일로 내 기기에 저장됩니다.</li></ol>
 <h3>자주 쓰는 수식</h3><ul><li><b>=SUM(B2:B10)</b> — B2부터 B10까지 더하기</li><li><b>=AVERAGE(B2:B10)</b> — 평균 구하기</li><li><b>=IF(C2>=60,"합격","불합격")</b> — 조건에 따라 다른 글자 보여 주기</li><li><b>=SUMIF(A2:A50,"식비",B2:B50)</b> — 「식비」인 줄만 골라 더하기</li></ul>
@@ -54,7 +56,10 @@ const PAGES = {
 <h3>화면은 어디를 거치나요?</h3><p>두 기기가 직접 암호화해 주고받습니다. 화면은 저희 서버를 거치지 않습니다.</p>` },
 };
 const card = (app, img, name, text, tag, href) => `<a href="${href || `/app/${app}/`}"${href ? "" : ` data-app="${app}"`}><img src="/img/apps/${img}.svg" alt=""><b>${name}</b><p>${text}</p><em${href ? ' class="pc"' : ""}>${tag}</em></a>`;
-const HUB = `<h1>설치 없이 바로 쓰세요</h1><p class="lead">프로그램을 고르면 이 화면에서 바로 열려요. 파일은 서버로 올라가지 않아요.</p><div class="hub">
+// 바탕화면 설치 · 내 PC 글꼴 단추 (동작은 app/js/extras.js)
+const I_INST = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v9m0 0 3.5-3.5M12 13 8.5 9.5M21 11v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 21h6"/></svg>`, I_FONT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 8.5 5 14 18M5 13.5h7M21 11v7m0-3.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>`;
+const QUICK = `<div class="quick"><button type="button" data-install><i>${I_INST}</i><span><b><span data-home>바탕화면</span>에 앱으로 설치</b><small>주소를 치지 않고 아이콘으로 바로 열어요. 무료예요.</small></span><em>설치하기</em></button><button type="button" data-fonts><i>${I_FONT}</i><span><b>내 PC 글꼴 그대로 쓰기</b><small>설치된 글꼴을 모든 프로그램의 글꼴 메뉴에 불러와요.</small></span><em>불러오기</em></button></div>`;
+const HUB = `<h1>설치 없이 바로 쓰세요</h1><p class="lead">프로그램을 고르면 이 화면에서 바로 열려요. 파일은 서버로 올라가지 않아요.</p>${QUICK}<div class="hub">
 ${card("docs", "hwp", "MozziDocs", "보고서 · 공문서 열고 편집", "웹에서 열기")}
 ${card("cell", "cell", "MozziCell", "수식 · 차트가 되는 표 계산", "웹에서 열기")}
 ${card("slide", "slide", "MozziSlide", "발표 자료 만들고 바로 발표", "웹에서 열기")}
@@ -88,6 +93,10 @@ for (const [k, p] of Object.entries(PAGES)) {
 <meta name="description" content="${p.desc}">
 <link rel="canonical" href="${SITE}/app/${k ? k + "/" : ""}">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="/app/icons/app-192.png">
+<meta name="apple-mobile-web-app-title" content="모찌LAB.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css">
 <style>${AD_CSS}</style>
@@ -95,6 +104,7 @@ for (const [k, p] of Object.entries(PAGES)) {
 <body>
 <header class="bar"><a class="brand" href="/app/" data-app="home"><img src="/img/mochi.svg" alt="모찌LAB."><span>모찌LAB.</span></a>
 <nav class="tabs" aria-label="프로그램">${TABS.map(([t, n, i]) => `<a href="/app/${t}/" data-app="${t}"${t === k ? ' aria-current="page"' : ""}><img src="/img/apps/${i}.svg" alt=""><span><i>Mozzi</i>${n}</span></a>`).join("")}</nav>
+<button class="mini" type="button" data-fonts title="내 PC 글꼴 쓰기" aria-label="내 PC 글꼴 쓰기">${I_FONT}<span>내 글꼴</span></button><button class="mini main" type="button" data-install title="바탕화면에 앱으로 설치" aria-label="바탕화면에 앱으로 설치">${I_INST}<span>앱 설치</span></button>
 <a class="acc" id="acc" href="/login">로그인</a></header>
 <div class="stage"><main class="work" id="work"><section id="pane-home"${k ? " hidden" : ""}>${HUB}</section><noscript>이 화면을 쓰려면 브라우저의 자바스크립트를 켜 주세요.</noscript></main>
 <aside class="rail" aria-label="광고"><div class="ad" id="ad-page"></div><div class="ad" id="ad-app"></div></aside></div>

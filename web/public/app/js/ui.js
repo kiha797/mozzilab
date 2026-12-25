@@ -137,3 +137,9 @@ export async function bundle(files, name) {
   for (const f of files) await w.add(f.name, new zip.BlobReader(f.blob));
   return [{ name, blob: await w.close() }];
 }
+
+/** 가운데 뜨는 작은 창 */
+export function pop(title, ...body) {
+  const d = el("dialog", { class: "pop", "aria-label": title, onclick: (e) => { if (e.target === d) d.close(); }, onclose: () => d.remove() }, el("button", { type: "button", class: "x", "aria-label": "닫기", onclick: () => d.close() }, "✕"), el("h2", {}, title), ...body);
+  document.body.append(d); d.showModal(); return d;
+}

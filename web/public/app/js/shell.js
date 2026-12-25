@@ -1,6 +1,8 @@
 // 통합 웹 틀: 위쪽 메뉴로 프로그램을 바꾼다. 바꿔도 하던 작업은 화면 뒤에 그대로 남는다.
 // 로그인하지 않은 방문자는 서버(Worker)를 한 번도 부르지 않는다 → 방문자가 늘어도 무료 한도를 쓰지 않음.
 import { el } from "./ui.js";
+import { inApp } from "./extras.js";
+import { panel } from "./fonts.js";
 
 // 구글 애드센스 광고 단위 번호 (웹에만! PC 프로그램에는 넣지 않는다)
 //   page: MOZZI_웹옆_일반(첫 화면 · PDF · Zip), app: MOZZI_웹옆_편집기, text: MOZZI_웹_설명글(사용법 글 중간)
@@ -8,7 +10,7 @@ const AD_CLIENT = "ca-pub-2520258098503069", AD = { page: "4441460699", app: "59
 
 const main = document.getElementById("work"), stage = document.querySelector(".stage"), guide = document.getElementById("guide"), guide2 = document.getElementById("guide2");
 const tabs = [...document.querySelectorAll(".tabs a[data-app]")];
-const frame = (src, title) => async (h) => { h.append(el("iframe", { class: "frame", src, title, allow: "fullscreen; clipboard-read; clipboard-write" })); };
+const frame = (src, title) => async (h) => { h.append(el("iframe", { class: "frame", src, title, allow: "fullscreen; clipboard-read; clipboard-write; local-fonts" })); };
 const APPS = {
   home: { full: false },
   docs: { full: true, mount: frame("/docs/", "MozziDocs 문서 편집기") },
@@ -48,6 +50,9 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   if (a.dataset.app !== now) { history.pushState(null, "", a.getAttribute("href")); show(a.dataset.app); scrollTo(0, 0); }
 });
+const fontPanel = () => panel(() => !!panes.docs);
+document.addEventListener("click", (e) => { if (e.target.closest("[data-fonts]")) fontPanel(); });
+if (location.hash === "#fonts") { history.replaceState(null, "", location.pathname); fontPanel(); }
 addEventListener("popstate", () => show(nameOf(location.pathname)));
 // 파일을 빈 곳에 떨어뜨려도 브라우저가 화면을 떠나지 않게
 for (const t of ["dragover", "drop"]) addEventListener(t, (e) => { if (!e.defaultPrevented) e.preventDefault(); });
@@ -59,7 +64,8 @@ const box = (k) => document.getElementById("ad-" + k), label = () => el("small",
 const house = (b) => b.replaceChildren(label(), el("a", { class: "house", href: "https://labelpos.com/", target: "_blank", rel: "sponsored noopener" }, el("b", {}, "택배 · 배달 · 소비기한 스티커"), el("span", {}, "라벨 주문은 라벨포스"), el("i", {}, "라벨포스 보기")));
 // 광고 쿠키에 사전 동의가 필요한 나라에서는 구글 광고를 부르지 않는다 (web/src/ctx.ts 와 같은 목록). /cdn-cgi/trace 는 Cloudflare 가 바로 답해서 한도를 쓰지 않는다
 const CONSENT = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" ");
-async function googleOk() { if (local) return true; try { const c = (await (await fetch("/cdn-cgi/trace")).text()).match(/^loc=(\w+)/m)?.[1]; return !!c && !CONSENT.includes(c); } catch { return false; } }
+// 바탕화면에 설치한 앱 창에서도 구글 광고를 부르지 않는다: 「앱 안의 광고」로 볼 수 있는지 구글 안내가 분명하지 않아 계정을 지키기 위해 라벨포스 광고만 보여 준다
+async function googleOk() { if (inApp()) return false; if (local) return true; try { const c = (await (await fetch("/cdn-cgi/trace")).text()).match(/^loc=(\w+)/m)?.[1]; return !!c && !CONSENT.includes(c); } catch { return false; } }
 let script = null;
 const load = () => script ||= new Promise((ok, no) => document.head.append(el("script", { async: true, src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`, crossorigin: "anonymous", onload: ok, onerror: no })));
 function google(k) {
