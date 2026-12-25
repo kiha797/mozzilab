@@ -5,9 +5,11 @@
 
 이름 · 아이콘 · 링크는 PC 프로그램과 같은 artcraft_kit/apply.py 를 그대로 쓰고, 웹에만 필요한 것을 더한다:
 로그인 · 광고 · 업데이트 코드 빼기, 한글 글꼴, 브라우저 언어, 한국어 여는 화면."""
+import gzip
 import os
 import re
 import sys
+import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +18,7 @@ import apply as kit  # noqa: E402
 from apply import edit, read, write  # noqa: E402
 
 UI = "crates/ui-egui"
+PART = 18 * 1024 * 1024
 MAX_FILE = 24 * 1024 * 1024                      # Cloudflare 는 25MB 가 넘는 파일을 받지 않는다
 
 
@@ -93,6 +96,48 @@ def family_name(path):
     raise kit.ApplyError(f"글꼴 이름을 읽지 못했어요: {path}")
 
 
+# 큰 실행 파일(wasm)은 압축해 조각으로 올리고, 화면이 열릴 때 이어 붙여 푼다
+LOADER = """<script>
+window.mozziWasm = async (parts) => {
+  const bodies = await Promise.all(parts.map(async (p) => { const r = await fetch(p); if (!r.ok) throw new Error(p + " " + r.status); return r.body; }));
+  const joined = new ReadableStream({ async start(c) {
+    try { for (const b of bodies) { const r = b.getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; c.enqueue(value); } } c.close(); } catch (e) { c.error(e); }
+  } });
+  return new Response(joined.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+};
+</script>
+"""
+
+
+def split_wasm(files, tmp):
+    """24MB 가 넘는 wasm → 압축 조각, index.html 은 조각을 읽도록 바꾼다"""
+    big = [r for r, p in files.items() if r.endswith(".wasm") and os.path.getsize(p) > MAX_FILE]
+    if not big:
+        return
+    html = read(files["index.html"])
+    for rel in big:
+        with open(files.pop(rel), "rb") as f:
+            data = gzip.compress(f.read(), 9, mtime=0)
+        parts = []
+        for i in range(0, len(data), PART):
+            name = f"{rel[:-5]}-{i // PART}.bin"
+            p = os.path.join(tmp, os.path.basename(name))
+            with open(p, "wb") as f:
+                f.write(data[i:i + PART])
+            files[name] = p
+            parts.append("./" + name)
+        html = re.sub(r'<link\b[^>]*' + re.escape(rel) + r'[^>]*>\s*', "", html)
+        html, n = re.subn(r"""(module_or_path\s*:\s*)(['"])[^'"]*""" + re.escape(rel) + r"\2", lambda m: m[1] + "window.mozziWasm([" + ", ".join(f'"{x}"' for x in parts) + "])", html)
+        if n != 1:
+            raise kit.ApplyError(f"index.html 에서 {rel} 을 여는 곳을 찾지 못했어요 ({n}곳)\n{html[-1500:]}")
+        print(f"{rel}: 압축 {len(data) / 1048576:.1f}MB, 조각 {len(parts)}개")
+    if "</head>" not in html:
+        raise kit.ApplyError("index.html 에 </head> 가 없어요")
+    p = os.path.join(tmp, "index.html")
+    write(p, html.replace("</head>", LOADER + "</head>", 1))
+    files["index.html"] = p
+
+
 def pack(which, site, fonts, out):
     """site: 만든 웹 폴더, fonts: 받은 글꼴 폴더(*.ttf, *-OFL.txt, licenses/)"""
     root = os.path.abspath(site)
@@ -103,6 +148,7 @@ def pack(which, site, fonts, out):
             if rel in ("_headers", ".htaccess", "HOSTING.md", "README.md") or rel.startswith("LICENSE"):
                 continue
             files[rel] = os.path.join(d, n)
+    split_wasm(files, tempfile.mkdtemp())
     lines = []
     for n in sorted(os.listdir(fonts), key=lambda n: (not n.startswith("Pretendard"), n)):
         p = os.path.join(fonts, n)
