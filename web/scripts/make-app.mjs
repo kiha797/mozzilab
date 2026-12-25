@@ -67,7 +67,7 @@ const PAGES = {
 const card = (app, img, name, text, tag, href) => `<a href="${href || `/app/${app}/`}"${href ? "" : ` data-app="${app}"`}><img src="/img/apps/${img}.svg" alt=""><b>${name}</b><p>${text}</p><em${href ? ' class="pc"' : ""}>${tag}</em></a>`;
 // 바탕화면 설치 · 내 PC 글꼴 단추 (동작은 app/js/extras.js)
 const I_INST = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v9m0 0 3.5-3.5M12 13 8.5 9.5M21 11v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2M9 21h6"/></svg>`, I_FONT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 8.5 5 14 18M5 13.5h7M21 11v7m0-3.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>`;
-const QUICK = `<div class="quick"><button type="button" data-install><i>${I_INST}</i><span><b><span data-home>바탕화면</span>에 앱으로 설치</b><small>주소를 치지 않고 아이콘으로 바로 열어요. 무료예요.</small></span><em>설치하기</em></button><button type="button" data-fonts><i>${I_FONT}</i><span><b>내 PC 글꼴 그대로 쓰기</b><small>설치된 글꼴을 모든 프로그램의 글꼴 메뉴에 불러와요.</small></span><em>불러오기</em></button></div>`;
+const QUICK = `<div class="quick"><button type="button" data-install><i>${I_INST}</i><span><b><span data-home>바탕화면</span>에 앱으로 설치</b><small>주소를 치지 않고 아이콘으로 바로 열어요. 무료예요.</small></span><em>설치하기</em></button></div>`;
 const HUB = `<h1>설치 없이 바로 쓰세요</h1><p class="lead">프로그램을 고르면 이 화면에서 바로 열려요. 파일은 서버로 올라가지 않아요.</p>${QUICK}<div class="hub">
 ${card("docs", "hwp", "MozziDocs", "보고서 · 공문서 열고 편집", "웹에서 열기")}
 ${card("cell", "cell", "MozziCell", "수식 · 차트가 되는 표 계산", "웹에서 열기")}

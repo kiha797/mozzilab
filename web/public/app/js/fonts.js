@@ -1,10 +1,12 @@
 // 내 PC 글꼴: 이용자 PC 에 설치된 글꼴을 웹 프로그램에서 쓰게 한다. 글꼴은 이 브라우저 안에서만 쓰고 서버로 보내지 않는다.
-//  - PC 크롬 · 엣지: 한 번 허락하면 이름 목록을 읽어 이 브라우저에 적어 둔다(localStorage mz_fonts). 글꼴 파일은 필요할 때만 읽는다.
+//  - 어느 브라우저든: 널리 쓰는 글꼴은 허락 없이 저절로 찾아 메뉴에 넣는다(font-names.js 의 이름을 하나씩 그려 보고 알아낸다. localStorage mz_fonts_seen).
+//  - PC 크롬 · 엣지: 글꼴 메뉴를 처음 열 때 브라우저가 한 번 묻고(wake), 허락하면 이름 목록을 읽어 이 브라우저에 적어 둔다(localStorage mz_fonts). 글꼴 파일은 필요할 때만 읽는다.
 //  - 그 밖의 브라우저: 글꼴 파일(.ttf · .otf)을 직접 더한다(IndexedDB mozzi-fonts). 이름을 직접 적어도 설치된 글꼴이면 보인다.
 import { el, pop } from "./ui.js";
+import { KNOWN } from "./font-names.js";
 
 export const BASE = ["맑은 고딕", "굴림", "돋움", "바탕", "궁서", "나눔고딕", "나눔명조", "Pretendard", "Arial", "Calibri", "Tahoma", "Verdana", "Georgia", "Times New Roman", "Courier New", "Consolas"];
-const KEY = "mz_fonts", FILES = "mz_font_files", DOCS = "rhwp-local-fonts";     // DOCS: MozziDocs 가 켜질 때 읽는 자리
+const KEY = "mz_fonts", FILES = "mz_font_files", SEEN = "mz_fonts_seen", ASKED = "mz_fonts_asked", DOCS = "rhwp-local-fonts";     // DOCS: MozziDocs 가 켜질 때 읽는 자리
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const saved = () => { const c = read(KEY); return c?.v === 2 && Array.isArray(c.f) ? c : null; };      // v: 적어 두는 모양이 바뀌면 올린다 (옛 목록은 버리고 다시 불러오게)
 const chan = "BroadcastChannel" in window ? new BroadcastChannel("mz-fonts") : null, subs = new Set();
@@ -23,8 +25,11 @@ export function list() {
   const add = read(FILES, []).map(([id, family]) => ({ family, name: family, label: family, css: family, faces: [["Regular", ""]], file: id }));
   return (memo = [...add, ...pc.filter((p) => !add.some((a) => a.name === p.name))]);
 }
+/** 허락 없이 찾아낸 글꼴 이름 (전체 목록을 받은 뒤에는 쓰지 않는다) */
+const spots = () => (loaded() ? [] : read(SEEN)?.f || []);                   // 이름, 또는 브라우저가 그 이름을 몰라 이어 줄 때는 [이름, 온전한 이름]
+export const seen = () => spots().map((x) => (Array.isArray(x) ? x[0] : x));
 /** 메뉴에 쓸 이름들: 기본 글꼴 + 내 PC 글꼴 */
-export const names = (base = BASE) => { const have = new Set(base); return [...base, ...list().map((f) => f.name).filter((n) => !have.has(n) && have.add(n))]; };
+export const names = (base = BASE) => { const have = new Set(base); return [...base, ...[...seen(), ...list().map((f) => f.name)].filter((n) => !have.has(n) && have.add(n))]; };
 export const find = (name) => { const l = list(); return l.find((f) => f.name === name) || l.find((f) => f.family === name || f.label === name); };
 
 /* ───────── 글꼴 파일 속 이름 읽기 ───────── */
@@ -60,7 +65,8 @@ const pen = document.createElement("canvas").getContext("2d"), q = (n) => `"${n.
 const same = (a, b) => ["monospace", "serif"].every((d) => Math.abs(wide(a, d) - wide(b, d)) < 0.01);
 const src = (x) => `local(${q(x[2])}), local(${q(x[1])})`, look = (x) => ({ weight: x[3] & 1 ? "700" : "400", style: x[3] & 2 ? "italic" : "normal" });
 const linked = new Map();
-function links() { for (const f of list()) if (f.link && !linked.has(f.name)) { const l = f.faces.map((x) => new FontFace(f.name, src(x), look(x))); linked.set(f.name, l); for (const x of l) document.fonts.add(x); } }
+function links() { for (const x of spots()) if (Array.isArray(x) && !linked.has(x[0])) { const f = new FontFace(x[0], `local(${q(x[1])})`); linked.set(x[0], [f]); document.fonts.add(f); }
+  for (const f of list()) if (f.link && !linked.has(f.name)) { const l = f.faces.map((x) => new FontFace(f.name, src(x), look(x))); linked.set(f.name, l); for (const x of l) document.fonts.add(x); } }
 function unlink() { for (const l of linked.values()) for (const x of l) document.fonts.delete(x); linked.clear(); }      // 다시 잴 때: 이어 준 이름을 브라우저가 원래 아는 것으로 착각하지 않게
 
 /** 내 PC 글꼴 목록 읽기 (처음에는 단추를 눌렀을 때만 부를 수 있다). 글꼴 종류 수를 돌려준다 */
@@ -84,8 +90,25 @@ export async function load() {
   try { localStorage.setItem(DOCS, JSON.stringify({ version: 3, detectedAt: new Date().toISOString(), source: "local-font-access", families: [...rows.keys()], fontRecords: docs })); } catch { /* 자리가 모자라면 MozziDocs 는 문서마다 확인한다 */ }
   tell(); return list.length;
 }
-/** 이미 허락했다면 하루에 한 번, 새로 설치한 글꼴이 있는지 조용히 살핀다 */
-export async function refresh() { const c = saved(); if (c && Date.now() - c.t > 864e5 && (await permission()) === "granted") try { await load(); } catch { /* 다음에 다시 */ } }
+/** 이미 허락했다면 조용히 읽는다: 목록이 없으면 바로, 있으면 하루에 한 번 새로 설치한 글꼴이 있는지 */
+export async function refresh() { const c = saved(); if (!(c && Date.now() - c.t < 864e5) && (await permission()) === "granted") try { await load(); } catch { /* 다음에 다시 */ } }
+/** 글꼴 메뉴를 열 때(누른 동작 안에서) 부른다. 처음이면 브라우저가 한 번 묻고, 허락하면 설치된 글꼴이 모두 들어온다. 거절하거나 닫으면 다시 묻지 않는다(단추로는 언제든 가능). asking: 물음이 뜰 때 부르는 함수 */
+let waking = null;
+export function wake(asking) {
+  if (waking) return waking; if (loaded() || !supported()) return Promise.resolve(false);
+  return (waking = (async () => {
+    try { const p = await permission(); if (p === "denied" || (p !== "granted" && localStorage.getItem(ASKED))) return false; if (p !== "granted") { localStorage.setItem(ASKED, "1"); asking?.(); } return (await load()) > 0; }
+    catch { return false; } finally { waking = null; }
+  })());
+}
+/** 널리 쓰는 글꼴이 이 PC 에 있는지: 그 이름으로 그린 글자 너비가 기본 글꼴과 다르면 있는 것으로 본다. 일주일에 한 번, 쉬는 틈에 나눠서 */
+async function spot() {
+  const c = read(SEEN); if (loaded() || (c?.v === 1 && Date.now() - c.t < 6048e5)) return;
+  const bases = ["monospace", "serif", "sans-serif"], bare = bases.map((d) => { pen.font = `72px ${d}`; return pen.measureText("Agw15 가나다라").width; }), here = (n) => bases.some((d, i) => Math.abs(wide(n, d) - bare[i]) > 0.01), out = [];
+  const rest = () => new Promise((ok) => ("requestIdleCallback" in window ? requestIdleCallback(ok, { timeout: 400 }) : setTimeout(ok, 16)));
+  for (let i = 0; i < KNOWN.length; i++) { if (i % 8 === 0) await rest(); const k = KNOWN[i], n = k.find(here); if (n) out.push(n); else try { const full = k[1] || k[0]; await new FontFace("mz-try", `local(${q(full)})`).load(); out.push([k[0], full]); } catch { /* 설치되지 않음 */ } }
+  if (loaded()) return; try { localStorage.setItem(SEEN, JSON.stringify({ v: 1, t: Date.now(), f: out })); } catch { return; } if (JSON.stringify(out) !== JSON.stringify(c?.f || [])) tell();
+}
 export function forget() { localStorage.removeItem(KEY); localStorage.removeItem(DOCS); tell(); }
 
 /** 한 묶음(family)의 글꼴 파일 내용 (포토 · 벡터). 같은 파일은 한 번만 준다 */
@@ -104,7 +127,7 @@ async function useFiles() {
   const l = read(FILES, []); for (const [id, f] of on) if (!l.some((x) => x[0] === id)) { document.fonts.delete(f); on.delete(id); }
   for (const [id, family, weight, italic] of l) if (!on.has(id)) try { const r = await db("readonly", (s) => s.get(id)); if (!r || on.has(id)) continue; const f = new FontFace(family, `url(${URL.createObjectURL(r.blob)})`, { weight: String(weight || 400), style: italic ? "italic" : "normal" }); on.set(id, f); document.fonts.add(f); } catch { /* 보관함을 쓸 수 없는 창 */ }
 }
-links(); if (read(FILES, []).length) useFiles();
+links(); if (read(FILES, []).length) useFiles(); spot();
 export async function addFiles(files) {
   const l = read(FILES, []), bad = []; let n = 0;
   for (const f of files) try {
@@ -120,7 +143,7 @@ export const files = () => read(FILES, []);
 /** 직접 더한 글꼴 · 이름을 이어 준 글꼴은 인쇄 화면과 그림 저장에 저절로 따라가지 않으므로 함께 적어 준다. text: 문서 내용(이 안에 이름이 나오는 글꼴만) */
 export async function css(text) {
   const used = files().map((f) => f[1]).filter((n) => text.includes(n));
-  let out = list().filter((f) => f.link && text.includes(f.name)).flatMap((f) => f.faces.map((x) => `@font-face{font-family:${q(f.name)};src:${src(x)};font-weight:${look(x).weight};font-style:${look(x).style}}`)).join("").replace(/[<&]/g, ""); for (const [id, family, w, i] of read(FILES, [])) { if (!used.includes(family)) continue; const r = await db("readonly", (s) => s.get(id)).catch(() => null); if (!r) continue; const u = await new Promise((ok) => { const x = new FileReader(); x.onload = () => ok(x.result); x.readAsDataURL(new Blob([r.blob], { type: "font/ttf" })); }); out += `@font-face{font-family:"${family.replace(/["\\]/g, "")}";src:url(${u});font-weight:${w || 400};font-style:${i ? "italic" : "normal"}}`; }
+  let out = spots().filter((x) => Array.isArray(x) && text.includes(x[0])).map((x) => `@font-face{font-family:${q(x[0])};src:local(${q(x[1])})}`).join("") + list().filter((f) => f.link && text.includes(f.name)).flatMap((f) => f.faces.map((x) => `@font-face{font-family:${q(f.name)};src:${src(x)};font-weight:${look(x).weight};font-style:${look(x).style}}`)).join("").replace(/[<&]/g, ""); for (const [id, family, w, i] of read(FILES, [])) { if (!used.includes(family)) continue; const r = await db("readonly", (s) => s.get(id)).catch(() => null); if (!r) continue; const u = await new Promise((ok) => { const x = new FileReader(); x.onload = () => ok(x.result); x.readAsDataURL(new Blob([r.blob], { type: "font/ttf" })); }); out += `@font-face{font-family:"${family.replace(/["\\]/g, "")}";src:url(${u});font-weight:${w || 400};font-style:${i ? "italic" : "normal"}}`; }
   return out;
 }
 
@@ -152,12 +175,12 @@ export function picker({ value = "맑은 고딕", base = BASE, on, cls = "", kee
     const row = (n, label, family) => el("button", { type: "button", role: "option", "aria-selected": String(n === now), "data-f": family, onclick: () => pick(n) }, label), group = (t, l) => { if (l.length) kids.push(el("small", {}, t), ...l); };
     group("기본 글꼴", base.filter((n) => hit([n])).map((n) => row(n, n, n)));
     group("더한 글꼴", L.filter((f) => f.file != null && hit([f.label])).map((f) => row(f.name, f.label, f.css)));
-    group(`내 PC 글꼴 ${L.filter((f) => f.file == null).length || ""}`, L.filter((f) => f.file == null && !base.includes(f.name) && hit([f.label, f.name, f.family])).map((f) => row(f.name, f.label, f.css)));
-    if (now && !base.includes(now) && !mine.has(now) && hit([now])) kids.unshift(el("small", {}, "문서에 쓰인 글꼴"), row(now, now, now));
+    const spotted = seen().filter((n) => !base.includes(n) && !mine.has(n)); group(`내 PC 글꼴 ${spotted.length || L.filter((f) => f.file == null).length || ""}`, [...spotted.filter((n) => hit([n])).map((n) => row(n, n, n)), ...L.filter((f) => f.file == null && !base.includes(f.name) && hit([f.label, f.name, f.family])).map((f) => row(f.name, f.label, f.css))]);
+    if (now && !base.includes(now) && !mine.has(now) && !spotted.includes(now) && hit([now])) kids.unshift(el("small", {}, "문서에 쓰인 글꼴"), row(now, now, now));
     if (s && !kids.some((k) => k.textContent.toLowerCase() === s)) kids.push(el("small", {}, "이름으로 쓰기"), row(ask.value.trim(), `「${ask.value.trim()}」 글꼴 쓰기`, ask.value.trim()));
     rows.replaceChildren(...kids); act = -1; const io = (rows.io?.disconnect(), (rows.io = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { io.unobserve(e.target); e.target.style.fontFamily = q(e.target.dataset.f) + ",Pretendard,sans-serif"; } }, { root: rows, rootMargin: "120px" })));   // 보이는 줄만 그 글꼴로 그린다
     for (const r of rows.querySelectorAll("button")) io.observe(r); rows.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "center" });
-    msg.replaceChildren(...(loaded() && !s ? [] : supported() && !loaded() ? [el("p", {}, "내 PC 에 설치된 글꼴을 모두 쓸 수 있어요. 글꼴은 이 브라우저 안에서만 쓰고 어디로도 보내지 않아요.")] : []));
+    msg.replaceChildren(...(loaded() && !s ? [] : supported() && !loaded() ? [el("p", {}, seen().length ? "널리 쓰는 글꼴은 저절로 찾아 두었어요. 빠진 글꼴이 있으면 맨 아래 단추를 눌러 주세요." : "내 PC 에 설치된 글꼴을 모두 쓸 수 있어요. 글꼴은 이 브라우저 안에서만 써요.")] : []));
   }
   function open() {
     ask = el("input", { type: "search", placeholder: "글꼴 이름 찾기", "aria-label": "글꼴 이름 찾기", oninput: draw, onkeydown: (e) => {
@@ -167,7 +190,9 @@ export function picker({ value = "맑은 고딕", base = BASE, on, cls = "", kee
     box = el("div", { class: "fbox" }, ask, msg, rows, el("div", { class: "fend" }, controls((t, bad) => { tip.textContent = t; tip.hidden = false; tip.className = bad ? "bad" : ""; draw(); }, true)), tip);
     if (keep) box.addEventListener("pointerdown", (e) => { if (e.target !== ask) e.preventDefault(); });
     document.body.append(box); const r = b.getBoundingClientRect(), w = Math.min(300, innerWidth - 16); box.style.cssText = `width:${w}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;` + (r.bottom + 420 < innerHeight || r.top < 260 ? `top:${r.bottom + 4}px;max-height:${Math.max(240, Math.min(460, innerHeight - r.bottom - 12))}px` : `bottom:${innerHeight - r.top + 4}px;max-height:${Math.min(460, r.top - 12)}px`);
-    b.setAttribute("aria-expanded", "true"); subs.add(draw); addEventListener("pointerdown", out, true); draw(); if (matchMedia("(pointer:fine)").matches) ask.focus({ preventScroll: true });
+    b.setAttribute("aria-expanded", "true"); subs.add(draw); addEventListener("pointerdown", out, true); draw(); const line = (t) => { tip.textContent = t; tip.hidden = !t; tip.className = ""; };
+    wake(() => line("브라우저가 묻는 창에서 「허용」을 누르면 설치된 글꼴이 모두 나와요.")).then((ok) => { if (box) { line(ok ? `설치된 글꼴 ${list().filter((f) => f.file == null).length}종을 모두 넣었어요.` : ""); draw(); } });
+    if (matchMedia("(pointer:fine)").matches) ask.focus({ preventScroll: true });
   }
   b.again = () => b.set(now); b.set(now); return b;
 }
@@ -191,7 +216,7 @@ export function panel(docsOpen = () => false) {
   const draw = () => {
     const pc = list().filter((f) => f.file == null), mine = files();
     body.replaceChildren(
-      el("p", {}, supported() ? (pc.length ? `내 PC 글꼴 ${pc.length}종을 쓰고 있어요. 새 글꼴을 설치했다면 다시 불러오세요.` : "한 번만 허락하면 이 PC 에 설치된 글꼴이 모든 프로그램의 글꼴 메뉴에 나타나요.") : "이 브라우저는 설치된 글꼴의 목록을 읽을 수 없어요. PC 의 크롬이나 엣지에서 열거나, 쓰고 싶은 글꼴 파일(.ttf · .otf)을 더해 주세요."),
+      el("p", {}, supported() ? (pc.length ? `내 PC 글꼴 ${pc.length}종을 쓰고 있어요. 새 글꼴을 설치했다면 다시 불러오세요.` : (seen().length ? `널리 쓰는 글꼴 ${seen().length}종은 저절로 찾아 두었어요. ` : "") + "한 번만 허락하면 이 PC 에 설치된 글꼴이 하나도 빠짐없이 모든 프로그램에 나타나요.") : "이 브라우저는 설치된 글꼴의 목록을 읽을 수 없어요. PC 의 크롬이나 엣지에서 열거나, 쓰고 싶은 글꼴 파일(.ttf · .otf)을 더해 주세요."),
       ...(mine.length ? [el("ul", { class: "ffiles" }, mine.map(([id, n, w]) => el("li", {}, el("span", { style: `font-family:${q(n)};font-weight:${w || 400}` }, n + (w ? " (굵게)" : "")), el("button", { type: "button", class: "ic", "aria-label": n + " 빼기", onclick: async () => { await removeFile(id); draw(); } }, "✕"))))] : []));
     row.replaceChildren(...controls((t, bad) => { say.textContent = t + (!bad && docsOpen() ? "\n열려 있는 MozziDocs 에는 다시 열 때 나타나요." : ""); say.className = "say" + (bad ? " bad" : ""); say.hidden = false; draw(); }), ...(pc.length ? [el("button", { type: "button", class: "fbtn", onclick: () => { forget(); say.textContent = "글꼴 목록을 지웠어요."; say.className = "say"; say.hidden = false; draw(); } }, "목록 지우기")] : []));
   };

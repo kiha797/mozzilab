@@ -46,7 +46,7 @@
   - 슬라이드 · CAD 는 직접 만든 코드다. CAD 는 도형 자료를 고치지 않고 항상 새로 만든다(되돌리기가 상태 묶음이라서). 치수는 밀리미터.
   - CAD 는 도면 교환 파일만 열고 저장한다. 전용 형식은 못 열고 안내 글을 보여 준다.
 - MozziPhoto · MozziVector 웹은 `web/craft/`(바꾸는 규칙)를 고치면 `web-craft.yml` 이 10~20분 동안 만들어 릴리스 `web-craft-N` 에 올리고, 홈페이지를 배포할 때 받아 온다(`web/public/photo` · `vector` 는 저장소에 없음). 설치파일 빌드와는 따로 돈다.
-- 내 PC 글꼴: 공용 부품은 `app/js/fonts.js` 하나(화면마다 따로 만들지 않는다). PC 크롬 · 엣지에서 이용자가 한 번 허락하면 이름 목록을 localStorage `mz_fonts` 에 적어 두고, 글꼴 파일은 서버로 보내지 않는다. 다른 브라우저는 글꼴 파일을 직접 더한다.
+- 내 PC 글꼴: 공용 부품은 `app/js/fonts.js` 하나(화면마다 따로 만들지 않는다). 널리 쓰는 글꼴은 허락 없이 저절로 찾아 메뉴에 넣는다(`font-names.js` 의 이름을 그려 보고 알아냄, `mz_fonts_seen`). 전체 목록은 PC 크롬 · 엣지에서 이용자가 한 번 허락하면 이름 목록을 localStorage `mz_fonts` 에 적어 두고, 글꼴 파일은 서버로 보내지 않는다. 물음은 글꼴 메뉴를 처음 열 때 한 번만 뜬다(`wake()`). 글꼴 메뉴를 새로 만들면 여는 동작에서 `wake()` 를 부른다. 다른 브라우저는 글꼴 파일을 직접 더한다.
   - 저장 형식을 바꾸면 형식 번호(`v`)를 올린다. MozziDocs 는 `mozzi-web.js` 가, 포토 · 벡터는 `web/craft/mozzi_fonts.rs` 와 `fonts.js` 의 `bridge()` 가 이어 준다.
   - 글꼴 파일을 새로 넣을 때는 재배포가 되는 라이선스인지 먼저 확인하고 원문을 같이 넣는다(`/docs/licenses/`, `fonts/licenses/`, PC 는 설치 폴더 `licenses`). 조건이 분명하지 않은 글꼴은 넣지 않는다.
 - 앱 설치: `app/js/extras.js` · `app/manifest.webmanifest`(서비스 워커 없음). 홈페이지 안내는 `/app/#install` 로 연결한다. **설치한 앱 창에서는 구글 광고를 부르지 않는다**(라벨포스 광고만. 소프트웨어 안 광고 금지 정책 때문에 계정 보호).
