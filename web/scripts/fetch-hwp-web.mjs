@@ -3,7 +3,7 @@
 // - 받을 버전은 web/hwp-version.txt (설치파일 배포가 끝나면 자동으로 바뀜)
 // - 받지 못하면 배포를 멈춰서, 홈페이지에 /docs/ 가 빠진 채로 올라가지 않게 한다
 // - 내 PC 에서 시험할 때 건너뛰려면 MOZZI_SKIP_HWP=1
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
@@ -63,5 +63,7 @@ for (let n = 0; n < count; n++) {
   writeFileSync(target, data);
   files++;
 }
+// 위쪽 막대는 저장소의 최신 것으로 (막대만 바꿀 때 설치파일을 다시 만들지 않아도 되게)
+copyFileSync(join(WEB, "..", "mochi_hwp", "web", "mozzi-web.js"), join(OUT, "mozzi-web.js"));
 if (!existsSync(join(OUT, "index.html"))) { console.error("웹 버전에 index.html 이 없어요."); process.exit(1); }
 console.log(`MozziDocs 웹 v${version} 준비 완료: 파일 ${files}개 → web/public/docs`);

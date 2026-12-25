@@ -62,6 +62,7 @@ export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: 
           <a class="logo" href="/" title={occasionLabel(c.occasion)}><MochiLogo occ={c.occasion} id="mh" />{BRAND.name}<small>{BRAND.en}</small></a>
           <nav class="nav">
             <a href="/#products">제품</a>
+            <a href="/app/">웹에서 쓰기</a>
             <a href="/products/capture">MozziCapture</a>
             {isFree(c.s) ? <a href="/products/docs">MozziDocs</a> : <a href="/pricing">{c.s.plan_name}</a>}
             <a href="/pricing#faq">고객지원</a>
@@ -84,6 +85,8 @@ export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: 
           )}
         </div>
       </header>
+      {/* 통합 웹(/app/)이 로그인한 사람에게만 서버에 물어보도록 표시만 남긴다 (개인정보 없음) */}
+      <script dangerouslySetInnerHTML={{ __html: c.me ? "localStorage.setItem('mz_in','1')" : "localStorage.removeItem('mz_in')" }}></script>
       <Flashes items={c.flashes} />
       <main>{children}</main>
       <footer class="footer">

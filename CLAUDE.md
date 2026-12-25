@@ -31,6 +31,14 @@
 - MozziDocs 웹 주소는 `/docs/`, 소개는 `/products/docs`. 옛 주소(`/hwp/`, `/products/hwp`)는 새 주소로 넘어간다.
 - 예전 이름으로 저장된 것(`사진\모찌캡처`, 벡터의 색상 설정 · 템플릿 폴더)은 계속 읽는다. 이 처리를 지우지 않는다.
 
+## 통합 웹 `/app/` (2026-12-25)
+- 한 화면에서 위쪽 메뉴로 MozziDocs · MozziPDF · MozziZip · MozziRemote 를 바꿔 쓰는 웹. 모두 고정 파일(`web/public/app/`)이고 파일 처리는 이용자 브라우저 안에서만 한다.
+- **로그인하지 않은 방문자는 서버(Worker · D1)를 한 번도 부르지 않게 유지한다**(무료 한도 보호). 로그인 여부는 홈페이지가 남기는 localStorage `mz_in` 표시가 있을 때만 `/docs-me` 로 묻는다.
+- 화면 글 · 메뉴는 `web/scripts/make-app.mjs` 에서 고치고 `node web/scripts/make-app.mjs` 로 다시 만든다(`index.html` 을 직접 고치지 않는다). 동작은 `app/js/`(shell 틀, pdf-*, zip-*, ui 공통).
+- 구글 광고: `app/js/shell.js` 의 `AD_SLOT` 에 애드센스 디스플레이 광고 단위 번호를 넣으면 켜진다. 비어 있으면 라벨포스 광고. 작업 버튼 가까이에 두지 않는다.
+- `app/vendor/` 는 외부 오픈소스 원본. 판을 바꾸면 `vendor/index.html`(라이선스 안내)도 고친다. 파일 하나가 25MB 를 넘으면 Cloudflare 에 올라가지 않는다.
+- MozziDocs 위쪽 막대(`mochi_hwp/web/mozzi-web.js`)만 바꾸면 홈페이지 배포만 돌고 프로그램은 새로 만들지 않는다. 통합 웹 안에서는 막대를 숨긴다.
+
 ## 광고 · 요금 (2026-12-25 대표님 결정)
 - 당분간 **전부 무료**. 설정 `paid_on`(관리자 → 설정 → 운영 방식)이 "0"이면 홈페이지 · 프로그램에서 구독 안내가 사라지고 결제도 막힌다. 되살릴 때는 "1".
 - 구글 애드센스는 **홈페이지에만**(`web/src/views/layout.tsx` 의 `ads`, 홈 · 제품 소개 화면). **PC 프로그램 안에는 절대 넣지 않는다**(구글 정책 위반, 다른 사이트와 같은 계정이라 함께 정지될 수 있음).

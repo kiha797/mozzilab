@@ -3,7 +3,7 @@
 // - 무료 회원에게만 광고 한 줄, 모찌 플러스 회원은 광고 없음
 // - 문서는 서버로 올라가지 않고 이 기기(브라우저) 안에서만 열고 고친다
 (function () {
-  if (window.__mozziWeb) return;
+  if (window.__mozziWeb || window.top !== window) return;   // 통합 웹(/app/docs/) 안에서는 바깥 메뉴를 쓴다
   window.__mozziWeb = true;
   const ACCENT = '#4f5bff';
   const BAR = 34;
@@ -37,6 +37,7 @@
     bar.id = 'mz-web';
     bar.innerHTML = `<a class="mz-logo" href="/products/docs" title="모찌LAB. 홈페이지"><img src="/docs/icons/icon-192.png" alt=""><span>MozziDocs 웹</span></a>
       <div class="mz-ad"></div><div class="mz-gap"></div>
+      <a class="mz-btn mz-pc" href="/app/">다른 프로그램</a>
       <a class="mz-btn mz-pc" href="/products/docs">PC 버전 받기</a>
       <a class="mz-btn mz-acc" href="/login?next=/docs/">로그인</a>`;
     document.body.prepend(bar);
@@ -46,7 +47,7 @@
 
   async function load(bar) {
     let me = {};
-    try { me = await (await fetch('/docs-me', { credentials: 'same-origin' })).json(); } catch (e) { /* 연결 안 됨: 무료로 표시 */ }
+    if (localStorage.getItem('mz_in')) try { me = await (await fetch('/docs-me', { credentials: 'same-origin' })).json(); } catch (e) { /* 연결 안 됨: 무료로 표시 */ }
     const acc = bar.querySelector('.mz-acc');
     if (me.logged_in) {
       acc.textContent = (me.premium ? '⭐ ' : '') + me.name + ' 님';
