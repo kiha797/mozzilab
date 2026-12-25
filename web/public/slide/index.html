@@ -8,15 +8,20 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/app/app.css"><link rel="stylesheet" href="/app/office.css"><link rel="stylesheet" href="slide.css">
 </head>
-<body>
-<header class="fbar" id="bar"></header>
-<div class="rib" id="rib" role="toolbar" aria-label="편집 도구"></div>
-<div class="rows">
-<nav id="list" aria-label="슬라이드 목록" tabindex="0"></nav>
-<section class="mid"><div id="view" tabindex="0" aria-label="슬라이드 편집"><div id="wrap"><div id="stage"></div><div id="ov"></div></div></div>
-<div class="foot2"><textarea id="notes" placeholder="발표자 메모 (발표 화면에는 보이지 않아요)" aria-label="발표자 메모"></textarea><div class="zoom" id="zoom"></div></div></section>
-<aside class="side" id="side" aria-label="모양 바꾸기"></aside>
-</div>
+<body class="slide">
+<header class="title" id="title"></header>
+<div id="rib"></div>
+<main class="main" id="main">
+<nav id="thumbs" aria-label="슬라이드 목록" tabindex="0"></nav>
+<div id="outline" aria-label="개요" hidden></div>
+<section class="mid" id="mid">
+<div class="area" id="area"><div class="rul c"></div><div class="rul h"><canvas id="rulh"></canvas></div><div class="rul v"><canvas id="rulv"></canvas></div><div id="view" tabindex="0" aria-label="슬라이드 편집"><div id="wrap"><div id="stage"></div><div id="ov"></div></div></div></div>
+<div id="sorter" tabindex="0" aria-label="여러 슬라이드" hidden></div><div id="npage" hidden></div>
+<div class="nbar" id="nbar" aria-hidden="true"></div><textarea id="notes" placeholder="슬라이드 노트를 입력하려면 클릭하십시오" aria-label="슬라이드 노트"></textarea>
+</section>
+<aside id="pane" aria-label="서식" hidden></aside>
+</main>
+<footer class="stat" id="stat"></footer>
 <script type="module" src="editor.js"></script>
 </body>
 </html>
