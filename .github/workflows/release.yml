@@ -544,10 +544,25 @@ jobs:
           done
           ls -la
 
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+      # 빌드하는 동안 자동화 설정(.github/workflows)이 바뀌면 지난 커밋에는 릴리스를 붙일 수 없다(403).
+      # 그 사이 프로그램 코드가 그대로면 지금의 main 에 붙인다. 바뀌었으면 만든 커밋에 붙여야 다음 배포가 그 변경을 알아챈다
+      - name: 릴리스를 붙일 커밋 정하기
+        id: at
+        working-directory: repo
+        run: |
+          git fetch -q --depth 1 origin ${{ github.sha }}
+          sha=${{ github.sha }}
+          if git diff --quiet "$sha" HEAD -- 'mochi_*' shared artcraft_kit; then sha=$(git rev-parse HEAD); fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ steps.at.outputs.sha }}
           name: 모찌LAB. v${{ steps.ver.outputs.version }}
           make_latest: "true"
           body: |
@@ -572,10 +587,6 @@ jobs:
             out/MozziDocs_Web.zip
 
       # 홈페이지가 새 웹 버전을 받도록 버전 번호를 바꿔 main 에 올린다 → Cloudflare 가 홈페이지를 다시 배포
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          path: repo
       - name: 홈페이지에 MozziDocs 웹 새 버전 올리기
         if: needs.version.outputs.hwp == 'true'
         working-directory: repo

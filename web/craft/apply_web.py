@@ -107,11 +107,30 @@ fn listen_pc_fonts(served: Served, ctx: egui::Context) {
 def pc_fonts_vector(root, app):
     edit(root, f"{app}/web.rs", "                crate::fonts::spawn_background_fonts(ctx.clone());\n",
          "                crate::fonts::spawn_background_fonts(ctx.clone());\n                crate::fonts::listen_pc_fonts(ctx.clone());\n")
+    # 글꼴 파일은 쓰일 때 읽으므로, 다 읽으면 그 글꼴을 쓰는 글자를 다시 배치하고 그린다
+    edit(root, f"{app}/web.rs", "        app.logic(ctx);\n        crate::api::poll_replies();\n",
+         "        if crate::fonts::pc_fonts_arrived() {\n            app.session.fonts_arrived();\n        }\n        app.logic(ctx);\n        crate::api::poll_replies();\n")
+    edit(root, "crates/engine/src/cmd/fonts.rs", "pub(crate) fn rescan(s: &mut Session, _: &Value) -> Result<Value> {\n", '''impl Session {
+    /// 글꼴이 새로 들어왔다: 열린 문서의 글자를 다시 배치하고 그린다 (문서를 고친 것이 아니라 저장 표시는 그대로)
+    pub fn fonts_arrived(&mut self) {
+        // 돌려주는 값은 글꼴 수뿐이다.
+        let _ = rescan(self, &Value::Null);
+    }
+}
+
+pub(crate) fn rescan(s: &mut Session, _: &Value) -> Result<Value> {
+''')
     f = os.path.join(root, app, "fonts.rs")
     write(f, read(f) + '''
 thread_local! {
     static PC_CTX: std::cell::RefCell<Option<egui::Context>> = const { std::cell::RefCell::new(None) };
     static PC_ASKED: std::cell::RefCell<std::collections::HashSet<String>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    static PC_ARRIVED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// 지난번에 물어본 뒤로 PC 글꼴 파일을 새로 읽었나
+pub fn pc_fonts_arrived() -> bool {
+    PC_ARRIVED.with(|a| a.replace(false))
 }
 
 fn pc_repaint() {
@@ -139,6 +158,7 @@ fn want_pc_font(family: &str) {
     wasm_bindgen_futures::spawn_local(async move {
         let files = crate::mozzi_fonts::bytes(&family).await;
         if FontDb::global().add_installed(&family, files) > 0 {
+            PC_ARRIVED.with(|a| a.set(true));
             pc_repaint();
         }
     });
@@ -212,10 +232,15 @@ impl FontDb {
                 let one = specs.len() == 1;
                 for (_, s) in &mut specs {
                     s.family = family.to_owned();
-                    s.native_family.clone_from(&native);
                     if one && !style.is_empty() {
                         s.style.clone_from(&style);
                     }
+                }
+            }
+            // 메뉴에 보이던 이름을 읽은 뒤에도 그대로
+            if native.is_some() {
+                for (_, s) in specs.iter_mut().filter(|(_, s)| s.family.eq_ignore_ascii_case(family)) {
+                    s.native_family.clone_from(&native);
                 }
             }
             made.extend(specs.into_iter().filter_map(|(i, s)| make_face(FontBytes::Owned(data.clone()), i, s, None)).map(Arc::new));
@@ -238,6 +263,10 @@ impl FontDb {
 }
 ''')
     menu = f"{UI}/src/font_menu.rs"
+    # 닫힌 칸에도 메뉴와 같은 이름(한글)
+    edit(root, menu, "    let picked = widgets::combo(ui, &id, current, width, true, |ui| {\n",
+         "    let shown = if current.is_empty() { String::new() } else { vectorcraft_text::FontDb::global().family_display_name(current, look.english_names) };\n"
+         "    let picked = widgets::combo(ui, &id, &shown, width, true, |ui| {\n")
     # 글꼴 메뉴를 열거나 훑고 지나갈 때 설치된 글꼴을 모두 읽지 않게: 견본은 읽은 글꼴만, 미리 보기는 잠깐 머문 줄만
     edit(root, menu, "        #[cfg(target_arch = \"wasm32\")]\n        {\n            if !s.take_budget(ctx) {\n",
          "        #[cfg(target_arch = \"wasm32\")]\n        {\n            if !vectorcraft_text::FontDb::global().is_loaded(&key.0) || !s.take_budget(ctx) {\n")

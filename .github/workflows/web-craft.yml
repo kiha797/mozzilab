@@ -92,7 +92,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: web-craft-${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: main      # 빌드하는 동안 자동화 설정(.github/workflows)이 바뀌면 지난 커밋에는 올릴 수 없다(403)
           name: 포토 · 벡터 웹판 ${{ github.run_number }}
           prerelease: true
           make_latest: "false"
