@@ -16,6 +16,7 @@ import look  # noqa: E402
 import toast  # noqa: E402
 import updater as updater_mod  # noqa: E402
 import winapi  # noqa: E402
+import winext  # noqa: E402
 from ads import AdManager  # noqa: E402
 from appconfig import AppConfig, app_dir  # noqa: E402
 from brand import APP_ID, APP_NAME, APP_VERSION, SERVER_URL  # noqa: E402
@@ -83,7 +84,7 @@ class Controller(Desk):
         app.screenAdded.connect(lambda _: QTimer.singleShot(1500, self._screens))
         app.screenRemoved.connect(lambda _: QTimer.singleShot(1500, self._screens))
         if getattr(sys, "frozen", False):
-            winapi.set_autostart(cfg["autostart"], APP_ID)
+            winext.autostart(cfg["autostart"], APP_ID)
         self.apply_theme()
         self.start()
         self.apply_hotkeys(say=True)
@@ -154,7 +155,7 @@ class Controller(Desk):
     def option(self, key, value):
         super().option(key, value)
         if key == "autostart" and getattr(sys, "frozen", False):
-            winapi.set_autostart(value, APP_ID)
+            winext.autostart(value, APP_ID)
 
     def show_settings(self, page=0):
         for i in self.registered:                 # 설정 창에서 같은 키를 눌러 볼 수 있게 잠시 푼다

@@ -10,7 +10,18 @@ const AD_CLIENT = "ca-pub-2520258098503069", AD = { page: "4441460699", app: "59
 
 const main = document.getElementById("work"), stage = document.querySelector(".stage"), guide = document.getElementById("guide"), guide2 = document.getElementById("guide2");
 const tabs = [...document.querySelectorAll(".tabs a[data-app]")];
-const frame = (src, title) => async (h) => { h.append(el("iframe", { class: "frame", src, title, allow: "fullscreen; clipboard-read; clipboard-write; local-fonts" })); };
+const frame = (src, title) => async (h) => { const f = el("iframe", { class: "frame", src, title, allow: "fullscreen; clipboard-read; clipboard-write; local-fonts" }); f.addEventListener("load", () => keep(f)); h.append(f); };
+// 구글 광고의 접속 확인 부품이 늦게 뜨면서 글 쓰던 자리(초점)를 가져가는 일이 있다. 이용자가 바깥을 누르지 않았는데 풀리면 되돌린다
+let hand = -1e9, gave = 0;
+for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => { hand = performance.now(); }, true);
+function keep(f) {
+  let w, last = null; try { w = f.contentWindow; w.document.addEventListener("focusin", (e) => { last = e.target; }); } catch { return; }
+  w.document.addEventListener("focusout", (e) => { setTimeout(() => { if (last === e.target && w.document.activeElement !== last) last = null; }); });
+  w.addEventListener("blur", (e) => {
+    if (e.target !== w) return; const was = last;
+    setTimeout(() => { if (gave > 9 || document.activeElement !== document.body || !document.hasFocus() || !f.offsetParent || performance.now() - hand < 600) return; gave++; w.focus(); if (was?.isConnected) was.focus({ preventScroll: true }); });
+  });
+}
 const APPS = {
   home: { full: false },
   docs: { full: true, mount: frame("/docs/", "MozziDocs 문서 편집기") },

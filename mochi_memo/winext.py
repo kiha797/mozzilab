@@ -54,3 +54,15 @@ def sound():
     if IS_WIN:
         import winsound
         winsound.PlaySound("SystemExclamation", winsound.SND_ALIAS | winsound.SND_ASYNC)
+
+
+def autostart(on, name):
+    """윈도우를 켤 때 같이 켜기. 새 윈도우 계정에는 등록 자리(Run)가 없을 수 있어 먼저 만든다"""
+    import winapi
+    if IS_WIN and on:
+        import winreg
+        try:
+            winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0, winreg.KEY_SET_VALUE).Close()
+        except OSError:
+            pass
+    return winapi.set_autostart(on, name)

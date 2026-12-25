@@ -41,8 +41,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "MozziMemo 지금 실행"; Flags: nowait postinstall skipifsilent
-; 자동 업데이트(조용히 설치)가 끝나면 메모만 다시 띄운다 (목록 창은 열지 않음)
-Filename: "{app}\{#MyAppExeName}"; Parameters: "--hidden"; Flags: nowait; Check: WizardSilent
+; 자동 업데이트(조용히 설치)가 끝나면 메모만 다시 띄운다 (목록 창은 열지 않음).
+; 관리자 권한으로 켜지면 탐색기에서 사진을 끌어다 놓을 수 없어서 원래 사용자 권한으로 켠다
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--hidden"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
 Filename: "taskkill"; Parameters: "/f /im {#MyAppExeName}"; Flags: runhidden; RunOnceId: "KillApp"
