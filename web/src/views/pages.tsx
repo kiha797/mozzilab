@@ -14,12 +14,11 @@ const ProductIcon = ({ p, size = 64 }: { p: Product; size?: number }) => (
 );
 
 // 통합 웹(/app/)에서 바로 쓸 수 있는 제품
-const WEB_APPS = ["hwp", "pdf", "zip", "photo", "vector", "remote"];
+const WEB_APPS = ["hwp", "pdf", "zip", "photo", "vector", "remote", "memo"];
 // 설치파일 없이 웹에만 있는 프로그램 (제품 표(DB)에 넣지 않는다: 버전 · 다운로드가 없음)
 const WEB_ONLY = [
   { slug: "cell", name: "MozziCell", text: "수식 · 차트 · 필터가 되는 표 계산. 가계부와 견적서 서식도 들어 있어요." },
   { slug: "slide", name: "MozziSlide", text: "발표 자료를 만들고 그 자리에서 바로 발표하세요. 발표자 메모도 돼요." },
-  { slug: "memo", name: "MozziMemo", text: "화면에 붙이는 메모. 체크 상자와 사진, 알림, 비밀번호 잠금까지 돼요." },
   { slug: "cad", name: "MozziCAD", text: "평면도와 부품 도면을 밀리미터 단위로 정확하게. 축척에 맞춰 인쇄돼요." },
 ];
 

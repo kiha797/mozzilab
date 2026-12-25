@@ -177,6 +177,11 @@ async function seed(env: Env) {
     .bind("remote", "MozziRemote", 7, "released", "1.0.0", "#0b8f83", "휴대폰으로 내 PC를 원격 조작",
       "조작할 PC에 설치하면 휴대폰 · 다른 PC 브라우저에서 접속 번호와 비밀번호로 화면을 보고 마우스 · 키보드로 조작해요. 기기끼리 직접 암호화 연결.",
       "https://github.com/kiha797/mozzilab/releases/latest/download/MozziRemote_Setup.exe", "remote").run();
+  await env.DB.prepare(`INSERT INTO products (slug, name, sort, status, version, color, tagline, description, download_url)
+    SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)`)
+    .bind("memo", "MozziMemo", 8, "released", "1.3.14", "#4a5aa8", "바탕화면에 붙여 두는 무료 메모",
+      "체크 상자 · 사진 · 알림 · 비밀번호 잠금이 되는 메모를 화면에 붙여 두세요. PC를 켜면 그 자리에 다시 나타나고, 메모는 내 PC에만 암호화해서 보관해요.",
+      "https://github.com/kiha797/mozzilab/releases/latest/download/MozziMemo_Setup.exe", "memo").run();
   const ac = await env.DB.prepare("SELECT COUNT(*) AS n FROM ads").first<{ n: number }>();
   if (!ac?.n) {
     const ins = "INSERT INTO ads (title, subtitle, link_url, placement, bg_color, button_text, created_at) VALUES (?,?,?,?,?,?,?)";
@@ -235,7 +240,7 @@ export const activeDevices = async (env: Env, userId: number) =>
 export const SUB_STATUS: Record<string, string> = { active: "이용 중", canceled: "해지 예약", past_due: "결제 실패", expired: "종료" };
 export const SUB_METHOD: Record<string, string> = { toss: "카드 자동결제", test: "테스트 결제", manual: "관리자 부여" };
 export const PAY_STATUS: Record<string, string> = { paid: "결제 완료", failed: "결제 실패", refunded: "환불" };
-export const APP_NAMES: Record<string, string> = { capture: "MozziCapture", pdf: "MozziPDF", zip: "MozziZip", photo: "MozziPhoto", vector: "MozziVector", hwp: "MozziDocs", remote: "MozziRemote" };
+export const APP_NAMES: Record<string, string> = { capture: "MozziCapture", pdf: "MozziPDF", zip: "MozziZip", photo: "MozziPhoto", vector: "MozziVector", hwp: "MozziDocs", remote: "MozziRemote", memo: "MozziMemo" };
 
 export function adRunning(ad: Ad): boolean {
   const t = now();
