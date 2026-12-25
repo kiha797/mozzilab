@@ -88,6 +88,7 @@ def app_svg(slug):
     return squircle(c1, c2, body, "g" + slug)
 
 
+# (홈페이지의 움직이는 로고 · 기념일 의상은 web/src/mochi.tsx 에 따로 있으니 모양을 바꾸면 함께 고칠 것)
 # 브랜드 로고: 남색 사각형 안의 하얀 모찌 (눈만 있는 단순한 얼굴) + 인디고 점 (LAB. 의 점)
 LOGO_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
             '<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'

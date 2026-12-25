@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { saveSession, setFlash, takeFlash, type Session } from "./auth";
 import { tossEnabled } from "./billing";
 import type { Env, User } from "./db";
+import { todayOccasion } from "./mochi";
 import type { PageCtx } from "./views/layout";
 
 export type AppEnv = {
@@ -23,6 +24,7 @@ export function pageCtx(c: C): PageCtx {
     testMode: !tossEnabled(c.env),
     flashes: takeFlash(c),
     path: new URL(c.req.url).pathname,
+    occasion: todayOccasion(c.req.query("mochi")),
     company: c.env.COMPANY_NAME || "모찌LAB.",
     email: c.env.SUPPORT_EMAIL || "help@labelpos.com",
     googleAds: !c.get("premium") && !CONSENT_COUNTRIES.has(String((c.req.raw as { cf?: { country?: string } }).cf?.country || "")),

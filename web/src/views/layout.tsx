@@ -3,6 +3,7 @@ import type { Child } from "hono/jsx";
 import type { Flash } from "../auth";
 import { displayName } from "../auth";
 import { isFree, type User } from "../db";
+import { faviconHref, MochiLogo, occasionLabel } from "../mochi";
 
 export const BRAND = {
   name: "모찌LAB.",
@@ -21,6 +22,7 @@ export interface PageCtx {
   company: string;
   email: string;
   googleAds: boolean;
+  occasion: string;   // 오늘의 기념일 (mochi.tsx). 평소에는 ""
 }
 
 // 구글 애드센스 (홈페이지 전용). 정책상 PC 프로그램 안에는 절대 넣지 않는다.
@@ -35,14 +37,15 @@ const Flashes = ({ items, wrap = true }: { items: Flash[]; wrap?: boolean }) => 
   return wrap ? <div class="container flashes">{list}</div> : <>{list}</>;
 };
 
-const Head = ({ title, ads }: { title: string; ads?: boolean }) => (
+const Head = ({ title, occ, ads }: { title: string; occ: string; ads?: boolean }) => (
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="icon" href="/img/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={faviconHref(occ)} />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <script defer src="/js/mochi.js"></script>
     <meta name="google-adsense-account" content={ADSENSE} />
     {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`} crossorigin="anonymous"></script>}
   </head>
@@ -50,13 +53,13 @@ const Head = ({ title, ads }: { title: string; ads?: boolean }) => (
 
 export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: string; children: Child; head?: Child; ads?: boolean }) => (
   <html lang="ko">
-    <Head title={title ? `${title} - ${BRAND.name}` : `${BRAND.name} - ${BRAND.slogan}`} ads={ads && c.googleAds} />
+    <Head title={title ? `${title} - ${BRAND.name}` : `${BRAND.name} - ${BRAND.slogan}`} occ={c.occasion} ads={ads && c.googleAds} />
     {head}
     <body>
       {c.testMode && !isFree(c.s) && <div class="testbar">🧪 테스트 모드 — 실제 결제가 되지 않습니다 (Cloudflare 설정에 토스페이먼츠 키를 넣으면 실제 결제)</div>}
       <header class="header">
         <div class="container">
-          <a class="logo" href="/"><img src="/img/favicon.svg" alt="" />{BRAND.name}<small>{BRAND.en}</small></a>
+          <a class="logo" href="/" title={occasionLabel(c.occasion)}><MochiLogo occ={c.occasion} id="mh" />{BRAND.name}<small>{BRAND.en}</small></a>
           <nav class="nav">
             <a href="/#products">제품</a>
             <a href="/products/capture">모찌캡처</a>
@@ -86,7 +89,7 @@ export const Layout = ({ c, title, children, head, ads }: { c: PageCtx; title?: 
       <footer class="footer">
         <div class="container">
           <div>
-            <div class="logo" style="font-size:17px"><img src="/img/favicon.svg" alt="" style="width:28px" />{BRAND.name}</div>
+            <div class="logo" style="font-size:17px"><MochiLogo occ={c.occasion} id="mf" />{BRAND.name}</div>
             <div>{BRAND.slogan}</div>
             <div class="small muted">© {c.company} · 문의 {c.email}</div>
           </div>
@@ -111,11 +114,11 @@ const ADMIN_MENU: [string, string, string[]][] = [
 
 export const AdminLayout = ({ c, children }: { c: PageCtx; children: Child }) => (
   <html lang="ko">
-    <Head title={`관리자 - ${BRAND.name}`} />
+    <Head title={`관리자 - ${BRAND.name}`} occ={c.occasion} />
     <body>
       <div class="admin">
         <aside class="admin-side">
-          <a class="logo" href="/admin" style="padding:0;background:none"><img src="/img/favicon.svg" alt="" />관리자</a>
+          <a class="logo" href="/admin" style="padding:0;background:none"><MochiLogo occ={c.occasion} id="ma" />관리자</a>
           {ADMIN_MENU.map(([href, label, prefixes]) => {
             if (!href) return <div class="sep"></div>;
             const on = href === "/admin" ? c.path === "/admin" || c.path === "/admin/" : prefixes.some((p) => c.path.startsWith(p));
