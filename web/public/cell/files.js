@@ -35,7 +35,7 @@ export async function openFile(f) {
       if (text) data = csvBook(decode(u8), stem(f.name));
       else {
         const X = await lib.x(); let wb = new X.Workbook(), first = null; const names = zip ? await pkg.unpack(u8).then((z) => [...z.keys()], () => []) : [];
-        if (names.some((n) => /^xl\/workbook\.xml$/.test(n))) { try { await wb.xlsx.load(await normalize(u8, pkg)); lost = unsupported(names); } catch (e) { first = e; console.warn("다른 방법으로 다시 엽니다", e); } } else first = 1;
+        if (names.some((n) => /^xl\/workbook\.xml$/.test(n))) { try { await wb.xlsx.load(await normalize(u8, pkg)); lost = unsupported(names); if (wb.definedNames?.model?.some((d) => !/^_xl/i.test(d.name))) lost.push("이름 정의"); } catch (e) { first = e; console.warn("다른 방법으로 다시 엽니다", e); } } else first = 1;
         if (first) {
           const O = await lib.old(); let b; try { b = O.read(u8, { type: "array", cellStyles: true, cellNF: true, cellDates: false }); } catch (e) { throw new Oops(/password|encrypt/i.test(e.message) ? "암호가 걸린 파일이에요. 암호를 푼 뒤 다시 열어 주세요." : "표 파일로 읽을 수 없어요. 파일이 손상됐거나 지원하지 않는 형식이에요."); }
           wb = new X.Workbook(); await wb.xlsx.load(O.write(b, { type: "array", bookType: "xlsx", cellStyles: true })); note = "내용과 수식을 불러왔어요. 이 형식은 글꼴 · 색 같은 꾸밈이 일부 빠질 수 있어요.";
@@ -44,7 +44,8 @@ export async function openFile(f) {
       }
       load(data, stem(f.name));
       document.querySelector(".note")?.remove();
-      if (lost.length) { const n = el("div", { class: "note", role: "status" }, el("span", {}, `여기서 보이지 않고, 새로 저장한 파일에도 들어가지 않는 것이 있어요: ${lost.join(", ")}. 원본 파일은 지우지 말고 그대로 두세요.`), btn("확인", () => n.remove(), "ln")); document.getElementById("rib").after(n); } else if (note) toast(note);
+      const kept = lost.filter((t) => /\(저장은 그대로\)$/.test(t)).map((t) => t.replace(/\(.*\)$/, "")), gone = [...new Set(lost.filter((t) => !/\(저장은 그대로\)$/.test(t)))];      // kept: 화면 모양만 조금 다르고 저장하면 그대로 남는 것
+      if (lost.length) { const n = el("div", { class: "note", role: "status" }, el("span", {}, [gone.length && `새로 저장한 파일에 들어가지 않는 것이 있어요: ${gone.join(", ")}. 원본 파일은 지우지 말고 그대로 두세요.`, kept.length && `화면에서 조금 다르게 보일 수 있어요: ${kept.join(", ")}. 저장하면 원래대로 남아요.`].filter(Boolean).join(" ")), btn("확인", () => n.remove(), "ln")); document.getElementById("rib").after(n); } else if (note) toast(note);
     });
   } catch (e) { fail(e, "파일을 열지 못했어요."); }
 }
