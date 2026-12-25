@@ -6,9 +6,9 @@ const H2 = { ...flip(H), 2: "center" }, V2 = flip(V);
 // 새 함수는 파일 안에서 _xlfn. 을 붙여 적어야 다른 프로그램이 알아본다
 const NEWFN = "XLOOKUP XMATCH LET LAMBDA TEXTJOIN CONCAT IFS SWITCH MAXIFS MINIFS TEXTSPLIT TEXTBEFORE TEXTAFTER VSTACK HSTACK TOCOL TOROW WRAPROWS WRAPCOLS TAKE DROP CHOOSEROWS CHOOSECOLS EXPAND UNIQUE SEQUENCE SORTBY RANDARRAY MAP REDUCE SCAN BYROW BYCOL MAKEARRAY ISOMITTED ARRAYTOTEXT VALUETOTEXT FORMULATEXT IFNA NUMBERVALUE DAYS ISOWEEKNUM XOR".split(" ");
 const NEWWS = ["FILTER", "SORT"];
-const strip = (f) => f.replace(/_xlfn\.|_xlws\.|_xlpm\./g, "");
+export const strip = (f) => f.replace(/_xlfn\.|_xlws\.|_xlpm\./g, "");
 const quoted = (f, fn) => f.split(/("(?:[^"]|"")*")/).map((s, i) => (i % 2 ? s : fn(s))).join("");
-const prefix = (f) => quoted(f, (s) => s.replace(/(?<![\w.])([A-Z][A-Z0-9]*)(?=\()/gi, (m) => { const u = m.toUpperCase(); return NEWFN.includes(u) ? "_xlfn." + u : NEWWS.includes(u) ? "_xlfn._xlws." + u : m; }));
+export const prefix = (f) => quoted(f, (s) => s.replace(/(?<![\w.])([A-Z][A-Z0-9]*)(?=\()/gi, (m) => { const u = m.toUpperCase(); return NEWFN.includes(u) ? "_xlfn." + u : NEWWS.includes(u) ? "_xlfn._xlws." + u : m; }));
 
 export const colName = (c) => { let s = ""; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
 const colIndex = (s) => [...s].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
@@ -23,8 +23,9 @@ export const refOf = (r) => { const a = colName(r.startColumn) + (r.startRow + 1
 /* ───────── 색 ───────── */
 const INDEXED = "000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 800000 008000 000080 808000 800080 008080 C0C0C0 808080 9999FF 993366 FFFFCC CCFFFF 660066 FF8080 0066CC CCCCFF 000080 FF00FF FFFF00 00FFFF 800080 800000 008080 0000FF 00CCFF CCFFFF CCFFCC FFFF99 99CCFF FF99CC CC99FF FFCC99 3366FF 33CCCC 99CC00 FFCC00 FF9900 FF6600 666699 969696 003366 339966 003300 333300 993300 993366 333399 333333".split(" ");
 const OFFICE = "FFFFFF 000000 E7E6E6 44546A 4472C4 ED7D31 A5A5A5 FFC000 5B9BD5 70AD47 0563C1 954F72".split(" ");
-function themeOf(wb) {
-  const xml = Object.values(wb.model?.themes || wb._themes || {})[0] || "", out = [];
+const themeOf = (wb) => themeColors(Object.values(wb.model?.themes || wb._themes || {})[0] || "");
+export function themeColors(xml) {
+  const out = [];
   for (const [i, k] of ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"].entries()) {
     const m = new RegExp(`<a:${k}>[\\s\\S]*?(?:lastClr|srgbClr val)="([0-9A-Fa-f]{6})"`).exec(xml); out.push(m ? m[1] : OFFICE[i]);
   }
@@ -39,7 +40,7 @@ export function tintHex(hex, t) {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = (x) => { x = (x + 1) % 1; return x < 1 / 6 ? p + (q - p) * 6 * x : x < 1 / 2 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p; };
   return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
-const colorOf = (c, theme) => { if (!c) return null; if (c.argb) return "#" + String(c.argb).slice(-6); if (c.theme != null) return "#" + tintHex(theme[c.theme] || "000000", c.tint); if (c.indexed != null && INDEXED[c.indexed]) return "#" + INDEXED[c.indexed]; return null; };
+export const colorOf = (c, theme) => { if (!c) return null; if (c.argb) return "#" + String(c.argb).slice(-6); if (c.theme != null) return "#" + tintHex(theme[c.theme] || "000000", c.tint); if (c.indexed != null && INDEXED[c.indexed]) return "#" + INDEXED[c.indexed]; return null; };
 function argb(c) {
   if (!c) return null; c = c.trim();
   let m = /^#([0-9a-f]{3})$/i.exec(c); if (m) return "FF" + [...m[1]].map((x) => x + x).join("").toUpperCase();
@@ -114,7 +115,7 @@ export const plain = (c) => (c?.p?.body ? c.p.body.dataStream.replace(/\r\n$/, "
 
 /* ───────── 열기 ───────── */
 const serial = (d) => Math.round((d.getTime() / 86400000 + 25569) * 1e9) / 1e9;
-const px = (w) => Math.round(w * 7 + 5), EMU = 9525;
+const px = (w) => Math.round(w * 7 + 5);
 const CFOP = { greaterThan: 1, greaterThanOrEqual: 1, lessThan: 1, lessThanOrEqual: 1, notBetween: 1, between: 1, equal: 1, notEqual: 1 };
 let seq = 0; const uid = () => (Date.now().toString(36) + (seq++).toString(36));
 
@@ -123,7 +124,7 @@ export function toSheetData(wb, name) {
   const reg = (s) => { if (!s || !Object.keys(s).length) return undefined; const k = JSON.stringify(s); let i = byKey.get(k); if (!i) { i = "s" + byKey.size; byKey.set(k, i); styles[i] = s; } return i; };
   const cache = new Map(), styleId = (cell) => { const m = cell.style; if (!m) return undefined; let i = cache.get(m); if (i === undefined) { i = reg(readStyle(m, theme)) ?? null; cache.set(m, i); } return i ?? undefined; };
   const book = { id, name, appVersion: "1", locale: "koKR", styles, sheetOrder: [], sheets: {}, resources: [], defaultStyle: { ff: "맑은 고딕", fs: 11 } };
-  const cf = {}, dv = {}, note = {}, filter = {}, draw = {};
+  const cf = {}, dv = {}, note = {}, filter = {};
   for (const ws of wb.worksheets) {
     const sid = "sh" + uid(), cellData = {}, rowData = {}, columnData = {}; let maxR = 0, maxC = 0;
     for (const row of ws._rows) {
@@ -151,20 +152,8 @@ export function toSheetData(wb, name) {
     const v = ws.views?.[0] || {}, fr = v.state === "frozen" && (v.xSplit || v.ySplit) ? { xSplit: v.xSplit || 0, ySplit: v.ySplit || 0, startRow: v.ySplit || -1, startColumn: v.xSplit || -1 } : { xSplit: 0, ySplit: 0, startRow: -1, startColumn: -1 };
     const dw = px(ws.properties?.defaultColWidth || 8.43), dh = Math.round((ws.properties?.defaultRowHeight || 16.5) * 4 / 3);
     book.sheetOrder.push(sid);
-    book.sheets[sid] = { id: sid, name: ws.name, tabColor: colorOf(ws.properties?.tabColor, theme) || "", hidden: ws.state === "visible" || !ws.state ? 0 : 1, freeze: fr, rowCount: Math.max(maxR + 101, 1000), columnCount: Math.max(maxC + 7, 26), zoomRatio: (v.zoomScale || 100) / 100, scrollTop: 0, scrollLeft: 0, defaultColumnWidth: dw, defaultRowHeight: dh, mergeData: merges, cellData, rowData, columnData, rowHeader: { width: 46, hidden: 0 }, columnHeader: { height: 22, hidden: 0 }, showGridlines: v.showGridLines === false ? 0 : 1, rightToLeft: v.rightToLeft ? 1 : 0 };
+    book.sheets[sid] = { id: sid, name: ws.name, tabColor: colorOf(ws.properties?.tabColor, theme) || "", hidden: ws.state === "visible" || !ws.state ? 0 : 1, freeze: fr, rowCount: Math.max(maxR + 101, 1000), columnCount: Math.max(maxC + 7, 26), zoomRatio: (v.zoomScale || 100) / 100, scrollTop: 0, scrollLeft: 0, defaultColumnWidth: dw, defaultRowHeight: dh, mergeData: merges, cellData, rowData, columnData, rowHeader: { width: 46, hidden: 0 }, columnHeader: { height: 20, hidden: 0 }, showGridlines: v.showGridLines === false ? 0 : 1, rightToLeft: v.rightToLeft ? 1 : 0 };
 
-    // 그림: 왼쪽 위 · 오른쪽 아래 칸 위치를 화면 위치로 바꾼다
-    const cw = (i) => (columnData[i]?.hd ? 0 : columnData[i]?.w ?? dw), rh = (i) => (rowData[i]?.hd ? 0 : rowData[i]?.h ?? dh);
-    const sum = (n, f) => { let t = 0; for (let i = 0; i < n; i++) t += f(i); return t; };
-    for (const im of ws.getImages?.() || []) {
-      const pic = wb.getImage(+im.imageId), g = im.range; if (!pic || !g?.tl) continue;
-      const src = pic.base64 ? (pic.base64.startsWith("data:") ? pic.base64 : `data:image/${pic.extension};base64,${pic.base64}`) : pic.buffer ? `data:image/${pic.extension === "jpg" ? "jpeg" : pic.extension};base64,${b64(pic.buffer)}` : null; if (!src) continue;
-      const at = (p) => ({ column: p.nativeCol ?? Math.floor(p.col), columnOffset: Math.round((p.nativeColOff || 0) / EMU), row: p.nativeRow ?? Math.floor(p.row), rowOffset: Math.round((p.nativeRowOff || 0) / EMU) });
-      const from = at(g.tl), left = sum(from.column, cw) + from.columnOffset, top = sum(from.row, rh) + from.rowOffset; let to, width, height;
-      if (g.br) { to = at(g.br); width = sum(to.column, cw) + to.columnOffset - left; height = sum(to.row, rh) + to.rowOffset - top; } else { width = g.ext?.width || 200; height = g.ext?.height || 150; to = locate(left + width, top + height, cw, rh); }
-      const did = "img" + uid(), t = { left, top, width: Math.max(4, width), height: Math.max(4, height), angle: 0 };
-      const d = (draw[sid] ||= { data: {}, order: [] }); d.order.push(did); d.data[did] = { unitId: id, subUnitId: sid, drawingId: did, drawingType: 0, imageSourceType: "BASE64", source: src, transform: t, sheetTransform: { from, to } };
-    }
     if (ws.autoFilter) { const a = ws.autoFilter, r = typeof a === "string" ? parseRef(a) : parseRef(`${typeof a.from === "string" ? a.from : colName(a.from.column - 1) + a.from.row}:${typeof a.to === "string" ? a.to : colName(a.to.column - 1) + a.to.row}`); if (r) filter[sid] = { ref: r }; }
     // 입력 제한 (목록 등): 같은 규칙끼리 묶는다
     const rules = new Map();
@@ -178,11 +167,11 @@ export function toSheetData(wb, name) {
     }
   }
   const res = (n, d) => { if (Object.keys(d).length) book.resources.push({ name: n, data: JSON.stringify(d) }); };
-  res("SHEET_CONDITIONAL_FORMATTING_PLUGIN", cf); res("SHEET_DATA_VALIDATION_PLUGIN", dv); res("SHEET_NOTE_PLUGIN", note); res("SHEET_FILTER_PLUGIN", filter); res("SHEET_DRAWING_PLUGIN", draw);
+  res("SHEET_CONDITIONAL_FORMATTING_PLUGIN", cf); res("SHEET_DATA_VALIDATION_PLUGIN", dv); res("SHEET_NOTE_PLUGIN", note); res("SHEET_FILTER_PLUGIN", filter);
   return book;
 }
-function b64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }
-function locate(x, y, cw, rh) { let c = 0, r = 0; while (c < 16383 && x >= cw(c)) x -= cw(c++); while (r < 1048575 && y >= rh(r)) y -= rh(r++); return { column: c, columnOffset: Math.round(x), row: r, rowOffset: Math.round(y) }; }
+export function b64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); }
+export function locate(x, y, cw, rh) { let c = 0, r = 0; while (c < 16383 && x >= cw(c)) x -= cw(c++); while (r < 1048575 && y >= rh(r)) y -= rh(r++); return { column: c, columnOffset: Math.round(x), row: r, rowOffset: Math.round(y) }; }
 function joinRows(l) {                               // 위아래로 이어진 칸들을 한 범위로
   l.sort((a, b) => a.startColumn - b.startColumn || a.startRow - b.startRow); const out = [];
   for (const r of l) { const p = out.at(-1); if (p && p.startColumn === r.startColumn && p.endColumn === r.endColumn && r.startRow <= p.endRow + 1) p.endRow = Math.max(p.endRow, r.endRow); else out.push({ ...r }); }
@@ -238,12 +227,6 @@ export function fromSheetData(book, wb, formulaAt = () => null) {
       for (const r of d.ranges || []) ws.dataValidations.add(refOf({ ...r, endRow: Math.min(r.endRow, 1048575), endColumn: Math.min(r.endColumn, 16383) }), rule);
     }
     let pr = 1; for (const x of res.SHEET_CONDITIONAL_FORMATTING_PLUGIN?.[sid] || []) { const rule = writeCF(x, x.ranges?.[0]); if (rule) ws.addConditionalFormatting({ ref: x.ranges.map(refOf).join(" "), rules: [{ ...rule, priority: pr++, ...(x.stopIfTrue ? { stopIfTrue: true } : {}) }] }); else lost.add("일부 조건부 서식"); }
-    const dr = res.SHEET_DRAWING_PLUGIN?.[sid];
-    for (const k of dr?.order || Object.keys(dr?.data || {})) {
-      const d = dr.data[k], m = /^data:image\/(png|jpe?g|gif);base64,/.exec(d?.source || ""); if (!m) { if (d) lost.add("일부 그림"); continue; }
-      const i = wb.addImage({ base64: d.source, extension: m[1] === "jpg" ? "jpeg" : m[1] }), q = d.sheetTransform || d.axisAlignSheetTransform, a = q.from, p = (z) => ({ nativeCol: z.column, nativeColOff: Math.round(z.columnOffset * EMU), nativeRow: z.row, nativeRowOff: Math.round(z.rowOffset * EMU) });
-      const b = q.to; ws.addImage(i, b ? { tl: p(a), br: p(b), editAs: "oneCell" } : { tl: p(a), ext: { width: Math.round(d.transform.width), height: Math.round(d.transform.height) }, editAs: "oneCell" });
-    }
   }
   return [...lost];
 }
@@ -273,7 +256,7 @@ function writeCF(x, at) {
 // 저장하면 사라지는 것이 들어 있는지 (원본을 지키기 위한 안내용). names = 압축 안 파일 이름들
 export function unsupported(names) {
   const has = (re) => names.some((n) => re.test(n)), out = [];
-  if (has(/^xl\/charts\//)) out.push("차트"); if (has(/^xl\/pivotTables\//)) out.push("피벗 표"); if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
+  if (has(/^xl\/pivotTables\//)) out.push("피벗 표"); if (has(/vbaProject/)) out.push("매크로"); if (has(/^xl\/(slicers|timelines)\//)) out.push("슬라이서"); if (has(/^xl\/diagrams\//)) out.push("다이어그램"); if (has(/^xl\/externalLinks\//)) out.push("다른 파일 연결");
   return out;
 }
 

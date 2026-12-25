@@ -3,9 +3,11 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { createRequire } from "node:module";
 const HERE = dirname(fileURLToPath(import.meta.url)), OUT = join(HERE, "../public/cell"), MODS = join(resolve(process.argv[2] || HERE), "node_modules");
 mkdirSync(OUT, { recursive: true });
+// 묶는 도구(esbuild)는 web 폴더에 있으면 그것을, 없으면 재료 폴더 · NODE_PATH 의 것을 쓴다
+const { build } = ((l) => { for (const b of l) try { return createRequire(b)("esbuild"); } catch { /* 다음 자리 */ } throw new Error("esbuild 가 없어요. web 폴더에서 npm install 을 먼저 하세요."); })([import.meta.url, join(MODS, "x.js")]);
 const r = await build({
   entryPoints: { engine: join(HERE, "engine.js") }, outdir: OUT, bundle: true, minify: true, format: "esm", target: "es2022", nodePaths: [MODS], metafile: true, legalComments: "none",
   // 함수 도움말에 붙은 바깥 주소는 넣지 않는다 (다른 회사 안내로 나가지 않게)

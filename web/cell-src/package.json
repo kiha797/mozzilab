@@ -13,6 +13,7 @@
     "@univerjs/preset-sheets-drawing": "1.6.3",
     "@univerjs/preset-sheets-note": "1.6.3",
     "@univerjs/preset-sheets-hyper-link": "1.6.3",
+    "@univerjs/preset-sheets-table": "1.6.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "rxjs": "7.8.2",
