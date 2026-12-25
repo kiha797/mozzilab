@@ -14,6 +14,7 @@ const frame = (src, title) => async (h) => { h.append(el("iframe", { class: "fra
 const APPS = {
   home: { full: false },
   docs: { full: true, mount: frame("/docs/", "MozziDocs 문서 편집기") },
+  memo: { full: true, mount: frame("/memo/", "MozziMemo 메모") },
   pdf: { full: false, mount: async (h) => (await import("./pdf-ui.js")).mount(h) },
   zip: { full: false, mount: async (h) => (await import("./zip-ui.js")).mount(h) },
   cell: { full: true, mount: frame("/cell/", "MozziCell 표 계산") },

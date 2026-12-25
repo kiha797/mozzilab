@@ -19,6 +19,7 @@ const WEB_APPS = ["hwp", "pdf", "zip", "photo", "vector", "remote"];
 const WEB_ONLY = [
   { slug: "cell", name: "MozziCell", text: "수식 · 차트 · 필터가 되는 표 계산. 가계부와 견적서 서식도 들어 있어요." },
   { slug: "slide", name: "MozziSlide", text: "발표 자료를 만들고 그 자리에서 바로 발표하세요. 발표자 메모도 돼요." },
+  { slug: "memo", name: "MozziMemo", text: "화면에 붙이는 메모. 체크 상자와 사진, 알림, 비밀번호 잠금까지 돼요." },
   { slug: "cad", name: "MozziCAD", text: "평면도와 부품 도면을 밀리미터 단위로 정확하게. 축척에 맞춰 인쇄돼요." },
 ];
 
@@ -64,7 +65,7 @@ export const Home = ({ c, products }: { c: PageCtx; products: Product[] }) => (
         </div>
         <h3 style="font-size:22px;margin:44px 0 16px">설치 없이 웹에서 바로 쓰는 프로그램</h3>
         <div class="web-install">
-          <div><b>바탕화면에 아이콘 만들기</b><span>웹 프로그램 9개를 앱처럼 아이콘으로 바로 열어요. 설치 파일은 내려받지 않고, 휴대폰은 홈 화면에 추가돼요.</span></div>
+          <div><b>바탕화면에 아이콘 만들기</b><span>웹 프로그램 10개를 앱처럼 아이콘으로 바로 열어요. 설치 파일은 내려받지 않고, 휴대폰은 홈 화면에 추가돼요.</span></div>
           <a class="btn btn-pink btn-sm" href="/app/#install">앱으로 설치</a>
         </div>
         <div class="cards">

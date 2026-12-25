@@ -81,6 +81,12 @@ APPS = {
               '<path d="M22 35v-6M32 35V21M42 35v-9.5" stroke="#DB4A16" stroke-width="4.8" stroke-linecap="round"/>'
               '<path d="M32 42v5M23.5 52 32 46.5l8.5 5.5" fill="none" stroke="#fff" stroke-width="4" '
               'stroke-linecap="round" stroke-linejoin="round"/>'),
+    "memo": ("#4A5AA8", "#1A2352",
+             # 모서리 접힌 노란 메모지 + 체크 표시 + 글줄
+             '<path d="M18 13h28a4 4 0 0 1 4 4v20L37 51H18a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4Z" fill="#FFE37A"/>'
+             '<path d="M50 37H41a4 4 0 0 0-4 4v10Z" fill="#F2B92E"/>'
+             '<path d="M20.5 25l3 3 5.5-6" fill="none" stroke="#1A2352" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'
+             '<path d="M34 25.5h9M21 37h11" stroke="#1A2352" stroke-width="3.6" stroke-linecap="round"/>'),
     "cad": ("#5B6B85", "#1B2638",
             # 삼각자 + 치수선
             '<path d="M16 14.5v26h27Z" fill="none" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/>'
