@@ -1,0 +1,81 @@
+// 윤곽: 행 · 열을 묶어 접고 펴기, 표 옆의 줄 · ＋－ 단추, 부분합. 단계는 줄 자료(custom.ol), 접힘 표시는 요약 줄(custom.co)에 둔다
+import { H, el, Oops, book, sheet, sel, sels, active, box, raw, has, region, target, hasHead, shown, extent, put, cellOf, group, run, ids, ext, setExt, onExt, win, field, check, radio, choose, isAllRows, isAllCols, cross, colName, cellNum, safe, one, select } from "./hub.js";
+import { skel, rend, colX, rowY, toPx, canvasBox } from "./geo.js";
+
+const AX = { r: { data: "rowData", cmd: "sheet.command.set-row-data", key: "rowData", h: (s) => s.getRowHeight, pos: rowY, max: (s) => s.getMaxRows(), hide: (s, a, n) => s.hideRows(a, n), show: (s, a, n) => s.showRows(a, n) }, c: { data: "columnData", cmd: "sheet.command.set-col-data", key: "columnData", pos: colX, max: (s) => s.getMaxColumns(), hide: (s, a, n) => s.hideColumns(a, n), show: (s, a, n) => s.showColumns(a, n) } };
+const data = (k, s = sheet()) => s.getSheet().getConfig()[AX[k].data] || {}, lvOf = (d, i) => d[i]?.custom?.ol || 0, after = (k, s = sheet()) => ext(s.getSheetId()).outline?.[k === "r" ? "below" : "right"] !== false;
+const hid = (k, i, s = sheet()) => (k === "r" ? !s.getSheet().getRowVisible(i) : !s.getSheet().getColVisible(i));
+/** 묶음 목록: { L 단계, a, b, at 요약 줄, shut 접힘 } */
+export function runs(k, s = sheet()) {
+  const d = data(k, s), l = Object.keys(d).map(Number).filter((i) => lvOf(d, i)).sort((a, b) => a - b), out = [], open = []; let prev = -2; const end = (L, b) => { const g = open[L]; if (g == null) return; open[L] = null; out.push({ L, a: g, b }); };
+  for (const i of l) { const v = lvOf(d, i); for (let L = 1; L <= 8; L++) { if (open[L] != null && (i !== prev + 1 || v < L)) end(L, prev); if (v >= L && open[L] == null) open[L] = i; } prev = i; } for (let L = 1; L <= 8; L++) end(L, prev);
+  const dn = after(k, s); for (const g of out) { g.at = dn ? g.b + 1 : g.a - 1; g.shut = true; for (let i = g.a; i <= g.b; i++) if (!hid(k, i, s)) { g.shut = false; break; } } return out.sort((x, y) => x.a - y.a || x.L - y.L);
+}
+/* 단계 · 접힘 표시 바꾸기. m = { 줄: { ol, co } } */
+const mark = (k, m, s = sheet()) => { const d = data(k, s), v = {}; for (const [i, o] of Object.entries(m)) { const c = { ...d[i]?.custom, ...o }; for (const x of Object.keys(c)) if (!c[x]) delete c[x]; v[i] = { custom: c }; } if (Object.keys(v).length) return run(AX[k].cmd, { ...ids(s.getSheetId()), [AX[k].key]: v }); };
+const spans = (l) => { const o = []; for (const i of l) { const z = o.at(-1); if (z && z[1] === i - 1) z[1] = i; else o.push([i, i]); } return o; };
+const visible = (k, l, on, s = sheet()) => { for (const [a, b] of spans(l)) AX[k][on ? "show" : "hide"](s, a, b - a + 1); }, seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+export function toggle(k, g, s = sheet()) {
+  return group(async () => {
+    if (!g.shut) { visible(k, seq(g.a, g.b).filter((i) => !hid(k, i, s)), false, s); if (g.at >= 0) await mark(k, { [g.at]: { co: 1 } }, s); return; }
+    const d = data(k, s), inner = runs(k, s).filter((x) => x.L > g.L && x.a >= g.a && x.b <= g.b && d[x.at]?.custom?.co); visible(k, seq(g.a, g.b).filter((i) => !inner.some((x) => i >= x.a && i <= x.b)), true, s); if (g.at >= 0) await mark(k, { [g.at]: { co: 0 } }, s);
+  });
+}
+/** 단추 1 · 2 · 3: 그 단계까지만 보이게 */
+export function level(k, n, s = sheet()) { return group(async () => { const l = runs(k, s), d = data(k, s), m = {}, on = [], off = []; for (const i of Object.keys(d).map(Number).sort((a, b) => a - b)) { const v = lvOf(d, i); if (v) (v < n ? on : off).push(i); } visible(k, on.filter((i) => hid(k, i, s)), true, s); visible(k, off.filter((i) => !hid(k, i, s)), false, s); for (const g of l) if (g.at >= 0) m[g.at] = { co: m[g.at]?.co || g.L >= n ? 1 : 0 }; await mark(k, m, s); }); }
+async function axis(title) { const l = sels(); if (l.every((r) => isAllCols(r))) return "r"; if (l.every((r) => isAllRows(r))) return "c"; let k = "r"; return (await win(title, el("div", {}, radio("olx", "행", true, () => { k = "r"; }), radio("olx", "열", false, () => { k = "c"; })), undefined, { cls: "small" })) ? k : null; }
+const picked = (k) => [...new Set(sels().flatMap((r) => (k === "r" ? seq(r.startRow, r.endRow) : seq(r.startColumn, r.endColumn))))].sort((a, b) => a - b);
+export async function groupSel() { H.on.barred?.(); const k = await axis("그룹"); if (!k) return; const l = picked(k), d = data(k); if (l.length >= AX[k].max(sheet())) throw new Oops("묶을 행이나 열을 골라 주세요."); if (l.some((i) => lvOf(d, i) >= 7)) throw new Oops("그룹은 8단계까지만 만들 수 있어요."); await group(() => mark(k, Object.fromEntries(l.map((i) => [i, { ol: lvOf(d, i) + 1 }])))); }
+async function drop(k, l, all) { const s = sheet(), d = data(k, s), m = {}, old = runs(k, s); for (const i of l) if (lvOf(d, i)) m[i] = { ol: all ? 0 : lvOf(d, i) - 1 }; if (!Object.keys(m).length) throw new Oops("고른 곳에 그룹이 없어요."); await group(async () => { const shut = old.filter((g) => g.shut && (all || l.some((i) => i >= g.a && i <= g.b))); await mark(k, m, s); visible(k, l.filter((i) => m[i] && hid(k, i, s) && shut.some((g) => i >= g.a && i <= g.b && lvOf(data(k, s), i) < g.L)), true, s); const now = runs(k, s), c = {}; for (const g of shut) if (g.at >= 0 && !now.some((x) => x.at === g.at && x.shut)) c[g.at] = { co: 0 }; await mark(k, c, s); }); }
+export async function ungroupSel() { H.on.barred?.(); const k = await axis("그룹 해제"); if (k) await drop(k, picked(k)); }
+export const clearOutline = () => group(async () => { let n = 0; for (const k of ["r", "c"]) { const l = Object.keys(data(k)).map(Number).filter((i) => lvOf(data(k), i)).sort((a, b) => a - b); if (l.length) { n++; await drop(k, l, true); } } if (!n) throw new Oops("이 시트에는 그룹이 없어요."); });
+export const anyOutline = () => runs("r").length + runs("c").length > 0;
+/** 지금 칸이 든 묶음을 접거나 편다 */
+export function detail(show) { const a = active(); for (const [k, i] of [["r", a.r], ["c", a.c]]) { const l = runs(k).filter((g) => g.shut === show && ((i >= g.a && i <= g.b) || i === g.at)).sort((x, y) => (show ? x.L - y.L : y.L - x.L)); if (l.length) return toggle(k, l[0]); } throw new Oops(show ? "펼 그룹이 없어요. 접힌 그룹의 요약 행을 골라 주세요." : "접을 그룹이 없어요. 그룹 안의 칸을 골라 주세요."); }
+export async function settings() { const o = { below: after("r"), right: after("c") }; if (await win("윤곽 설정", el("div", {}, el("h3", {}, "요약이 있는 방향"), check("요약 행이 정보 행 아래에 있음", o.below, (v) => { o.below = v; }), check("요약 열이 정보 열 오른쪽에 있음", o.right, (v) => { o.right = v; })))) await setExt("outline", o.below && o.right ? null : { ...(o.below ? {} : { below: false }), ...(o.right ? {} : { right: false }) }); }
+/** 묶음 한가운데에 넣은 줄은 그 묶음에 든다 (home.js 의 줄 · 칸 넣기가 부른다) */
+export const inherit = (k, at, n) => { const d = data(k), v = Math.min(lvOf(d, at - 1), lvOf(d, at + n)); if (v) return mark(k, Object.fromEntries(seq(at, at + n - 1).map((i) => [i, { ol: v }]))); };
+
+/* ───────── 부분합 ───────── */
+const FN = [["9", "합계", "요약", "총합계"], ["3", "개수", "개수", "전체 개수"], ["1", "평균", "평균", "전체 평균"], ["4", "최대", "최대", "전체 최대"], ["5", "최소", "최소", "전체 최소"], ["6", "곱", "곱", "전체 곱"], ["2", "숫자 개수", "숫자 개수", "전체 숫자 개수"], ["7", "표본 표준 편차", "표본 표준 편차", "전체 표본 표준 편차"], ["8", "표준 편차", "표준 편차", "전체 표준 편차"], ["10", "표본 분산", "표본 분산", "전체 표본 분산"], ["11", "분산", "분산", "전체 분산"]];
+const isSub = (r, g, s) => { for (let c = g.startColumn; c <= g.endColumn; c++) { const o = raw(r, c, s); if ((o?.f || o?.si) && /SUBTOTAL\(/i.test(s.getRange(r, c).getFormula())) return true; } return false; };
+async function strip(g, s) { const l = seq(g.startRow + 1, g.endRow).filter((r) => isSub(r, g, s)); for (const [a, b] of spans(l).reverse()) s.deleteRows(a, b - a + 1); const e = { ...g, endRow: g.endRow - l.length }, d = data("r", s), m = {}; for (let r = e.startRow; r <= e.endRow + 1; r++) if (d[r]?.custom?.ol || d[r]?.custom?.co) m[r] = { ol: 0, co: 0 }; await mark("r", m, s); visible("r", seq(e.startRow, e.endRow).filter((r) => m[r] && hid("r", r, s)), true, s); return e; }
+export async function subtotal() {
+  H.on.barred?.();  const s = sheet(), g = target(); if (g.endRow - g.startRow < 1 || !hasHead(g, s)) throw new Oops("첫 줄에 제목이 있는 표 안의 칸을 골라 주세요."); if (s.getSubTableInfos().some((t) => cross(t.range, g))) throw new Oops("표 안에서는 부분합을 쓸 수 없어요. 표 디자인 탭에서 「범위로 변환」을 먼저 눌러 주세요.");
+  const names = shown({ ...g, endRow: g.startRow }, s)[0].map((t, i) => t.trim() || `(${colName(g.startColumn + i)} 열)`), last = names.length - 1, o = { by: 0, fn: "9", on: new Set(), rep: true, brk: false, below: after("r", s) }; for (let i = last; i > 0; i--) if (Number.isFinite(cellNum(raw(g.startRow + 1, g.startColumn + i, s)))) { o.on.add(i); break; } if (!o.on.size) o.on.add(last);
+  const r = await win("부분합", el("div", {}, field("그룹화할 항목", choose(names.map((n, i) => [String(i), n]), "0", (v) => { o.by = +v; })), field("사용할 함수", choose(FN.map(([k, t]) => [k, t]), "9", (v) => { o.fn = v; })), el("h3", {}, "부분합 계산 항목"), el("div", { class: "pick" }, names.map((n, i) => check(n, o.on.has(i), (v) => { v ? o.on.add(i) : o.on.delete(i); }))), el("div", { class: "sepT" }, check("새로운 값으로 대치", true, (v) => { o.rep = v; }), check("그룹 사이에서 페이지 나누기", false, (v) => { o.brk = v; }), check("데이터 아래에 요약 표시", o.below, (v) => { o.below = v; }))), [["모두 제거", "drop"], ["확인", async () => { if (!o.on.size) throw new Oops("계산할 항목을 하나 이상 골라 주세요."); if (o.on.has(o.by)) throw new Oops("그룹화할 항목은 계산 항목에서 빼 주세요."); }, "main"], ["취소", null]]); if (!r) return;
+  await group(async () => {
+    if (r === "drop") { await strip(g, s); return; } let q = g; if (o.rep) q = await strip(g, s); const F = FN.find(([k]) => k === o.fn), key = shown(box(q.startRow, g.startColumn + o.by, q.endRow, g.startColumn + o.by), s).map((x) => x[0]), segs = [], marks = seq(q.startRow + 1, q.endRow).map((x) => isSub(x, q, s)), grand = !marks.some(Boolean); let cur = null;
+    marks.forEach((sub, i) => { const x = q.startRow + 1 + i, t = key[i + 1]; if (sub) { cur = null; return; } if (cur && cur.t === t) cur.b = x; else segs.push(cur = { a: x, b: x, t }); }); if (!segs.length) throw new Oops("계산할 자료가 없어요."); if (o.below !== after("r", s)) await setExt("outline", { ...(o.below ? {} : { below: false }), ...(after("c", s) ? {} : { right: false }) }, s.getSheetId()); const old = data("r", s), lv = Object.fromEntries(seq(q.startRow + 1, q.endRow).map((i) => [i, lvOf(old, i)]));
+    for (const x of [...segs].reverse()) o.below ? s.insertRowsAfter(x.b, 1) : s.insertRowsBefore(x.a, 1); const G = grand ? 1 : 0, end = q.endRow + segs.length; if (grand) o.below ? s.insertRowsAfter(end, 1) : s.insertRowsBefore(q.startRow + 1, 1);
+    const m = {}, L = {}, cuts = []; const line = (at, t, a, b) => { const w = (m[at] = {}); for (let c = q.startColumn; c <= q.endColumn; c++) w[c] = o.on.has(c - g.startColumn) ? cellOf(`=SUBTOTAL(${o.fn},${colName(c)}${a + 1}:${colName(c)}${b + 1})`) : cellOf(null); w[g.startColumn + o.by] = { ...cellOf(t), s: { bl: 1 } }; };
+    const to = (x) => { let n = 0; for (const z of segs) if (o.below ? z.b < x : z.a <= x) n++; return x + n + (o.below ? 0 : G); }; for (const i of Object.keys(lv).map(Number)) L[to(i)] = { ol: lv[i] + G + (marks[i - q.startRow - 1] ? 0 : 1) };
+    for (const z of segs) { const a = to(z.a), b = to(z.b), at = o.below ? b + 1 : a - 1; line(at, `${z.t || "(비어 있음)"} ${F[2]}`, a, b); L[at] = { ol: lv[z.a] + G }; cuts.push(o.below ? at : b); } if (grand) { const at = o.below ? end + 1 : q.startRow + 1, a = o.below ? q.startRow + 1 : at + 1; line(at, F[3], a, a + end - q.startRow - 1); L[at] = { ol: 0 }; }
+    for (const v of Object.values(L)) v.ol = Math.min(v.ol, 7); await put(m, s); await mark("r", L, s); if (o.brk) { const pg = ext(s.getSheetId()).page || {}; await setExt("page", { ...pg, rb: [...new Set([...(pg.rb || []), ...cuts.slice(0, -1).map((x) => x + 1)])].sort((a, b) => a - b) }, s.getSheetId()); }
+  }); select(box(g.startRow, g.startColumn), s);
+}
+
+/* ───────── 표 옆의 줄과 단추 ───────── */
+const W = 14, G1 = el("div", { class: "olg olr" }), G2 = el("div", { class: "olg olc" }); let L1 = [], L2 = [], sig = "";
+const btn = (x, y, d, t, tip) => `<g class="olb" data-d="${d}" role="button" aria-label="${tip}"><title>${tip}</title><rect x="${x + .5}" y="${y + .5}" width="11" height="11" rx="2"/>${t === "+" || t === "-" ? `<path d="M${x + 3} ${y + 6}h6${t === "+" ? `M${x + 6} ${y + 3}v6` : ""}"/>` : `<text x="${x + 6}" y="${y + 9.4}">${t}</text>`}</g>`;
+function draw() {
+  if (!L1.length && !L2.length) return; const k = skel(); if (!k || !rend()) return; const s = sheet(), h = document.getElementById("sheet").getBoundingClientRect(), c = canvasBox(), z = rend().scene.transform.getMatrix()[0], hx = k.rowHeaderWidthAndMarginLeft * z, hy = k.columnHeaderHeightAndMarginTop * z, fz = s.getSheet().getFreeze();
+  for (const [ax, node, l] of [["r", G1, L1], ["c", G2, L2]]) {
+    if (!l.length) { node.hidden = true; continue; } node.hidden = false; const r = ax === "r", size = r ? c.height : c.width, hd = r ? hy : hx, P = r ? (i) => toPx(1e7, rowY(i, k), k).y : (i) => toPx(colX(i, k), 1e7, k).x, fr = r ? (fz.ySplit > 0 ? fz.startRow : 0) : fz.xSplit > 0 ? fz.startColumn : 0, base = fr ? P(fr - 1) + (r ? s.getRowHeight(fr - 1) : s.getColumnWidth(fr - 1)) * z : hd, max = Math.max(...l.map((g) => g.L)); let x = "";
+    for (let i = 1; i <= max + 1; i++) x += r ? btn((i - 1) * W + 1, Math.max(0, hd - 14), "L" + i, i, `${i}단계까지 보기`) : btn(Math.max(0, hd - 14), (i - 1) * W + 1, "L" + i, i, `${i}단계까지 보기`);
+    for (const [n, g] of l.entries()) {
+      const lo = (i) => (i >= fr ? base : hd), u = (g.L - 1) * W + 1, a = Math.max(P(g.a), lo(g.a)), b = P(g.b + 1), len = g.at < 0 || g.at >= AX[ax].max(s) ? 0 : (r ? s.getSheet().getRowVisible(g.at) && s.getRowHeight(g.at) : s.getSheet().getColVisible(g.at) && s.getColumnWidth(g.at)) * z, m = P(g.at) + len / 2;
+      if (!g.shut && b > lo(g.b) && a < size) { const e = g.at > g.b ? [b, a + 1] : [a, b - 1], v = Math.min(Math.max(e[0], lo(g.a)), size + 9), w = Math.min(e[1], size + 9); x += r ? `<path class="oll" d="M${u + 6} ${v}V${w}h5"/>` : `<path class="oll" d="M${v} ${u + 6}H${w}v5"/>`; if (len && g.at > g.b && m > v) x += r ? `<path class="oll" d="M${u + 6} ${v}V${m - 6}"/>` : `<path class="oll" d="M${v} ${u + 6}H${m - 6}"/>`; }
+      if (len && m >= lo(g.at) && m < size) x += r ? btn(u, m - 6, n, g.shut ? "+" : "-", g.shut ? "펴기" : "접기") : btn(m - 6, u, n, g.shut ? "+" : "-", g.shut ? "펴기" : "접기");
+    }
+    const w = r ? (max + 1) * W + 2 : c.width, t = r ? c.height : (max + 1) * W + 2; Object.assign(node.style, r ? { left: c.left - h.left - w + "px", top: c.top - h.top + "px" } : { left: c.left - h.left + "px", top: c.top - h.top - t + "px" }); node.innerHTML = `<svg width="${w}" height="${t}">${x}</svg>`;
+  }
+}
+/** 묶음이 바뀌었는지 보고 자리를 비우거나 돌려준다 */
+export function refreshOutline() {
+  try { L1 = runs("r"); L2 = runs("c"); } catch { L1 = L2 = []; } const n = (l) => (l.length ? (Math.max(...l.map((g) => g.L)) + 1) * W + 2 : 0), a = n(L1), b = n(L2), k = a + "," + b, host = document.getElementById("sheet"); if (k !== sig) { sig = k; host.style.setProperty("--olx", a + "px"); host.style.setProperty("--oly", b + "px"); host.classList.toggle("oled", !!(a || b)); G1.hidden = !a; G2.hidden = !b; setTimeout(draw, 60); setTimeout(draw, 300); } draw();
+}
+export function watchOutline() {
+  const host = document.getElementById("sheet"); host.append(G1, G2); G1.hidden = G2.hidden = true; const hit = (k) => (e) => { const d = e.target.closest?.(".olb")?.dataset.d; if (!d) return; const l = k === "r" ? L1 : L2; safe(async () => { const was = sel(); await (d[0] === "L" ? level(k, +d.slice(1)) : toggle(k, l[+d])); try { select(was); } catch { /* 숨은 칸 */ } refreshOutline(); })(); }; G1.addEventListener("click", hit("r")); G2.addEventListener("click", hit("c")); for (const n of [G1, G2]) n.addEventListener("pointerdown", (e) => e.preventDefault());
+  let t = 0; const soon = () => { if (!t) t = requestAnimationFrame(() => { t = 0; draw(); }); }; for (const n of ["Scroll", "SheetZoomChanged"]) if (H.api.Event[n]) H.api.addEvent(H.api.Event[n], soon); new ResizeObserver(soon).observe(host); onExt((p) => { if (p.key === "outline") refreshOutline(); }); H.on.outline = refreshOutline; H.on.inherit = inherit; H.on.group = groupSel; H.on.ungroup = ungroupSel;
+}

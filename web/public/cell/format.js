@@ -40,7 +40,8 @@ export const borderMenu = () => {
 
 /* 칸에 붙는 표시 (잠금 해제 · 수식 숨기기 · 스파크라인) */
 export function setMark(key, value, rs = sels(), s = sheet()) {
-  const m = {}, e = extent(s); for (const g of rs) for (let r = g.startRow; r <= Math.min(g.endRow, Math.max(e.endRow + 300, g.startRow + 300)); r++) for (let c = g.startColumn; c <= Math.min(g.endColumn, Math.max(e.endColumn + 30, g.startColumn + 30)); c++) { const cu = { ...raw(r, c, s)?.custom }; const v = typeof value === "function" ? value(r, c) : value; if (v == null) delete cu[key]; else cu[key] = v; (m[r] ||= {})[c] = { custom: Object.keys(cu).length ? cu : null }; }
+  const m = {}, e = extent(s); for (const g of rs) for (let r = g.startRow; r <= Math.min(g.endRow, Math.max(e.endRow + 300, g.startRow + 300)); r++) for (let c = g.startColumn; c <= Math.min(g.endColumn, Math.max(e.endColumn + 30, g.startColumn + 30)); c++) { const o = raw(r, c, s), cu = { ...o?.custom }, was = {}; for (const x of ["f", "si", "v", "t", "p"]) if (o?.[x] != null) was[x] = o[x];      // 엔진은 표시만 보내면 수식을 지워 버린다 → 지금 내용을 함께 보낸다
+     const v = typeof value === "function" ? value(r, c) : value; if (v == null) delete cu[key]; else cu[key] = v; (m[r] ||= {})[c] = { ...was, custom: Object.keys(cu).length ? cu : null }; }
   return put(m, s);
 }
 export const mark = (r, c, key, s = sheet()) => raw(r, c, s)?.custom?.[key];
@@ -99,7 +100,7 @@ function borderTab(st, cur, r) {
   return el("div", { class: "g2x" }, el("div", {}, el("h3", {}, "선"), styles, field("색", cbox(pen.c, (c) => { pen.c = c || "#000000"; }))), el("div", {}, el("h3", {}, "미리 설정"), el("div", { class: "row" }, el("button", { type: "button", class: "tb ln", onclick: () => all({ t: null, b: null, l: null, r: null, h: null, v: null, dd: null, du: null }) }, "없음"), el("button", { type: "button", class: "tb ln", onclick: () => all({ t: P(), b: P(), l: P(), r: P() }) }, "윤곽선"), el("button", { type: "button", class: "tb ln", disabled: !multi, onclick: () => all({ h: P(), v: P() }) }, "안쪽")), el("h3", {}, "테두리"), box, el("div", { class: "row bbt" }, btns)));
 }
 function fillTab(st, cur) { let c = cur.bg?.rgb; const v = el("div", { class: "fillp" }), show = () => { v.style.background = c || "#fff"; }, g = el("div", { class: "cmenu cols flat" }, colors((x) => { c = x; st.bg = x ? { rgb: x } : null; show(); }, { none: "채우기 없음", now: c }).map((x) => (typeof x === "string" ? el("small", { class: "mh" }, x) : x))); show(); return el("div", { class: "g2x" }, el("div", {}, el("h3", {}, "배경색"), g), el("div", {}, el("h3", {}, "보기"), v)); }
-function lockTab(st, a) { const lk = !mark(a.r, a.c, "u"), hd = !!mark(a.r, a.c, "h"); return el("div", {}, check("잠금", lk, (x) => { st.$lock = x; }), check("숨김 (수식 가리기)", hd, (x) => { st.$hide = x; }), el("p", {}, "시트 보호가 켜진 파일에서만 쓰이는 설정이에요. 모찌셀 화면에서는 막지 않고, 파일에는 그대로 저장돼요.")); }
+function lockTab(st, a) { const lk = !mark(a.r, a.c, "u"), hd = !!mark(a.r, a.c, "h"); return el("div", {}, check("잠금", lk, (x) => { st.$lock = x; }), check("숨김 (수식 가리기)", hd, (x) => { st.$hide = x; }), el("p", {}, "검토 탭에서 「시트 보호」를 켜야 셀 잠금과 수식 숨기기가 적용돼요. 잠금을 풀어 둔 셀은 보호 중에도 고칠 수 있어요.")); }
 export async function formatCells(tab = 0) {
   const r = sel(), a = active(), cur = styleAt(a.r, a.c), st = {}, T = tabs([["표시 형식", () => numTab(st, a)], ["맞춤", () => alignTab(st, cur)], ["글꼴", () => fontTab(st, cur)], ["테두리", () => borderTab(st, cur, r)], ["채우기", () => fillTab(st, cur)], ["보호", () => lockTab(st, a)]]); if (tab) T.go(tab);
   if (!(await win("셀 서식", T, undefined, { wide: 620 }))) return;

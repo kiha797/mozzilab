@@ -16,6 +16,8 @@ import { print } from "./page.js";
 import { formatCells } from "./format.js";
 import { flashFill } from "./data-tools.js";
 import { insertFn, watchFormulas, toggleFormulas, calcNow } from "./formulas.js";
+import { watchProtect, watchNotes } from "./protect.js";
+import { watchOutline } from "./outline.js";
 import { watchPivots } from "./pivot.js";
 import "./pivot-xml.js";
 import { keys, contextMenus } from "./keys.js";
@@ -38,7 +40,7 @@ try {
   const api = H.api = E.start(host.firstChild, { theme: { primary: GREEN }, table: { userThemes: THEMES, defaultThemeIndex: 0 }, header: true, toolbar: false, formulaBar: true, footer: { statisticBar: false, zoomSlider: false, menus: false }, sheets: { scrollConfig: { thumbBackgroundColor: "#BBC6BF", thumbHoverBackgroundColor: "#99B7A8", thumbActiveBackgroundColor: "#7FA391" } }, customFontFamily: { override: true, list: fontList() } });
   registerExt(); H.on.loaded = () => { setTimeout(() => { applyHeads(); rb?.refresh(); stat?.(); }); }; let rb = null, stat = null; Fl.load(Fl.blank(), "새 문서", {}, true);
   rb = H.ribbon = ribbon({ TABS, NAMES, KEYS, BASE: ["file", "home", "insert", "layout", "formula", "data", "review", "view"], ORDER, state, backstage }); stat = statusBar(host);
-  let t = 0, ui = 0; const show = () => { if (!ui) ui = setTimeout(() => { ui = 0; H.tab = tableAt() || null; rb.setCtx(ctx() || H.on.ctx?.() || (H.tab ? ["tdesign"] : [])); rb.refresh(); stat(); }, 50); }, skip = /^sheet\.mutation\.(set-worksheet-row-auto-height|set-tab)|formula|-calculation/, EV = api.Event;
+  let t = 0, ui = 0; const show = () => { if (!ui) ui = setTimeout(() => { ui = 0; H.tab = tableAt() || null; rb.setCtx(ctx() || H.on.ctx?.() || (H.tab ? ["tdesign"] : [])); rb.refresh(); stat(); H.on.outline?.(); }, 50); }, skip = /^sheet\.mutation\.(set-worksheet-row-auto-height|set-tab)|formula|-calculation/, EV = api.Event;
   for (const e of [EV.SelectionChanged, EV.ActiveSheetChanged, EV.SheetZoomChanged, EV.SheetEditStarted, EV.SheetEditEnded]) if (e) api.addEvent(e, show); api.addEvent(EV.ActiveSheetChanged, () => applyHeads());
   const later = () => { clearTimeout(t); t = setTimeout(() => refresh().catch(console.warn), 350); }, moved = (e) => { const m = /^sheet\.mutation\.(insert|remove)-(row|col|rows|cols)$/.exec(e.id), r = e.params?.range; if (!m || !r) return; const row = /row/.test(m[2]), at = row ? r.startRow : r.startColumn, n = (row ? r.endRow : r.endColumn) - at + 1; const how = { row, at, n: m[1] === "insert" ? n : -n }; shiftRefs(e.params.subUnitId, how); H.on.shifted?.(e.params.subUnitId, how); };
   api.addEvent(EV.CommandExecuted, (e) => {
@@ -46,7 +48,7 @@ try {
     if (e.type !== 2) return; moved(e); if (!/drawing|selection|scroll|zoom/.test(e.id) || /set-drawing-apply/.test(e.id)) later();
     if (Fl.quiet || (!e.id.startsWith("sheet") && !e.id.startsWith("data-validation")) || skip.test(e.id) || (e.options?.onlyLocal && !e.id.includes("range-values"))) return; Fl.draft.touch();
   });
-  H.on.show = show; objects(); watchFormulas(); watchPivots(); const U = api._injector.get(E.IN.IUndoRedoService); U.undoRedoStatus$.subscribe((s) => { undo.disabled = !s.undos; redo.disabled = !s.redos; });
+  H.on.show = show; objects(); watchFormulas(); watchProtect(); watchNotes(); watchPivots(); watchOutline(); const U = api._injector.get(E.IN.IUndoRedoService); U.undoRedoStatus$.subscribe((s) => { undo.disabled = !s.undos; redo.disabled = !s.redos; });
   const have = new Set(F.names()); F.onChange(() => { const l = fontList().filter((f) => !have.has(f.value)); for (const f of l) have.add(f.value); if (l.length) api.addFonts(l); });
   document.fonts.addEventListener("loadingdone", () => { try { sheet().refreshCanvas(); } catch { /* 아직 표가 없음 */ } });
   keys(); contextMenus(); window.mozzi = { api, load: Fl.load, H };

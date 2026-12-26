@@ -158,7 +158,7 @@ export const clearMenu = () => [{ t: "모두 지우기", on: clear.all }, { t: "
 
 /* ───────── 셀 넣기 · 빼기 · 크기 ───────── */
 const rowsOf = () => { const r = sel(); return [r.startRow, r.endRow - r.startRow + 1]; }, colsOf = () => { const r = sel(); return [r.startColumn, r.endColumn - r.startColumn + 1]; };
-export const insRows = again(() => group(() => sheet().insertRowsBefore(...rowsOf()))), insCols = again(() => group(() => sheet().insertColumnsBefore(...colsOf())));
+export const insRows = again(() => group(async () => { const [a, n] = rowsOf(); sheet().insertRowsBefore(a, n); await H.on.inherit?.("r", a, n); })), insCols = again(() => group(async () => { const [a, n] = colsOf(); sheet().insertColumnsBefore(a, n); await H.on.inherit?.("c", a, n); }));
 export const delRows = again(() => { const [a, n] = rowsOf(); if (n >= sheet().getMaxRows()) throw new Oops("모든 행을 지울 수는 없어요."); return group(() => sheet().deleteRows(a, n)); }), delCols = again(() => { const [a, n] = colsOf(); if (n >= sheet().getMaxColumns()) throw new Oops("모든 열을 지울 수는 없어요."); return group(() => sheet().deleteColumns(a, n)); });
 export async function shiftCells(del) {
   const range = sel(); if (isAllCols(range)) return del ? delRows() : insRows(); if (isAllRows(range)) return del ? delCols() : insCols(); let k = "down";

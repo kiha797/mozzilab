@@ -14,7 +14,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1), usage = (f) => `${f.function
 
 /* ───────── 어디에 넣을지 ───────── */
 const typed = () => { try { return String(H.api._univerInstanceService.getUnit("__INTERNAL_EDITOR__DOCS_NORMAL").getSnapshot().body.dataStream).replace(/\r?\n$/, ""); } catch { return ""; } };
-async function where() { let head = "="; if (editing()) { const t = typed(); await book().endEditingAsync(false); if (/^=/.test(t)) head = t; } return { s: sheet(), ...active(), head }; }
+export async function where() { let head = "="; if (editing()) { const t = typed(); await book().endEditingAsync(false); if (/^=/.test(t)) head = t; } return { s: sheet(), ...active(), head }; }
 const goBack = (at) => { if (sheet().getSheetId() !== at.s.getSheetId()) book().setActiveSheet(at.s); select(box(at.r, at.c), at.s); };
 // 괄호와 따옴표가 맞는지. 안 닫힌 여는 괄호 수를 돌려준다 (짝이 틀리면 -1)
 export function depth(t) { let n = 0, q = ""; for (const c of t) { if (q) { if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "(" || c === "{") n++; else if ((c === ")" || c === "}") && --n < 0) return -1; } return q ? -1 : n; }
@@ -77,7 +77,7 @@ export const moreMenu = () => [["통계", 3], ["공학", 9], ["정보", 8], ["�
 /* ───────── 수식 표시 · 오류 찾기 · 계산 ───────── */
 export const formulasOn = () => !!ext().showf, toggleFormulas = () => setExt("showf", formulasOn() ? null : 1);
 export function watchFormulas() {
-  svc("SheetInterceptorService").intercept(H.IN.INTERCEPTOR_POINT.CELL_CONTENT, { id: "mz-showf", priority: 200, effect: H.IN.InterceptorEffectEnum.Value, handler: (cell, at, next) => { const o = next(cell); if (!at.worksheet?.getConfig?.().custom?.mz?.showf) return o; const x = at.worksheet.getCellRaw(at.row, at.col); if (!x?.f && !x?.si) return o; const t = formulaAt(at.row, at.col, book().getSheetBySheetId(at.subUnitId)); return { ...o, v: t, t: 1, p: null }; } });
+  svc("SheetInterceptorService").intercept(H.IN.INTERCEPTOR_POINT.CELL_CONTENT, { id: "mz-showf", priority: 200, effect: H.IN.InterceptorEffectEnum.Value, handler: (cell, at, next) => { const o = next(cell); if (!at.worksheet?.getConfig?.().custom?.mz?.showf) return o; const x = at.worksheet.getCellRaw(at.row, at.col); if ((!x?.f && !x?.si) || (x.custom?.h && at.worksheet.getConfig().custom.mz.protect)) return o; const t = formulaAt(at.row, at.col, book().getSheetBySheetId(at.subUnitId)); return { ...o, v: t, t: 1, p: null }; } });
   onExt((p) => { if (p.key === "showf") redraw(); });
 }
 export function nextError() {

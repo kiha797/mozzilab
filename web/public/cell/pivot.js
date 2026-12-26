@@ -59,6 +59,7 @@ const blankP = (p) => !p.rows.length && !p.cols.length && !p.vals.length;
 const pen = document.createElement("canvas").getContext("2d");
 /** 설정을 바꾸고 다시 그린다. 되돌리기 한 번으로 묶인다 */
 export async function render(p, sid = sheet().getSheetId(), old = cur(p, sid)) {
+  if (ext(sid).protect) throw new Oops("보호된 시트의 피벗은 바꿀 수 없어요. 검토 탭에서 보호를 먼저 풀어 주세요.");
   const s = book().getSheetBySheetId(sid), src = source(p); p = { ...p, names: src.names }; delete p.raw; delete p.ro; const keep = (l) => l.filter((f) => f < src.names.length); p.rows = keep(p.rows); p.cols = keep(p.cols); p.filts = keep(p.filts); p.vals = p.vals.filter((v) => v.f < src.names.length); p.src = { ...p.src, r: src.r };
   const empty = blankP(p), g = empty ? { grid: Array.from({ length: 18 }, () => Array(3).fill(null)), k: { e: 1 } } : calc(p, src), n = p.filts.length, base = p.base || [p.box[0], p.box[1]], r0 = Math.max(base[0], n ? n + 1 : 0), c0 = base[1], h = g.grid.length, w = g.grid[0].length; if (c0 + w > 16384 || r0 + h > 1048576) throw new Oops("피벗 결과가 시트보다 커요. 열 영역의 필드를 줄여 주세요.");
   p.box = [r0, c0, r0 + h - 1, c0 + w - 1]; p.base = base; p.k = g.k; const now = area(p), was = old ? area(old) : null, W = s.getSheet(), clash = []; const inWas = (r, c) => was && r >= was[0] && r <= was[2] && c >= was[1] && c <= was[3], B = (a) => box(a[0], a[1], a[2], a[3]);

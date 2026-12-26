@@ -9,6 +9,9 @@ import { cfMenu } from "./condfmt.js";
 import { insertTab } from "./insert.js";
 import * as Fx from "./formulas.js";
 import * as Pg from "./page.js";
+import * as Rv from "./protect.js";
+import * as Nm from "./names.js";
+import * as Ol from "./outline.js";
 import * as Pv from "./pivot.js";
 import { chartTabs } from "./chart-ui.js";
 import { formatCells, borderMenu, setBorder, nowBorder, indent, setAngle, angleOf } from "./format.js";
@@ -64,6 +67,7 @@ TABS.layout = [
 const fm = { mcls: "fnm" };
 TABS.formula = [
   G("flib", "함수 라이브러리", "32/fx", [L("32/fx", "함수\n삽입", Fx.insertFn, null, { kt: "F", key: "Shift+F3" }), L("32/autosum", "자동\n합계", () => Hm.autoSum(), Hm.sumMenu, { kt: "UU", mk: "U", key: "Alt+=" }), L("32/fn-recent", "최근\n사용", null, Fx.recentMenu, { kt: "R", ...fm }), L("32/fn-money", "재무", null, Fx.catMenu(0), { kt: "I", ...fm }), L("32/fn-logic", "논리", null, Fx.catMenu(7), { kt: "L", ...fm }), L("32/fn-text", "텍스트", null, Fx.catMenu(6), { kt: "T", ...fm }), L("32/fn-date", "날짜/\n시간", null, Fx.catMenu(1), { kt: "E", ...fm }), L("32/fn-lookup", "찾기/\n참조", null, Fx.catMenu(4), { kt: "O", ...fm }), L("32/fn-math", "수학/\n삼각", null, Fx.catMenu(2), { kt: "G", ...fm }), L("32/fn-more", "함수\n더 보기", null, Fx.moreMenu, { kt: "Q" })]),
+  G("fnm", "정의된 이름", "32/name-manager", [L("32/name-manager", "이름\n관리자", Nm.manager, null, { kt: "N", key: "Ctrl+F3" }), C(S("define-name", "이름 정의", () => Nm.define(), null, { kt: "MM" }), S("use-in-formula", "수식에서 사용", null, Nm.useMenu, { kt: "S" }), S("from-selection", "선택 영역에서 만들기", Nm.fromSel, null, { kt: "C" }))]),
   G("faud", "수식 분석", "show-formulas", [C(S("show-formulas", "수식 표시", Fx.toggleFormulas, null, { kt: "H", key: "Ctrl+`", st: () => Fx.formulasOn() }), S("error-check", "오류 검사", Fx.nextError, null, { kt: "K", tip: "오류 검사: 오류가 난 다음 칸으로 가요" }))]),
   G("fcal", "계산", "32/calc-now", [L("32/calc-now", "지금\n계산", Fx.calcNow, null, { kt: "B", key: "F9" })]),
 ];
@@ -73,6 +77,13 @@ TABS.data = [
   G("sf", "정렬 및 필터", "32/filter", [C(S("sort-asc", "오름차순", () => D.sortBy(), null, { kt: "SA" }), S("sort-desc", "내림차순", () => D.sortBy(true), null, { kt: "SD" })), L("32/sort", "정렬", D.sortDialog, null, { kt: "SS" }), L("32/filter", "필터", D.filter, null, { kt: "T", key: "Ctrl+Shift+L", st: () => D.filterOn() }), C(S("filter-clear", "지우기", D.clearFilter, null, { kt: "C", off: () => !D.filtered() }), S("filter-reapply", "다시 적용", D.reapply, null, { kt: "Y", off: () => !D.filterOn() }), S("filter-adv", "고급", D.advFilter, null, { kt: "Q" }))]),
   G("tool", "데이터 도구", "32/text-cols", [L("32/text-cols", "텍스트\n나누기", D.textToCols, null, { kt: "E" }), L("32/flash-fill", "빠른\n채우기", D.flashFill, null, { kt: "FF", key: "Ctrl+E" }), L("32/dedupe", "중복 값\n제거", D.dedupe, null, { kt: "M" }), L("32/validation", "데이터\n유효성", D.validation, D.validMenu, { kt: "VV", mk: "V" })]),
   G("fc", "예측", "32/goal-seek", [L("32/goal-seek", "목표값\n찾기", D.goalSeek, null, { kt: "W" })]),
+  G("ol", "윤곽선", "32/group", [L("32/group", "그룹", Ol.groupSel, null, { kt: "G", key: "Alt+Shift+→" }), L("32/ungroup", "그룹\n해제", Ol.ungroupSel, () => [{ t: "그룹 해제…", key: "Alt+Shift+←", on: Ol.ungroupSel }, { t: "윤곽 지우기", off: !Ol.anyOutline(), on: Ol.clearOutline }], { kt: "U", mk: "J" }), L("32/subtotal", "부분합", Ol.subtotal, null, { kt: "B" }), C(S("expand", "하위 수준 표시", () => Ol.detail(true), null, { kt: "J1" }), S("collapse", "하위 수준 숨기기", () => Ol.detail(false), null, { kt: "H" }))], Ol.settings),
+];
+
+/* ───────── 검토 ───────── */
+TABS.review = [
+  G("rn", "메모", "32/comment", [L("32/comment", "새\n메모", Rv.newNote, null, { kt: "C", key: "Shift+F2" }), L("32/delete", "삭제", Rv.removeNote, null, { kt: "D", off: () => !Rv.noteHere() }), L("32/prev", "이전", () => Rv.goNote(-1), null, { kt: "V" }), L("32/next", "다음", () => Rv.goNote(1), null, { kt: "N" }), L("32/show-all", "메모\n모아 보기", Rv.toggleNotes, null, { kt: "A", st: Rv.notesOn })]),
+  G("rp", "보호", "32/protect-sheet", [L("32/protect-sheet", "시트\n보호", Rv.protectSheet, null, { kt: "PS", st: () => !!Rv.locked(), tip: "시트 보호를 켜거나 풀어요" }), L("32/protect-book", "통합 문서\n보호", Rv.protectBook, null, { kt: "PW", st: () => !!Rv.bookLock(), tip: "시트 넣기 · 지우기 · 이름 바꾸기를 막거나 풀어요" })]),
 ];
 
 /* ───────── 보기 ───────── */
